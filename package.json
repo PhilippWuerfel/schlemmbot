@@ -13,7 +13,8 @@
 		"contract:emit": "prisma-next contract emit",
 		"db:init": "prisma-next db init",
 		"db:update": "prisma-next db update",
-		"db:docker": "docker compose up -d db"
+		"db:docker": "docker compose up -d db",
+		"db:seed": "bun scripts/seed-recipes.mjs"
 	},
 	"devDependencies": {
 		"@prisma/dev": "^0.24.9",
