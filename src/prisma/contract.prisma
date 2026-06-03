@@ -1,0 +1,13 @@
+// Planetary health diet recipe catalog (demo scaffold)
+
+model Recipe {
+  id          String   @id
+  title       String
+  summary     String?
+  servings    Int      @default(2)
+  prepMinutes Int?
+  category    String?
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.updatedAt()
+}

@@ -9,17 +9,29 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"contract:emit": "prisma-next contract emit",
+		"db:init": "prisma-next db init",
+		"db:update": "prisma-next db update",
+		"db:docker": "docker compose up -d db"
 	},
 	"devDependencies": {
+		"@prisma/dev": "^0.24.9",
 		"@sveltejs/adapter-auto": "^7.0.1",
 		"@sveltejs/kit": "^2.57.0",
 		"@sveltejs/vite-plugin-svelte": "^7.0.0",
 		"@tailwindcss/vite": "^4.2.2",
+		"@types/node": "^25.9.1",
+		"prisma": "^7.8.0",
+		"prisma-next": "^0.12.0",
 		"svelte": "^5.55.2",
 		"svelte-check": "^4.4.6",
 		"tailwindcss": "^4.2.2",
 		"typescript": "^6.0.2",
 		"vite": "^8.0.7"
+	},
+	"dependencies": {
+		"@prisma-next/postgres": "^0.12.0",
+		"dotenv": "^17.4.2"
 	}
 }

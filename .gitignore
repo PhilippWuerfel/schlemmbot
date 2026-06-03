@@ -18,6 +18,10 @@ Thumbs.db
 !.env.example
 !.env.test
 
+# Per-service env files (real secrets); keep only *.example tracked
+.envs/*
+!.envs/*.example
+
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
