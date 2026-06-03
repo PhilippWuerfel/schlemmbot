@@ -1,0 +1,113 @@
+# Architecture
+
+## Summary
+
+This application is a personal cooking companion aligned with the planetary health diet.
+Core features must run in agent mode without depending on external SaaS services for database or auth during normal agent development.
+
+Operational guidance for contributors lives in `AGENTS.md` and `docs/agent-rules/`. ADR-level architectural decisions live in `docs/decisions/`.
+
+## Architectural Direction
+
+Current default stack direction:
+
+- SvelteKit for the application framework
+- Prisma Next as the ORM and data-contract layer
+- Postgres for production and local `dev` (Docker, managed separately)
+- `prisma dev` (PGlite-backed, Postgres wire protocol) for `agent` mode and per-worktree isolation
+- Better Auth (`better-auth`) for authentication — email+password and passkeys (via the `passkey` plugin)
+- shadcn-svelte for UI primitives
+- Bun for package management and scripts
+
+Hard requirements:
+
+- server-side enforcement of protected access
+- browser never queries the database directly
+- same logical data model across runtime profiles
+- agent mode first-class for coding agents and git worktrees
+
+## System Boundaries
+
+High-level architecture:
+
+```txt
+Browser
+  -> SvelteKit server (loaders, actions, remote functions, +server.ts)
+  -> Better Auth session
+  -> domain services
+  -> Prisma Next
+  -> Postgres (production / dev) or prisma dev endpoint (agent)
+```
+
+Protected data access flow:
+
+```txt
+Browser
+  -> server-side route, action, remote function, or endpoint
+  -> session resolution (Better Auth: auth.api.getSession({ headers }))
+  -> owner check (authenticated user owns the record)
+  -> domain service
+  -> Prisma Next
+```
+
+The browser must never access the database directly.
+
+## Server Code Layout
+
+Server-only modules under `src/lib/server/`:
+
+```txt
+src/lib/server/
+  db.ts              # re-export Prisma Next client (src/prisma/db.ts)
+  models/            # per-contract-model data access (ORM queries, owner filters)
+    recipe.ts
+  auth/              # Better Auth wiring (instance, adapter, passkey plugin) — see ADR 0004
+```
+
+- **Routes, actions, and remote functions** resolve the session, then call `models/*` — not `db.orm` directly in route files.
+- **`models/<name>.ts`** maps to a Prisma Next contract model (e.g. `Recipe` → `models/recipe.ts`). Keep list/get/create/update/delete and owner-scoped filters here.
+- **Shared DTOs** for loaders and UI live in `src/lib/<feature>/types.ts` (e.g. `src/lib/recipes/types.ts`), not in model modules, so `.svelte` files never import server code.
+
+## Authentication And Sessions
+
+Authentication uses Better Auth in server code. `user`, `session`, `account`, `verification`, and `passkey` records persist through a **custom Better Auth adapter** implemented with Prisma Next queries (see ADR 0004).
+
+There is no separate `AuthPort` abstraction: keep Better Auth usage in `src/lib/server/auth/` (or equivalent) and out of client bundles. Server code resolves sessions via `auth.api.getSession({ headers })` before any protected operation.
+
+Client-side session display (signed-in nav, etc.) is UI-only and must not gate protected reads or writes.
+
+## Runtime Profiles
+
+### Production
+
+- managed Postgres
+- Better Auth with production secrets and passkey relying party configuration
+
+### Dev
+
+- local Postgres in Docker (container lifecycle managed outside this app)
+- Better Auth with dev-friendly settings
+- `DATABASE_URL` points at the Docker instance
+
+### Agent
+
+- `prisma dev` per worktree (unique `--name` / ports via `bun run db:agent`)
+- PGlite under the hood; standard Postgres wire protocol for `DATABASE_URL`
+- Better Auth dev session documented in `AGENTS.md`
+- no external SaaS required for core feature work
+
+## Non-Negotiable Invariants
+
+- Protected reads and writes are enforced on the server after session resolution.
+- Client-side session checks affect UI only, not security outcomes.
+- Domain logic does not open database connections from the browser.
+- Authorization evaluation (owner checks) behaves the same across runtime profiles.
+- Only connection targets and who manages the Postgres server vary by profile.
+
+## Related Docs
+
+- [Agent Guide](../AGENTS.md)
+- [Agent Rules](./agent-rules/)
+- [Decisions (ADRs)](./decisions/)
+- [Product tech stack](./product/tech-stack.md)
+- [Worktrees workflow](./agent-workflows/worktrees.md)
