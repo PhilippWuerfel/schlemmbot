@@ -1,6 +1,7 @@
 import type { InventoryItemDto } from '$lib/inventory/types';
 import type { InventoryItemInput } from '$lib/schemas/inventory';
 import { db } from '../db';
+import { ownedInventoryItem } from './owner-scope';
 
 const SELECT = ['id', 'name', 'quantity', 'unit'] as const;
 
@@ -31,8 +32,7 @@ export async function updateForUser(
 	id: string,
 	patch: InventoryItemInput
 ): Promise<InventoryItemDto | null> {
-	const row = await db.orm.InventoryItem.where((i) => i.id.eq(id))
-		.where((i) => i.userId.eq(userId))
+	const row = await ownedInventoryItem(userId, id)
 		.select(...SELECT)
 		.update({
 			name: patch.name,
@@ -44,9 +44,6 @@ export async function updateForUser(
 
 /** Delete scoped to both id and userId; returns whether a row was removed. */
 export async function deleteForUser(userId: string, id: string): Promise<boolean> {
-	const row = await db.orm.InventoryItem.where((i) => i.id.eq(id))
-		.where((i) => i.userId.eq(userId))
-		.select('id')
-		.delete();
+	const row = await ownedInventoryItem(userId, id).select('id').delete();
 	return row != null;
 }

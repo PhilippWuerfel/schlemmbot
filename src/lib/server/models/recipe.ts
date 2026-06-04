@@ -1,6 +1,7 @@
 import type { RecipeDetail, RecipeListItem } from '$lib/recipes/types';
 import { recipeStepsSchema } from '$lib/schemas/recipe';
 import { db } from '../db';
+import { ownedRecipe } from './owner-scope';
 
 export async function listRecipesForUser(userId: string): Promise<RecipeListItem[]> {
 	return db.orm.Recipe.select('id', 'title', 'summary', 'servings', 'prepMinutes', 'category')
@@ -14,8 +15,7 @@ export async function getRecipeForUser(
 	userId: string,
 	recipeId: string
 ): Promise<RecipeDetail | null> {
-	const recipe = await db.orm.Recipe.where((r) => r.id.eq(recipeId))
-		.where((r) => r.userId.eq(userId))
+	const recipe = await ownedRecipe(userId, recipeId)
 		.include('ingredients', (i) => i.orderBy((row) => row.position.asc()))
 		.first();
 	if (!recipe) return null;
