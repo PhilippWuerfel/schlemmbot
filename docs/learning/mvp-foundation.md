@@ -116,3 +116,73 @@ on `md+` (`hidden md:flex`). One nav-items array, two presentations.
 
 - **Open Q:** the bottom bar uses `pb-[env(safe-area-inset-bottom)]` for iOS notch safe area —
   worth verifying on a real device later.
+
+---
+
+## Phase 6 — Recipes list + detail
+
+**Client-side derived search.** The list uses `let q = $state('')` bound to the search box and
+`const filtered = $derived(data.recipes.filter(...))`. No `$effect`, no server round-trip — the
+filtered list is a pure function of `q` and the loaded data. Fine for small seeded data;
+server-side search is a tracked near-term step. (Django analogy: instead of a queryset filter on
+each request, the whole list ships once and JS filters it in the browser.)
+
+**Dynamic route `[id]`.** `recipes/[id]/+page.server.ts` gets `params.id`. The load calls the
+owner-scoped model and `throw error(404)` if null — so a recipe that isn't yours is
+indistinguishable from one that doesn't exist (no info leak).
+
+**Gotcha: `display:flex` on an `<ol>` removes the number markers.** I first wrote
+`<ol class="flex flex-col">` and the "1. 2. 3." disappeared — flex children aren't `list-item`
+boxes, and Tailwind's preflight already sets `list-style: none`. Fix: render explicit number
+badges (a `<span>` per step) instead of relying on list markers. More control over styling too.
+
+**Dev-server gotcha (not a code issue).** After adding the `[id]` route while `bun run dev` was
+already running, the dev server threw `ENOENT … proxy+page.server.ts` from a stale generated
+module graph. `bun run check` (which runs `svelte-kit sync`) was green the whole time — it was
+purely the *running* server's cache. Fix: restart the dev server (and if needed `rm -rf
+.svelte-kit` + resync). Lesson: when routes are added/moved, restart dev rather than trusting HMR.
+
+---
+
+## Phase 7 — Inventory CRUD via remote functions
+
+**Remote functions = submit-and-stay.** Auth uses *form actions* (submit → redirect, the PRG
+pattern). Inventory edits happen in place, so they use *remote functions*: you call them from
+the component like a typed async function (`await addInventoryItem({...})`) and SvelteKit ships
+the request for you. (Django analogy: a form-POST view that redirects vs. a DRF action you call
+with typed args from JS and stay on the page.)
+
+**`query` vs `command`.** `query(fn)` is for reads (`listInventory`). `command(schema, fn)` is
+for writes and validates its input with the *same Zod schema* the form uses — one source of
+truth. Zod v4 implements the "standard schema" interface, so `command(inventoryItemInput, …)`
+just works.
+
+**Thin handlers.** Each handler does: `requireUser()` (session via `getRequestEvent().locals`,
+`error(401)` if absent) → call the model (which enforces ownership). The owner scoping lives in
+the model, so a forged id can't reach another user's rows — the handler stays thin.
+
+**Single-flight mutations.** Each command returns `listInventory().refresh()`. Calling
+`.refresh()` *inside* a command makes the refreshed list ride back with the mutation response —
+the UI updates without a second round-trip. That's why the page just does `await addInventoryItem(...)`
+and the list updates itself.
+
+**Reactive resource in the component.** `const items = listInventory()` returns a
+`RemoteResource`: `items.loading` (true before first result / during refresh) and `items.current`
+(the data, or undefined). No manual fetch/state wiring.
+
+**TWO experimental flags were needed:**
+1. `kit.experimental.remoteFunctions: true` — turns the feature on at all.
+2. `compilerOptions.experimental.async: true` — the remote resource resolves asynchronously in
+   the template; without this Svelte throws `experimental_async_required` at runtime (it
+   compiled and typechecked fine — the failure was only visible in the browser console). Lesson:
+   typecheck-green ≠ runtime-green for experimental features; always run the app.
+
+**`{#key editing.id}` to reset a reused form.** The edit `InventoryForm` seeds its fields from
+the `item` prop via `$state(...)`. Svelte warns this only captures the *initial* value — true,
+and intended. Wrapping the form in `{#key editing.id}` forces a fresh mount per item so the
+fields reset correctly. (The `// svelte-ignore state_referenced_locally` marks the seeding as
+deliberate.)
+
+- **Open Q:** is returning `listInventory().refresh()` the canonical single-flight pattern, or
+  should the client use `addInventoryItem(...).updates(listInventory().withOverride(...))` for
+  optimistic UI? Worth comparing when we revisit.

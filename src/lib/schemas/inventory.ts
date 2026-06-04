@@ -13,3 +13,11 @@ export const inventoryItemInput = z.object({
 });
 
 export type InventoryItemInput = z.infer<typeof inventoryItemInput>;
+
+export const inventoryUpdateInput = inventoryItemInput.extend({
+	id: z.string().min(1)
+});
+
+export type InventoryUpdateInput = z.infer<typeof inventoryUpdateInput>;
+
+export const inventoryDeleteInput = z.object({ id: z.string().min(1) });
