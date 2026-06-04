@@ -11,7 +11,6 @@ Rules planned for later phases but **not yet added** because the underlying capa
 | **Recipe images / storage** | File uploads introduced | New ADR; server-side access only |
 | **Icon imports** | Icon library chosen (e.g. lucide via shadcn) | Deep per-icon imports if needed |
 | **Passkeys** | Passkey login needed beyond email+password | Better Auth `passkey` plugin + contract tables; UX after the basic auth flow lands |
-| **Better Auth adapter guide** | Adapter implemented | Graduates in the `2026-06-04-agent-setup-and-foundation` plan (Phase D); rule doc for adapter methods + test doubles when it lands |
 
 ## Explicitly not planned
 

@@ -18,3 +18,9 @@
 - server enforcement exists for the feature's protected actions
 - tests cover authenticated and unauthenticated paths (and wrong-owner if multi-record edge cases exist)
 - no protected behavior depends solely on frontend conditionals
+
+## Custom adapter
+
+Better Auth persists through `src/lib/server/auth/adapter.ts` (custom Prisma Next adapter, ADR 0004) — the single place that maps Better Auth's where/select/sort onto `db.orm`. Changes there must keep `src/lib/server/auth/adapter.test.ts` green; it exercises the real sign-up / sign-in / `getSession` paths against a live DB.
+
+For scripts (seeds, one-offs), build a standalone `betterAuth({ database: prismaNextAdapter })`: `src/lib/server/auth/index.ts` imports `$app/server` and only resolves under Vite, so it can't load under plain `bun`.
