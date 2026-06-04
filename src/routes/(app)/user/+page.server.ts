@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
 import { auth } from '$lib/server/auth';
 import { getForUser } from '$lib/server/models/userPreferences';
+import { changePasswordInput } from '$lib/schemas/account';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -9,19 +10,28 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return { preferences };
 };
 
+// The (app) layout guard runs on page loads, not before form actions, so each
+// action re-checks the session itself (Better Auth also re-resolves it from the
+// request headers).
 export const actions: Actions = {
-	changePassword: async ({ request }) => {
+	changePassword: async ({ request, locals }) => {
+		if (!locals.user) return fail(401, { passwordError: 'Not signed in.' });
+
 		const data = await request.formData();
-		const currentPassword = data.get('currentPassword');
-		const newPassword = data.get('newPassword');
-		if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
-			return fail(400, { passwordError: 'Both fields are required.' });
+		const parsed = changePasswordInput.safeParse({
+			currentPassword: data.get('currentPassword') ?? '',
+			newPassword: data.get('newPassword') ?? ''
+		});
+		if (!parsed.success) {
+			return fail(400, { passwordError: parsed.error.issues[0]?.message ?? 'Invalid input.' });
 		}
-		if (newPassword.length < 8) {
-			return fail(400, { passwordError: 'New password must be at least 8 characters.' });
-		}
+		const { currentPassword, newPassword } = parsed.data;
+
 		try {
-			await auth.api.changePassword({ body: { currentPassword, newPassword }, headers: request.headers });
+			await auth.api.changePassword({
+				body: { currentPassword, newPassword },
+				headers: request.headers
+			});
 		} catch (error) {
 			if (error instanceof APIError) {
 				return fail(400, { passwordError: error.message });
