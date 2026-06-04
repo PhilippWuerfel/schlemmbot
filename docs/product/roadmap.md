@@ -16,7 +16,6 @@ This section describes the **v1 (MVP) target**.
 
 ## Near-Term
 
-- agent documentation and rules to optimize for web-mobile and web-desktop
 - localization setup
 - inventory/ingredient management (CRUD: add, edit and delete ingredients including quantity and unit, simple ingredient parser, simple autocomplete, search)
 - user preferences (dietary, allergies, household size, time budget)

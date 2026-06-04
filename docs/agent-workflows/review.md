@@ -34,8 +34,8 @@ Then open **only** rules that match changed files. Full index: [`../agent-rules/
 |---------------|------------------|
 | Auth, Better Auth, sessions, passkeys | `auth-security.md`, ADR `0004-better-auth-authentication.md` |
 | `src/lib/remote-functions/**`, client data access | `remote-functions.md`, `sveltekit-boundaries.md` |
-| `src/routes/**`, `src/lib/components/**` | `frontend-architecture.md`, `svelte.md`, `ui-composition.md`, `shadcn-svelte.md` |
-| `**/*.svelte`, `**/*.svelte.ts` | `svelte.md`, `ui-composition.md`, `typescript-safety.md` |
+| `src/routes/**`, `src/lib/components/**` | `frontend-architecture.md`, `svelte.md`, `ui-composition.md`, `shadcn-svelte.md`, `responsive-ui.md` |
+| `**/*.svelte`, `**/*.svelte.ts` | `svelte.md`, `ui-composition.md`, `responsive-ui.md`, `typescript-safety.md` |
 | `src/lib/server/**`, contract, Prisma | `database.md`, ADR `0003-prisma-next-orm.md` |
 | Tests | `testing.md` |
 | `docs/**`, `AGENTS.md`, `.cursor/**`, `opencode.json` | `documentation-governance.md`, `multi-agent-compatibility.md` |
@@ -53,7 +53,7 @@ Flag issues in these categories:
   - **Always-on:** TS, Svelte 5 runes, `bun`/`bunx`, no `as unknown as X`, no `--no-verify`, `docs:check` when docs changed.
   - **Auth:** authenticated + unauthenticated tests for protected features; runtime profile parity.
   - **Data flow:** remote functions for client CRUD; `+server.ts` only for webhooks/callbacks/binary; `PageProps` not manual casts.
-  - **Frontend:** composable primitives; no `$effect` for derived state; shadcn in `components/ui/`.
+  - **Frontend:** composable primitives; no `$effect` for derived state; shadcn in `components/ui/`; mobile-first Tailwind utilities, no hover-only primary actions, touch targets ≥ 44px per `responsive-ui.md`.
   - **DB:** owner field explicit; contract emit when schema changes.
 - **Test gaps** — behavior change without test update (don't demand tests for trivial renames).
 

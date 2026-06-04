@@ -36,6 +36,7 @@ Architecture decisions remain in `docs/decisions/` (ADRs). System shape is docum
 | [`svelte.md`](./svelte.md) | Svelte 5 runes, snippets, PageProps, avoid `$effect` for derived state |
 | [`ui-composition.md`](./ui-composition.md) | Composable primitives over monolithic components |
 | [`shadcn-svelte.md`](./shadcn-svelte.md) | shadcn-svelte install and composition conventions |
+| [`responsive-ui.md`](./responsive-ui.md) | Mobile-first defaults, touch targets, both-viewport done criteria |
 | [`svelte-standards.md`](./svelte-standards.md) | Local-vs-external standard precedence |
 
 ## Testing, git, and docs
