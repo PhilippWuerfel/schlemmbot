@@ -8,8 +8,16 @@
       "model": "Account",
       "namespace": "public"
     },
+    "inventoryItem": {
+      "model": "InventoryItem",
+      "namespace": "public"
+    },
     "recipe": {
       "model": "Recipe",
+      "namespace": "public"
+    },
+    "recipeIngredient": {
+      "model": "RecipeIngredient",
       "namespace": "public"
     },
     "session": {
@@ -18,6 +26,10 @@
     },
     "user": {
       "model": "User",
+      "namespace": "public"
+    },
+    "userPreferences": {
+      "model": "UserPreferences",
       "namespace": "public"
     },
     "verification": {
@@ -185,6 +197,86 @@
               "table": "account"
             }
           },
+          "InventoryItem": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "unit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "unit": {
+                  "column": "unit"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "table": "inventoryItem"
+            }
+          },
           "Recipe": {
             "fields": {
               "category": {
@@ -222,6 +314,13 @@
                   "kind": "scalar"
                 }
               },
+              "steps": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "summary": {
                 "nullable": true,
                 "type": {
@@ -251,7 +350,23 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "ingredients": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "recipeId"
+                  ]
+                },
+                "to": {
+                  "model": "RecipeIngredient",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "category": {
@@ -269,6 +384,9 @@
                 "servings": {
                   "column": "servings"
                 },
+                "steps": {
+                  "column": "steps"
+                },
                 "summary": {
                   "column": "summary"
                 },
@@ -283,6 +401,92 @@
                 }
               },
               "table": "recipe"
+            }
+          },
+          "RecipeIngredient": {
+            "fields": {
+              "amount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "recipeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "unit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "recipe": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "recipeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Recipe",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "recipeId": {
+                  "column": "recipeId"
+                },
+                "unit": {
+                  "column": "unit"
+                }
+              },
+              "table": "recipeIngredient"
             }
           },
           "Session": {
@@ -469,6 +673,96 @@
                 }
               },
               "table": "user"
+            }
+          },
+          "UserPreferences": {
+            "fields": {
+              "allergies": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "dietary": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "householdSize": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "timeBudget": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "allergies": {
+                  "column": "allergies"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dietary": {
+                  "column": "dietary"
+                },
+                "householdSize": {
+                  "column": "householdSize"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "timeBudget": {
+                  "column": "timeBudget"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "table": "userPreferences"
             }
           },
           "Verification": {
@@ -662,6 +956,63 @@
             },
             "uniques": []
           },
+          "inventoryItem": {
+            "columns": {
+              "createdAt": {
+                "codecId": "pg/timestamptz@1",
+                "default": {
+                  "expression": "now()",
+                  "kind": "function"
+                },
+                "nativeType": "timestamptz",
+                "nullable": false
+              },
+              "id": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "name": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "quantity": {
+                "codecId": "pg/float8@1",
+                "nativeType": "float8",
+                "nullable": true
+              },
+              "unit": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": true
+              },
+              "updatedAt": {
+                "codecId": "pg/timestamptz@1",
+                "nativeType": "timestamptz",
+                "nullable": false
+              },
+              "userId": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              }
+            },
+            "foreignKeys": [],
+            "indexes": [
+              {
+                "columns": [
+                  "userId"
+                ]
+              }
+            ],
+            "primaryKey": {
+              "columns": [
+                "id"
+              ]
+            },
+            "uniques": []
+          },
           "recipe": {
             "columns": {
               "category": {
@@ -697,6 +1048,11 @@
                 "nativeType": "int4",
                 "nullable": false
               },
+              "steps": {
+                "codecId": "pg/jsonb@1",
+                "nativeType": "jsonb",
+                "nullable": true
+              },
               "summary": {
                 "codecId": "pg/text@1",
                 "nativeType": "text",
@@ -720,6 +1076,78 @@
             },
             "foreignKeys": [],
             "indexes": [],
+            "primaryKey": {
+              "columns": [
+                "id"
+              ]
+            },
+            "uniques": []
+          },
+          "recipeIngredient": {
+            "columns": {
+              "amount": {
+                "codecId": "pg/float8@1",
+                "nativeType": "float8",
+                "nullable": true
+              },
+              "id": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "name": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "position": {
+                "codecId": "pg/int4@1",
+                "default": {
+                  "kind": "literal",
+                  "value": 0
+                },
+                "nativeType": "int4",
+                "nullable": false
+              },
+              "recipeId": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "unit": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": true
+              }
+            },
+            "foreignKeys": [
+              {
+                "constraint": true,
+                "index": true,
+                "onDelete": "cascade",
+                "source": {
+                  "columns": [
+                    "recipeId"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "recipeIngredient"
+                },
+                "target": {
+                  "columns": [
+                    "id"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "recipe"
+                }
+              }
+            ],
+            "indexes": [
+              {
+                "columns": [
+                  "recipeId"
+                ]
+              }
+            ],
             "primaryKey": {
               "columns": [
                 "id"
@@ -880,6 +1308,68 @@
               }
             ]
           },
+          "userPreferences": {
+            "columns": {
+              "allergies": {
+                "codecId": "pg/jsonb@1",
+                "nativeType": "jsonb",
+                "nullable": true
+              },
+              "createdAt": {
+                "codecId": "pg/timestamptz@1",
+                "default": {
+                  "expression": "now()",
+                  "kind": "function"
+                },
+                "nativeType": "timestamptz",
+                "nullable": false
+              },
+              "dietary": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": true
+              },
+              "householdSize": {
+                "codecId": "pg/int4@1",
+                "nativeType": "int4",
+                "nullable": true
+              },
+              "id": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "timeBudget": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": true
+              },
+              "updatedAt": {
+                "codecId": "pg/timestamptz@1",
+                "nativeType": "timestamptz",
+                "nullable": false
+              },
+              "userId": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              }
+            },
+            "foreignKeys": [],
+            "indexes": [],
+            "primaryKey": {
+              "columns": [
+                "id"
+              ]
+            },
+            "uniques": [
+              {
+                "columns": [
+                  "userId"
+                ]
+              }
+            ]
+          },
           "verification": {
             "columns": {
               "createdAt": {
@@ -939,10 +1429,10 @@
         }
       }
     },
-    "storageHash": "sha256:a18b7b7705142d7addcea66c1e2bd3714c1cc4756c419ced8fcf9373aa89a247"
+    "storageHash": "sha256:ea9252fd160cf8a1708e250bbf69b9eac031d5bcff858a124c37b98d0c967fe6"
   },
   "execution": {
-    "executionHash": "sha256:136c9d4dd787a6083ea3090f3f952b0e20f6ea497cfc78a72ee8791217a04473",
+    "executionHash": "sha256:dae02f8b88875ac1a827f15dc33296d60119a8971ab460cb7adf3243622f8e31",
     "mutations": {
       "defaults": [
         {
@@ -956,7 +1446,35 @@
           },
           "ref": {
             "column": "updatedAt",
+            "table": "inventoryItem"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "updatedAt",
             "table": "recipe"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "updatedAt",
+            "table": "userPreferences"
           }
         }
       ]

@@ -8,8 +8,45 @@ model Recipe {
   prepMinutes Int?
   category    String?
   userId      String
+  steps       Json?
+  ingredients RecipeIngredient[]
   createdAt   DateTime @default(now())
   updatedAt   temporal.updatedAt()
+}
+
+model RecipeIngredient {
+  id       String  @id
+  recipeId String
+  recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name     String
+  amount   Float?
+  unit     String?
+  position Int     @default(0)
+
+  @@index([recipeId])
+}
+
+model UserPreferences {
+  id            String   @id
+  userId        String   @unique
+  dietary       String?
+  allergies     Json?
+  householdSize Int?
+  timeBudget    String?
+  createdAt     DateTime @default(now())
+  updatedAt     temporal.updatedAt()
+}
+
+model InventoryItem {
+  id        String   @id
+  userId    String
+  name      String
+  quantity  Float?
+  unit      String?
+  createdAt DateTime @default(now())
+  updatedAt temporal.updatedAt()
+
+  @@index([userId])
 }
 
 // --- Better Auth (ADR 0004) ---
