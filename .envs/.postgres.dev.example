@@ -1,0 +1,3 @@
+POSTGRES_USER=schlemmbot
+POSTGRES_PASSWORD=schlemmbot_local
+POSTGRES_DB=schlemmbot
