@@ -11,3 +11,63 @@ model Recipe {
   createdAt   DateTime @default(now())
   updatedAt   temporal.updatedAt()
 }
+
+// --- Better Auth (ADR 0004) ---
+// Transcribed from Better Auth's `getAuthTables({ emailAndPassword })` — do NOT
+// rename fields (the adapter maps 1:1). Better Auth owns createdAt/updatedAt, so
+// they're plain DateTime, not temporal.updatedAt(). passkey table deferred.
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  // no @default(false): prisma-next@0.12 drops a false literal on emit; Better Auth always sets it
+  emailVerified Boolean
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now())
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@index([identifier])
+}

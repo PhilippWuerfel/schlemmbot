@@ -3,7 +3,10 @@
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			user: import('$lib/server/auth').Auth['$Infer']['Session']['user'] | null;
+			session: import('$lib/server/auth').Auth['$Infer']['Session']['session'] | null;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}
