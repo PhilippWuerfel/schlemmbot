@@ -3,12 +3,10 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
 	import { ArrowLeft, Clock, Users } from '@lucide/svelte';
+	import { formatQuantity } from '$lib/format';
 
 	let { data }: PageProps = $props();
 	const recipe = $derived(data.recipe);
-
-	const formatAmount = (amount: number | null, unit: string | null) =>
-		[amount, unit].filter((v) => v != null && v !== '').join(' ');
 </script>
 
 <article class="mx-auto flex max-w-2xl flex-col gap-6">
@@ -54,7 +52,7 @@
 					<li class="flex justify-between gap-4 border-b py-1 last:border-0">
 						<span class="min-w-0 break-words">{ingredient.name}</span>
 						<span class="shrink-0 text-muted-foreground"
-							>{formatAmount(ingredient.amount, ingredient.unit)}</span
+							>{formatQuantity(ingredient.amount, ingredient.unit)}</span
 						>
 					</li>
 				{/each}

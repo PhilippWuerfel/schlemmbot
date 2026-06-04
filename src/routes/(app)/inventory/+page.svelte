@@ -5,6 +5,7 @@
 	import { Pencil, Trash2 } from '@lucide/svelte';
 	import InventoryForm from '$lib/inventory/InventoryForm.svelte';
 	import type { InventoryItemDto } from '$lib/inventory/types';
+	import { formatQuantity } from '$lib/format';
 	import {
 		listInventory,
 		addInventoryItem,
@@ -16,8 +17,7 @@
 
 	let editing = $state<InventoryItemDto | null>(null);
 
-	const formatQty = (item: InventoryItemDto) =>
-		[item.quantity, item.unit].filter((v) => v != null && v !== '').join(' ');
+	const formatQty = (item: InventoryItemDto) => formatQuantity(item.quantity, item.unit);
 </script>
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">

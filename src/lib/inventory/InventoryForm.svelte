@@ -26,9 +26,23 @@
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
+
+		// Parse quantity ourselves so we can give a clear message instead of the
+		// schema's generic "nonnegative" error: accept a comma decimal separator
+		// (common in de-DE) and reject non-numeric input up front.
+		let quantityValue: number | null = null;
+		const rawQuantity = quantity.trim();
+		if (rawQuantity !== '') {
+			quantityValue = Number(rawQuantity.replace(',', '.'));
+			if (Number.isNaN(quantityValue)) {
+				error = 'Quantity must be a number.';
+				return;
+			}
+		}
+
 		const parsed = inventoryItemInput.safeParse({
 			name: name.trim(),
-			quantity: quantity.trim() === '' ? null : Number(quantity),
+			quantity: quantityValue,
 			unit: unit.trim() === '' ? null : unit.trim()
 		});
 		if (!parsed.success) {
