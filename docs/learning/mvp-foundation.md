@@ -215,3 +215,42 @@ state as `number | null` and drop the `.trim()`. (Contrast: the inventory *quant
 **Allergies tag input.** A small custom control: a draft `<Input>` + "Add" button pushes into a
 `string[]` state, each tag a removable `Badge`. Enter in the draft adds without submitting the
 outer form (`e.preventDefault()`).
+
+---
+
+## Phase 10 — tests for protected paths
+
+**Three layers, three styles.**
+- *Load guards* (layout redirect, detail 404): mock the model with `mock.module`, call the
+  `load` directly, assert it throws the right `redirect`/`error`.
+- *Remote-function auth*: stub `$app/server` (`query`/`command` unwrap to the raw fn,
+  `getRequestEvent` feeds fake `locals`), then assert an unauthenticated call throws `error(401)`
+  *before* any model access.
+- *Owner isolation*: a real DB-backed test (create rows for two users, assert
+  `updateForUser`/`deleteForUser` with a foreign `userId` affect zero rows). Stronger than a
+  mock — it exercises the actual WHERE clause.
+
+**Gotcha: `mock.module` leaks across files in one `bun test` run.** The remote test originally
+stubbed `$lib/server/models/inventory`; that stub bled into the DB model test (same process),
+so `deleteForUser` came back `undefined`. Fix: don't mock the model in the remote test at all —
+the 401 throws before the model is touched, so the real model can stay. Lesson: `mock.module` is
+process-global and not auto-reset; only mock the Vite-only seams you must (`$app/server`).
+
+**Gotcha: don't close a shared singleton in per-file `afterAll`.** Both the adapter test and the
+new model test used the same `db`. Whichever closed it first broke the other ("Postgres client
+is closed"). Fix: stop calling `db.close()` per file; bun tears the process down on completion.
+(Django analogy: like one `TestCase.tearDown` closing the connection the next test class still
+needs — test DB lifecycle is per-run, not per-file.)
+
+---
+
+## Phase 11 — docs sync
+
+**Same-change-set rule.** Per `documentation-governance.md`, contract/boundary changes update
+docs in the *same* change: `architecture.md` (new model modules + the real
+`src/lib/remote-functions/` dir), a new ADR (0005) recording the storage + ownership decisions,
+and the stale `AGENTS.md` plan link. `bun run docs:check` gates link integrity.
+
+**Why an ADR and not just a comment.** The plain-`userId`-vs-FK convention and the hybrid
+relational/JSON storage are decisions future models must follow — ADRs are the traceable home
+for "why it's this way", so the next person adding a model doesn't reopen the question.

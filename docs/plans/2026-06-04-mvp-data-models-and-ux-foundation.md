@@ -1,6 +1,8 @@
 # schlemmbot — MVP data models + UX foundation
 
-**Status:** 🚧 Active — first feature plan after
+**Status:** ✅ Done (2026-06-04) — all 11 phases shipped on branch `mvp-foundation`,
+verified in-browser (375px + 1280px) and with unit + DB tests. Learning notes:
+[`../learning/mvp-foundation.md`](../learning/mvp-foundation.md). First feature plan after
 [`archive/2026-06-04-agent-setup-and-foundation.md`](./archive/2026-06-04-agent-setup-and-foundation.md)
 (which made the agent setup truthful and gave us a real logged-in user).
 
