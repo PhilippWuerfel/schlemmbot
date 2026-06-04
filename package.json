@@ -17,7 +17,7 @@
 		"db:docker": "docker compose up -d db",
 		"db:agent": "bun scripts/agent-db.mjs",
 		"db:seed": "bun scripts/seed-recipes.mjs",
-		"test:db": "bun test prisma-next",
+		"test:db": "bun test src/lib/server",
 		"docs:check": "bun scripts/check-multi-agent-docs.mjs"
 	},
 	"devDependencies": {
