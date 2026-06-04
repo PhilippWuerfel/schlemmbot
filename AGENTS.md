@@ -133,4 +133,4 @@ BETTER_AUTH_URL=http://localhost:5173
 - [Agent Workflows](./docs/agent-workflows/)
 - [Decisions (ADRs)](./docs/decisions/)
 - [Product context](./docs/product/)
-- [Adoption plan](./docs/plans/2026-06-04-agent-setup-and-foundation.md)
+- [Plans](./docs/plans/) (active: [MVP data models + UX foundation](./docs/plans/2026-06-04-mvp-data-models-and-ux-foundation.md); archived adoption plans under [`archive/`](./docs/plans/archive/))
