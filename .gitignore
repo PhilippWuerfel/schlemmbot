@@ -26,5 +26,9 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
+# playwright-cli (snapshots, saved auth state, traces, workspace marker)
+.playwright/
+.playwright-cli/
+
 # VS Code
 .vscode

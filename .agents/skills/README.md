@@ -14,3 +14,4 @@ See [`docs/agent-rules/golden-rules.md`](../../docs/agent-rules/golden-rules.md)
 ## App skills
 
 - [`shadcn-svelte`](./shadcn-svelte/SKILL.md) — add and compose shadcn-svelte primitives (`bunx shadcn-svelte add`)
+- [`playwright-cli`](./playwright-cli/SKILL.md) — drive a live browser to self-verify UI work (login, navigate, snapshot, assert)

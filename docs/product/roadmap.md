@@ -4,21 +4,18 @@ This roadmap is directional context, not a delivery commitment.
 
 ## Current Priority
 
-This section describes the **v1 (MVP) target**. The immediate build step is the auth +
-user slice below; the rest follows once a real logged-in user exists.
+This section describes the **v1 (MVP) target**.
 
-- basic user model + Better Auth with simple SvelteKit app scaffold (email + password)
 - basic db models: recipe, user preferences, inventory
 - MVP UX foundation using tab layout for core components:
     1. Recipes (searchable, scrollable, clickable for DetailView)
-    2. Inventory (CRUD for ingredients)
+    2. Inventory (CRUD for a list of ingredients)
     3. Cook ("cooking companion" — most of AI interaction will happen here)
     4. User (settings, preferences, log out)
 
 
 ## Near-Term
 
-- agent documentation and rules to optimize for web-mobile and web-desktop
 - localization setup
 - inventory/ingredient management (CRUD: add, edit and delete ingredients including quantity and unit, simple ingredient parser, simple autocomplete, search)
 - user preferences (dietary, allergies, household size, time budget)
