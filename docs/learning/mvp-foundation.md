@@ -186,3 +186,32 @@ deliberate.)
 - **Open Q:** is returning `listInventory().refresh()` the canonical single-flight pattern, or
   should the client use `addInventoryItem(...).updates(listInventory().withOverride(...))` for
   optimistic UI? Worth comparing when we revisit.
+
+---
+
+## Phase 8 — User tab: preferences + account
+
+**Two server-boundary styles on one page.** Preferences = a *remote command*
+(`savePreferences`, submit-and-stay). Account actions (change password, logout) = *form actions*
+in `+page.server.ts` (submit-and-navigate / PRG). The page deliberately shows both side by side.
+
+**Preferences load via `+page.server.ts`, save via command.** The initial values come from the
+page load (`getForUser`); the save is a remote command (`upsertForUser`). The form is the source
+of truth while open, so no list refresh is needed — just a "Saved" confirmation.
+
+**Better Auth from a form action.** `auth.api.changePassword({ body: {currentPassword,
+newPassword}, headers: request.headers })` — passing `request.headers` is how Better Auth resolves
+*which* session to act on (same idiom as login's `signInEmail`). `signOut` works the same way.
+
+**Bug found via the browser, invisible to typecheck:** `bind:value` on `<Input type="number">`
+gives Svelte a **number** (or `null` when empty), not a string. I'd declared `householdSize` as
+a string and called `.trim()` on it → `TypeError: $.get(...).trim is not a function` at runtime.
+Typecheck was green because the shadcn `Input` value prop is loosely typed. Fix: declare the
+state as `number | null` and drop the `.trim()`. (Contrast: the inventory *quantity* field uses
+`type="text"` + `inputmode="decimal"`, so it stays a string — that's why it didn't hit this.)
+- **Lesson (reinforced):** always run the form in a browser. Two of this plan's real bugs
+  (`experimental_async_required`, this one) only surfaced at runtime.
+
+**Allergies tag input.** A small custom control: a draft `<Input>` + "Add" button pushes into a
+`string[]` state, each tag a removable `Badge`. Enter in the draft adds without submitting the
+outer form (`e.preventDefault()`).
