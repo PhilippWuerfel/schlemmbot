@@ -80,6 +80,7 @@ Use `bun` for package management and scripts.
 - **Load/mutate data from the client** → `remote-functions.md` + `sveltekit-boundaries.md` (no direct DB from browser)
 - **Add a Svelte page or component** → `frontend-architecture.md` + `svelte.md` + `ui-composition.md` + `shadcn-svelte.md` + `responsive-ui.md` (mobile-first; verify both viewports)
 - **Add a remote function** → `remote-functions.md` (thin handler: validate → session → owner check → domain)
+- **Self-verify a UI change in a real browser** → `.agents/skills/playwright-cli/SKILL.md` (start `bun run dev`, log in as the seeded demo user, snapshot-and-assert)
 - **Change architecture contracts** → update ADRs and linked docs (`documentation-governance.md`)
 - **Work in a git worktree** → `docs/agent-workflows/worktrees.md` + `bun run db:agent`
 - **Review a diff before merge** → `docs/agent-workflows/review.md`
