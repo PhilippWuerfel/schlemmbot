@@ -1,5 +1,10 @@
-import type { PreferencesDto, Dietary, TimeBudget } from '$lib/preferences/types';
-import { allergiesSchema, type PreferencesInput } from '$lib/schemas/preferences';
+import type { PreferencesDto } from '$lib/preferences/types';
+import {
+	allergiesSchema,
+	dietaryValue,
+	timeBudgetValue,
+	type PreferencesInput
+} from '$lib/schemas/preferences';
 import { db } from '../db';
 
 function toDto(row: {
@@ -9,10 +14,10 @@ function toDto(row: {
 	timeBudget: string | null;
 }): PreferencesDto {
 	return {
-		dietary: (row.dietary as Dietary | null) ?? null,
+		dietary: dietaryValue.parse(row.dietary),
 		allergies: allergiesSchema.parse(row.allergies ?? []),
 		householdSize: row.householdSize,
-		timeBudget: (row.timeBudget as TimeBudget | null) ?? null
+		timeBudget: timeBudgetValue.parse(row.timeBudget)
 	};
 }
 

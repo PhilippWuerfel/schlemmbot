@@ -19,3 +19,8 @@ export type PreferencesInput = z.infer<typeof preferencesInput>;
 
 /** Parse the `allergies` Json column into a real `string[]` on read. */
 export const allergiesSchema = z.array(z.string());
+
+// Read-side parsers for the enum-like String columns: an unexpected DB value
+// (e.g. legacy/seed data) degrades to null rather than being mistyped.
+export const dietaryValue = z.enum(DIETARY_OPTIONS).nullable().catch(null);
+export const timeBudgetValue = z.enum(TIME_BUDGET_OPTIONS).nullable().catch(null);
