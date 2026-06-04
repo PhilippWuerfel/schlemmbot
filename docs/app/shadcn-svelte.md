@@ -1,4 +1,4 @@
-# shadcn-svelte in phd
+# shadcn-svelte
 
 This app uses [shadcn-svelte](https://www.shadcn-svelte.com/) with the **nova** style and **neutral** base color (default preset for new components in this repo).
 

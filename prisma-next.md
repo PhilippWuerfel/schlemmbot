@@ -101,7 +101,7 @@ bun prisma-next migration status    # Show migration status
 
 This project uses **Bun only**. Map upstream Prisma docs and `.agents/skills/prisma-next-*` examples as follows:
 
-| Upstream example | Use in phd |
+| Upstream example | Use in this repo |
 |------------------|------------|
 | `npm install` / `npx` | `bun install` / `bunx` |
 | `pnpm install` / `pnpm dlx` / `pnpm prisma-next …` | `bun install` / `bunx` / `bun prisma-next …` |

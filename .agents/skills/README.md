@@ -2,7 +2,7 @@
 
 Prisma Next skills are copied from upstream templates. They sometimes show `pnpm`, `npm`, or `npx` in examples.
 
-**In the phd repository, always use Bun:**
+**In this repository, always use Bun:**
 
 - `bun install` instead of `npm install` / `pnpm install` / `yarn`
 - `bunx` instead of `npx` / `pnpm dlx`

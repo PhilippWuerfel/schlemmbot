@@ -7,7 +7,7 @@ description: >-
   design system. Read docs/agent-rules/shadcn-svelte.md for project rules.
 ---
 
-# shadcn-svelte (phd)
+# shadcn-svelte
 
 Project rules live in [`docs/agent-rules/shadcn-svelte.md`](../../../docs/agent-rules/shadcn-svelte.md). UI composition: [`docs/agent-rules/ui-composition.md`](../../../docs/agent-rules/ui-composition.md).
 
