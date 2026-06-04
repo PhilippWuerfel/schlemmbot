@@ -50,7 +50,7 @@ Use `bun` for package management and scripts.
 - `bun run check`
 - `bun run build`
 - `bun run preview`
-- `bun run db:docker` — document/connect to local Postgres in Docker (dev profile; managed separately)
+- `bun run db:docker` — start local Postgres in Docker (`docker compose up -d db`; dev profile)
 - `bun run db:agent` — start per-worktree `prisma dev` and print `DATABASE_URL`
 - `bun run contract:emit`
 - `bun run test:db`
@@ -132,4 +132,4 @@ BETTER_AUTH_URL=http://localhost:5173
 - [Agent Workflows](./docs/agent-workflows/)
 - [Decisions (ADRs)](./docs/decisions/)
 - [Product context](./docs/product/)
-- [Adoption plan](./docs/plans/2026-06-01-agent-docs-adoption-plan.md)
+- [Adoption plan](./docs/plans/2026-06-04-agent-setup-and-foundation.md)

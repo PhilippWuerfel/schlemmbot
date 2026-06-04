@@ -15,7 +15,10 @@
 		"db:init": "prisma-next db init",
 		"db:update": "prisma-next db update",
 		"db:docker": "docker compose up -d db",
-		"db:seed": "bun scripts/seed-recipes.mjs"
+		"db:agent": "bun scripts/agent-db.mjs",
+		"db:seed": "bun scripts/seed-recipes.mjs",
+		"test:db": "bun test prisma-next",
+		"docs:check": "bun scripts/check-multi-agent-docs.mjs"
 	},
 	"devDependencies": {
 		"@fontsource-variable/geist": "^5.2.9",

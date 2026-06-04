@@ -1,5 +1,8 @@
 # schlemmbot ← phd-webdev-base adoption — progress & next steps
 
+**Status:** ✅ Complete (Phases 0–4) — archived 2026-06-03. Base bootstrapped; PHD
+domain feature port is the next session's work (see "Later" below).
+
 **Date:** 2026-06-03
 
 **Context:** schlemmbot is the architectural pivot of the planetary-health-diet (PHD)
@@ -18,7 +21,7 @@ tooling/config done for them, app/Svelte code written by them with guidance.
 - [~] **Phase 1 — Governance.** Paired/incremental, not a bulk dump. Brought: `CLAUDE.md`, `AGENTS.md`, `docs/architecture.md`, `golden-rules.md`, `database.md`, ADRs 0001–0003. Remaining docs/ADRs/skills arrive with the phase they govern.
 - [x] **Phase 2 — Data foundation.** Prisma Next contract (`Recipe`), generated types+json, runtime client, server-only boundary, both DB profiles wired, `recipe` table live.
 - [x] **Phase 3 — Server model + load (owner writes).** Done: `recipes/types.ts` (DTO), `demo-user.ts`, `models/recipe.ts` (`listRecipesForUser`), `+page.server.ts` load, `scripts/seed-recipes.mjs` (+ `db:seed` script). 5 demo recipes seeded; bare `<li>` list renders end-to-end.
-- [ ] **Phase 4 — UI / Svelte (owner writes).** shadcn-svelte init + `RecipeCard.svelte` + real `+page.svelte`/`+layout.svelte` → **template parity** (seeded recipe catalog renders).
+- [x] **Phase 4 — UI / Svelte (owner writes).** shadcn-svelte init (neutral base, nova preset), `card`/`badge`/`button`/`separator` added, token system in `layout.css`, `RecipeCard.svelte` + card-grid `+page.svelte`. Catalog renders; `check` + `build` green. (Homepage to be reworked when PHD features land — parity-as-pixel-match intentionally skipped.)
 - [ ] **Phase 5 — DEFERRED.** Better Auth (ADR 0004) + remote functions; not built in the template either.
 
 ## What exists now (inventory)

@@ -1,0 +1,13 @@
+---
+description: Canonical operator guide entrypoint for this repository
+alwaysApply: true
+---
+
+All operator guidance for this repository lives in [`AGENTS.md`](../../AGENTS.md).
+
+Read `AGENTS.md` first. It is the canonical entrypoint and routes to architecture
+docs (`docs/architecture.md`), agent rules (`docs/agent-rules/`), ADRs
+(`docs/decisions/`), and specs (`docs/specs/`). Follow local docs over generic
+external guidance per `docs/agent-rules/svelte-standards.md`.
+
+OpenCode is the primary agent; `opencode.json` loads core rules for OpenCode sessions.
