@@ -11,6 +11,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"contract:emit": "prisma-next contract emit",
+		"prisma-next:update": "bun scripts/update-prisma-next.mjs",
 		"db:init": "prisma-next db init",
 		"db:update": "prisma-next db update",
 		"db:docker": "docker compose up -d db",
