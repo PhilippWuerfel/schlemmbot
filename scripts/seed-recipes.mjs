@@ -1,13 +1,41 @@
 #!/usr/bin/env bun
 /**
- * Seed demo recipes for the planetary health diet catalog.
- * Idempotent: skips insert when recipes already exist for the demo user.
+ * Seed the demo account and its planetary-health recipe catalog. Idempotent.
+ * Creates a real Better Auth user (log in with DEMO_ACCOUNT creds) and seeds
+ * recipes under its generated id — one command to a populated, loggable-in app.
+ *   bun run db:seed
  */
 
 import 'dotenv/config';
+import { betterAuth } from 'better-auth';
 import { db } from '../src/prisma/db.ts';
+import { prismaNextAdapter } from '../src/lib/server/auth/adapter.ts';
 
-const DEMO_USER_ID = 'demo-user';
+// Dev/agent demo account — log in with these after seeding. Dev-only.
+const DEMO_ACCOUNT = {
+	email: 'demo@schlemmbot.test',
+	password: 'demopassword123',
+	name: 'Demo Cook'
+};
+
+// Build auth from the adapter directly: src/lib/server/auth/index.ts imports
+// `$app/server` (Vite-only), which can't resolve under plain bun.
+const auth = betterAuth({
+	database: prismaNextAdapter,
+	emailAndPassword: { enabled: true },
+	secret: process.env.BETTER_AUTH_SECRET,
+	baseURL: process.env.BETTER_AUTH_URL
+});
+
+// Sign-up is the only path that writes a hashed credential account.
+let user = await db.orm.User.where((r) => r.email.eq(DEMO_ACCOUNT.email)).first();
+if (user) {
+	console.log(`Demo account ${DEMO_ACCOUNT.email} already exists`);
+} else {
+	await auth.api.signUpEmail({ body: DEMO_ACCOUNT });
+	user = await db.orm.User.where((r) => r.email.eq(DEMO_ACCOUNT.email)).first();
+	console.log(`Created demo account ${DEMO_ACCOUNT.email} (password: ${DEMO_ACCOUNT.password})`);
+}
 
 const recipes = [
 	{
@@ -17,8 +45,7 @@ const recipes = [
 			'Hearty plant-forward stew with lentils, carrots, and spinach. High in fiber and fits the planetary plate.',
 		servings: 4,
 		prepMinutes: 45,
-		category: 'Main',
-		userId: DEMO_USER_ID,
+		category: 'Main'
 	},
 	{
 		id: 'recipe-oat-pancakes',
@@ -26,18 +53,15 @@ const recipes = [
 		summary: 'Whole-grain breakfast with minimal added sugar and plenty of fruit.',
 		servings: 2,
 		prepMinutes: 20,
-		category: 'Breakfast',
-		userId: DEMO_USER_ID,
+		category: 'Breakfast'
 	},
 	{
 		id: 'recipe-chickpea-bowl',
 		title: 'Mediterranean chickpea bowl',
-		summary:
-			'Chickpeas, cucumber, tomato, and herbs over brown rice with olive oil and lemon.',
+		summary: 'Chickpeas, cucumber, tomato, and herbs over brown rice with olive oil and lemon.',
 		servings: 2,
 		prepMinutes: 25,
-		category: 'Main',
-		userId: DEMO_USER_ID,
+		category: 'Main'
 	},
 	{
 		id: 'recipe-veg-curry',
@@ -45,8 +69,7 @@ const recipes = [
 		summary: 'Mixed seasonal vegetables in a light coconut sauce; serve with millet or rice.',
 		servings: 4,
 		prepMinutes: 35,
-		category: 'Main',
-		userId: DEMO_USER_ID,
+		category: 'Main'
 	},
 	{
 		id: 'recipe-berry-smoothie',
@@ -54,25 +77,16 @@ const recipes = [
 		summary: 'Frozen berries, spinach, and oat milk for a quick nutrient-dense snack.',
 		servings: 1,
 		prepMinutes: 5,
-		category: 'Snack',
-		userId: DEMO_USER_ID,
-	},
+		category: 'Snack'
+	}
 ];
 
-const existing = await db.orm.Recipe.select('id')
-	.where((r) => r.userId.eq(DEMO_USER_ID))
-	.take(1)
-	.all();
-
-if (existing.length > 0) {
-	console.log(`Skipping seed: recipe(s) already exist for ${DEMO_USER_ID}`);
-	await db.close();
-	process.exit(0);
-}
-
+// Delete-then-create on our fixed ids: idempotent, and re-points any rows left
+// behind by an earlier demo seed onto the real demo user.
 for (const recipe of recipes) {
-	await db.orm.Recipe.create(recipe);
+	await db.orm.Recipe.where((r) => r.id.eq(recipe.id)).delete();
+	await db.orm.Recipe.create({ ...recipe, userId: user.id });
 }
 
-console.log(`Seeded ${recipes.length} demo recipes for ${DEMO_USER_ID}`);
+console.log(`Seeded ${recipes.length} demo recipes for ${DEMO_ACCOUNT.email}`);
 await db.close();
