@@ -1,0 +1,89 @@
+/// <reference types="bun" />
+// DB-integration test for the preferences model: upsertForUser must create then
+// update a single row (no duplicates, no fabricated success), stay scoped to
+// userId, and getForUser must degrade malformed Json columns instead of throwing.
+// Run: `bun run test:db`.
+//
+// Each test uses its own unique userId so tests can't interfere with each other
+// (or with residue from an interrupted prior run).
+
+import { describe, test, expect, afterAll } from 'bun:test';
+
+const hasDb = Boolean(process.env['DATABASE_URL']);
+const { db } = hasDb ? await import('../../../prisma/db') : { db: null as never };
+const prefs = hasDb ? await import('./userPreferences') : (null as never);
+
+const usedIds: string[] = [];
+function owner(tag: string) {
+	const id = `test-prefs-${tag}`;
+	usedIds.push(id);
+	return id;
+}
+
+describe.skipIf(!hasDb)('userPreferences model', () => {
+	// Shared `db` is left open for other test files; bun closes the process.
+	afterAll(async () => {
+		for (const id of usedIds) {
+			await db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).delete();
+		}
+	});
+
+	test('upsertForUser creates a row on first save, then updates it in place', async () => {
+		const id = owner('upsert');
+
+		const created = await prefs.upsertForUser(id, {
+			dietary: 'vegan',
+			allergies: ['peanuts'],
+			householdSize: 2,
+			timeBudget: 'quick'
+		});
+		expect(created.dietary).toBe('vegan');
+		expect(created.allergies).toEqual(['peanuts']);
+
+		const updated = await prefs.upsertForUser(id, {
+			dietary: 'vegetarian',
+			allergies: [],
+			householdSize: 4,
+			timeBudget: 'normal'
+		});
+		expect(updated.dietary).toBe('vegetarian');
+		expect(updated.householdSize).toBe(4);
+
+		// getForUser reflects the persisted update — and only one row exists.
+		const read = await prefs.getForUser(id);
+		expect(read?.dietary).toBe('vegetarian');
+		const count = await db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).all();
+		expect(count.length).toBe(1);
+	});
+
+	test('upsertForUser is scoped to userId — one user cannot overwrite another', async () => {
+		const a = owner('scope-a');
+		const b = owner('scope-b');
+
+		await prefs.upsertForUser(a, { dietary: 'vegan', allergies: [] });
+		await prefs.upsertForUser(b, { dietary: 'omnivore', allergies: [] });
+
+		const readA = await prefs.getForUser(a);
+		expect(readA?.dietary).toBe('vegan');
+	});
+
+	test('getForUser degrades wrong-shaped Json/enum columns instead of throwing', async () => {
+		const id = owner('degrade');
+
+		// Write values that bypass the input schema, simulating legacy/wrong-shape
+		// data: a dietary outside the enum, and allergies as a (valid JSON) object
+		// rather than a string[]. Both must degrade, not 500 the load.
+		await db.orm.UserPreferences.create({
+			id: crypto.randomUUID(),
+			userId: id,
+			dietary: 'bogus-value',
+			allergies: { unexpected: 'shape' } as any,
+			householdSize: null,
+			timeBudget: null
+		});
+
+		const read = await prefs.getForUser(id);
+		expect(read?.dietary).toBeNull(); // enum .catch(null)
+		expect(read?.allergies).toEqual([]); // array .catch([])
+	});
+});

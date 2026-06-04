@@ -1,4 +1,4 @@
-import { query, command, getRequestEvent } from '$app/server';
+import { query, command } from '$app/server';
 import { error } from '@sveltejs/kit';
 import {
 	inventoryItemInput,
@@ -6,12 +6,7 @@ import {
 	inventoryDeleteInput
 } from '$lib/schemas/inventory';
 import * as inventory from '$lib/server/models/inventory';
-
-function requireUser() {
-	const { locals } = getRequestEvent();
-	if (!locals.user) error(401, 'Not signed in');
-	return locals.user;
-}
+import { requireUser } from '$lib/server/auth/requireUser';
 
 export const listInventory = query(() => inventory.listForUser(requireUser().id));
 

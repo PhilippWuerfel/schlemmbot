@@ -26,7 +26,10 @@ export async function getForUser(userId: string): Promise<PreferencesDto | null>
 	return row ? toDto(row) : null;
 }
 
-// Create the row if absent, otherwise update; scoped to userId throughout.
+// Update the row if it exists, otherwise create it; scoped to userId throughout.
+// `.update()` returns null when nothing matched (the "no row yet" signal), so we
+// try the update first and fall back to create. Both branches return the
+// persisted row — we never fabricate a DTO from unsaved input.
 export async function upsertForUser(
 	userId: string,
 	input: PreferencesInput
@@ -38,13 +41,13 @@ export async function upsertForUser(
 		timeBudget: input.timeBudget ?? null
 	};
 
-	const existing = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).first();
-	const row = existing
-		? await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).update(values)
-		: await db.orm.UserPreferences.create({
-				id: crypto.randomUUID(),
-				userId,
-				...values
-			});
-	return toDto(row ?? { ...values });
+	const updated = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).update(values);
+	if (updated) return toDto(updated);
+
+	const created = await db.orm.UserPreferences.create({
+		id: crypto.randomUUID(),
+		userId,
+		...values
+	});
+	return toDto(created);
 }
