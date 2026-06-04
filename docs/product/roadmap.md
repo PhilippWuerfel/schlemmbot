@@ -11,7 +11,7 @@ This section describes the **v1 (MVP) target**.
     1. Recipes (searchable, scrollable, clickable for DetailView)
     2. Inventory (CRUD for a list of ingredients)
     3. Cook ("cooking companion" — most of AI interaction will happen here)
-    4. User (settings, preferences, log out)
+    4. User (settings such as pw or email change, preferences, log out)
 
 
 ## Near-Term
