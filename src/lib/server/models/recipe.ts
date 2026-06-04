@@ -9,13 +9,7 @@ export async function listRecipesForUser(userId: string): Promise<RecipeListItem
 		.all();
 }
 
-/**
- * Owner-scoped recipe detail with eager-loaded ingredients.
- *
- * The owner check lives IN the WHERE clause: a wrong-user id simply returns
- * `null`, never another user's row. (Django:
- * `Recipe.objects.filter(id=pk, user=request.user).first()`.)
- */
+// Owner-scoped detail; the userId filter in the query means a foreign id returns null.
 export async function getRecipeForUser(
 	userId: string,
 	recipeId: string
@@ -40,7 +34,6 @@ export async function getRecipeForUser(
 			unit: ing.unit,
 			position: ing.position
 		})),
-		// parse the Json column so the UI gets a real string[], not unknown
 		steps: recipeStepsSchema.parse(recipe.steps ?? [])
 	};
 }

@@ -21,10 +21,7 @@ export async function getForUser(userId: string): Promise<PreferencesDto | null>
 	return row ? toDto(row) : null;
 }
 
-/**
- * Create the user's preferences row if absent, otherwise update it. Scoped to
- * `userId` throughout — a user only ever reaches their own row.
- */
+// Create the row if absent, otherwise update; scoped to userId throughout.
 export async function upsertForUser(
 	userId: string,
 	input: PreferencesInput

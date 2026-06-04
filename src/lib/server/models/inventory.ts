@@ -15,8 +15,7 @@ export async function createForUser(
 	userId: string,
 	input: InventoryItemInput
 ): Promise<InventoryItemDto> {
-	// We supply the id ourselves to match the repo convention (Recipe.id has no
-	// DB default).
+	// App-supplied id, matching the repo convention (no DB default).
 	return db.orm.InventoryItem.select(...SELECT).create({
 		id: crypto.randomUUID(),
 		userId,
@@ -26,10 +25,7 @@ export async function createForUser(
 	});
 }
 
-/**
- * Update must match BOTH id and userId so one user can't mutate another's row.
- * Returns `null` if nothing matched (wrong id or wrong owner).
- */
+// Matches both id and userId; returns null if nothing matched.
 export async function updateForUser(
 	userId: string,
 	id: string,
