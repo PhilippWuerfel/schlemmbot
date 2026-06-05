@@ -254,3 +254,89 @@ and the stale `AGENTS.md` plan link. `bun run docs:check` gates link integrity.
 **Why an ADR and not just a comment.** The plain-`userId`-vs-FK convention and the hybrid
 relational/JSON storage are decisions future models must follow — ADRs are the traceable home
 for "why it's this way", so the next person adding a model doesn't reopen the question.
+
+---
+
+# Delete account + User foreign keys
+
+Companion to [`../plans/2026-06-05-account-deletion-and-user-fk.md`](../plans/2026-06-05-account-deletion-and-user-fk.md).
+This shipped after the MVP foundation: it turns the ownership *convention* into a DB
+*guarantee* and adds a GDPR "Delete account" feature.
+
+## FK vs. a bare id — the upgrade
+
+The MVP gave app rows a plain `userId String`. That is a *convention*: the database has no
+idea the column means anything, so nothing stops a `Recipe` row pointing at a user that
+doesn't exist. Adding `user User @relation(fields: [userId], references: [id], onDelete:
+Cascade)` makes it a *guarantee* — Postgres rejects an orphan `userId` and, on user
+deletion, erases the dependent rows for us.
+
+*Django analogy:* this is exactly upgrading `user_id = UUIDField()` to
+`user = ForeignKey(User, on_delete=models.CASCADE)`. Same column, but now the schema —
+not just our queries — enforces the link.
+
+## Why we keep owner-scoping *and* the FK
+
+It is tempting to think the FK replaces the `where userId` filters. It does not — they do
+different jobs, and you want all three:
+
+| Mechanism | Job |
+|---|---|
+| Owner-scoped query (`where userId`) | **Security** — stops user A reading/writing user B's rows |
+| Foreign key | **Integrity** — every `userId` points at a real user |
+| `onDelete: Cascade` | **Lifecycle** — deleting a user erases their rows automatically |
+
+The FK never filters a `SELECT` for you; the cascade only fires on `DELETE`. The per-request
+security boundary is still the model query. *Django:* you keep
+`Recipe.objects.filter(user=request.user)` everywhere even though the `ForeignKey` exists —
+filtering is per-query, the FK is structural.
+
+## Cascade vs. an app-level delete loop
+
+We delete app data by *deleting the user row* and letting Postgres cascade
+`User → Recipe → RecipeIngredient` (two levels), `User → InventoryItem`,
+`User → UserPreferences`. We deliberately did **not** hand-write "delete recipes, then
+inventory, then prefs" in a `beforeDelete` hook: the DB is the single source of truth, and
+a cascade can't forget a table the way a hand-rolled loop can. A `beforeDelete` hook would
+only be needed for data with *external* side effects (blob storage, third-party resources) —
+we have none.
+
+## The Better Auth `deleteUser` flow
+
+`auth.api.deleteUser({ body: { password }, headers })` re-verifies the password against the
+credential account's hash and 400s on mismatch — that's why the UI asks the user to retype
+it (no typed-phrase, no email token). We enabled it with `user: { deleteUser: { enabled:
+true } }`. Better Auth deletes the user + sessions in its own flow; the FK cascade covers
+`Account` and all app data. The form action re-checks `locals.user` itself because the
+`(app)` layout guard runs on page *loads*, not before form *actions* — same reason
+`changePassword` re-checks.
+
+**Gotcha that surfaced here: a latent adapter bug.** Enabling `deleteUser` was the first
+code path to call the custom adapter's `deleteMany`. It was broken two ways: it used a
+top-level `.count()` (this Prisma Next client only allows `count()` inside `include()`
+refinements) and `.delete()` (which removes only the *first* matching row). Fix:
+`.aggregate((agg) => ({ n: agg.count() }))` for counts, `deleteAll()` / `updateCount()` for
+bulk writes. Lesson: code paths that are never exercised are never really tested — a feature
+that finally calls them is where the bug shows up.
+
+**Gotcha: optional 1:1 back-reference isn't supported.** The plan called for
+`preferences UserPreferences?` on `User`, but the SQL PSL provider rejects an optional 1:1
+relation field on emit (`PSL_UNSUPPORTED_FIELD_TYPE`). It's unnecessary anyway: the FK lives
+on the `UserPreferences` side, so the cascade works without a User-side back-reference (just
+as `Session`/`Account` cascade with none). We kept the `Recipe[]` / `InventoryItem[]` list
+back-refs only because they're handy for traversal.
+
+## Testing a destructive flow
+
+Two layers, because each proves something different:
+- **`src/lib/server/auth/delete-user.test.ts`** (real DB): the cascade itself (delete a user
+  row → their recipes/ingredients/inventory/prefs vanish, a *second* user's are untouched),
+  plus the real `deleteUser` end-to-end (wrong password → rejected and data survives; correct
+  password → user + cascaded data + sessions gone).
+- **`src/routes/(app)/user/page.server.test.ts`** (mocked auth): the action's own branches —
+  unauth → 401, empty/wrong password → 400, success → redirect to `/login?deleted=1` — without
+  needing a live session.
+
+*Django analogy:* the first is like a `TestCase` hitting the real test DB to confirm
+`on_delete=CASCADE`; the second is a thin view test with the auth call mocked to assert the
+view's redirect/error logic in isolation.

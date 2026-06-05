@@ -2,7 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
 import { auth } from '$lib/server/auth';
 import { getForUser } from '$lib/server/models/userPreferences';
-import { changePasswordInput } from '$lib/schemas/account';
+import { changePasswordInput, deleteAccountInput } from '$lib/schemas/account';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -44,5 +44,28 @@ export const actions: Actions = {
 	logout: async ({ request }) => {
 		await auth.api.signOut({ headers: request.headers });
 		throw redirect(303, '/login');
+	},
+
+	deleteAccount: async ({ request, locals }) => {
+		if (!locals.user) return fail(401, { deleteError: 'Not signed in.' });
+
+		const data = await request.formData();
+		const parsed = deleteAccountInput.safeParse({ password: data.get('password') ?? '' });
+		if (!parsed.success) {
+			return fail(400, { deleteError: parsed.error.issues[0]?.message ?? 'Invalid input.' });
+		}
+
+		try {
+			await auth.api.deleteUser({
+				body: { password: parsed.data.password },
+				headers: request.headers
+			});
+		} catch (error) {
+			if (error instanceof APIError) {
+				return fail(400, { deleteError: error.message });
+			}
+			throw error;
+		}
+		throw redirect(303, '/login?deleted=1');
 	}
 };

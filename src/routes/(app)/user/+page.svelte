@@ -6,6 +6,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import { Separator } from '$lib/components/ui/separator';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import PreferencesForm from '$lib/preferences/PreferencesForm.svelte';
 
 	let { data, form }: PageProps = $props();
@@ -59,6 +60,54 @@
 
 			<form method="post" action="?/logout" use:enhance>
 				<Button type="submit" variant="destructive">Log out</Button>
+			</form>
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root class="border-destructive">
+		<Card.Header>
+			<Card.Title class="text-destructive">Danger zone</Card.Title>
+			<Card.Description>Permanently delete your account and all of your data.</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			<form
+				id="delete-account-form"
+				method="post"
+				action="?/deleteAccount"
+				use:enhance
+				class="flex flex-col gap-3"
+			>
+				<div class="flex flex-col gap-1.5">
+					<Label for="deletePassword">Confirm your password</Label>
+					<Input id="deletePassword" name="password" type="password" required />
+				</div>
+				{#if form?.deleteError}
+					<p class="text-sm text-destructive">{form.deleteError}</p>
+				{/if}
+				<AlertDialog.Root>
+					<AlertDialog.Trigger>
+						{#snippet child({ props })}
+							<Button {...props} type="button" variant="destructive" class="w-fit">
+								Delete account
+							</Button>
+						{/snippet}
+					</AlertDialog.Trigger>
+					<AlertDialog.Content>
+						<AlertDialog.Header>
+							<AlertDialog.Title>Delete your account?</AlertDialog.Title>
+							<AlertDialog.Description>
+								This permanently deletes your account and all your recipes, inventory, and
+								preferences. This cannot be undone.
+							</AlertDialog.Description>
+						</AlertDialog.Header>
+						<AlertDialog.Footer>
+							<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+							<AlertDialog.Action form="delete-account-form" type="submit" variant="destructive">
+								Delete account
+							</AlertDialog.Action>
+						</AlertDialog.Footer>
+					</AlertDialog.Content>
+				</AlertDialog.Root>
 			</form>
 		</Card.Content>
 	</Card.Root>

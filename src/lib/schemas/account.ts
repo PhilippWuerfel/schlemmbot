@@ -11,3 +11,14 @@ export const changePasswordInput = z.object({
 });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordInput>;
+
+/**
+ * Input validator for the delete-account form action. Only the password is
+ * needed — Better Auth's `deleteUser` re-verifies it against the credential
+ * account before erasing the user (and, via the FK cascade, all their data).
+ */
+export const deleteAccountInput = z.object({
+	password: z.string().min(1, 'Password is required.')
+});
+
+export type DeleteAccountInput = z.infer<typeof deleteAccountInput>;

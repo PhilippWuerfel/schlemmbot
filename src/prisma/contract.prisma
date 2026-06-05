@@ -8,6 +8,7 @@ model Recipe {
   prepMinutes Int?
   category    String?
   userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   steps       Json?
   ingredients RecipeIngredient[]
   createdAt   DateTime @default(now())
@@ -29,6 +30,7 @@ model RecipeIngredient {
 model UserPreferences {
   id            String   @id
   userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   dietary       String?
   allergies     Json?
   householdSize Int?
@@ -40,6 +42,7 @@ model UserPreferences {
 model InventoryItem {
   id        String   @id
   userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
   quantity  Float?
   unit      String?
@@ -63,6 +66,9 @@ model User {
   image         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @default(now())
+  // Explicit back-references: prisma-next@0.12 does not auto-derive them.
+  recipes        Recipe[]
+  inventoryItems InventoryItem[]
 }
 
 model Session {

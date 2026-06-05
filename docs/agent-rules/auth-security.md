@@ -19,8 +19,12 @@
 - tests cover authenticated and unauthenticated paths (and wrong-owner if multi-record edge cases exist)
 - no protected behavior depends solely on frontend conditionals
 
+## Account deletion
+
+GDPR account deletion runs through Better Auth's `deleteUser` (enabled in `src/lib/server/auth/index.ts`), not a hand-rolled `User.delete()`. The `deleteAccount` form action on `/user` re-verifies the user's password via `auth.api.deleteUser({ body: { password }, headers })` and redirects to `/login?deleted=1`; app data is erased by the `User` FK cascade (ADR 0005), so there is no `beforeDelete` hook. The action re-checks `locals.user` itself (the `(app)` layout guard runs on loads, not actions). Tests live in `src/lib/server/auth/delete-user.test.ts` (real cascade + password-verified deletion) and `src/routes/(app)/user/page.server.test.ts` (action control flow: unauth → 401, bad/wrong password → 400, success → redirect).
+
 ## Custom adapter
 
-Better Auth persists through `src/lib/server/auth/adapter.ts` (custom Prisma Next adapter, ADR 0004) — the single place that maps Better Auth's where/select/sort onto `db.orm`. Changes there must keep `src/lib/server/auth/adapter.test.ts` green; it exercises the real sign-up / sign-in / `getSession` paths against a live DB.
+Better Auth persists through `src/lib/server/auth/adapter.ts` (custom Prisma Next adapter, ADR 0004) — the single place that maps Better Auth's where/select/sort onto `db.orm`. Changes there must keep `src/lib/server/auth/adapter.test.ts` green; it exercises the real sign-up / sign-in / `getSession` paths against a live DB. Note: collection-level counts use `.aggregate((agg) => ({ n: agg.count() }))` and bulk writes use `updateCount`/`deleteAll` — top-level `.count()` and single-row `update()`/`delete()` are wrong for the `*Many` paths (the latter touch only the first match).
 
 For scripts (seeds, one-offs), build a standalone `betterAuth({ database: prismaNextAdapter })`: `src/lib/server/auth/index.ts` imports `$app/server` and only resolves under Vite, so it can't load under plain `bun`.

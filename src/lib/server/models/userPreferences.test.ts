@@ -14,22 +14,41 @@ const { db } = hasDb ? await import('../../../prisma/db') : { db: null as never 
 const prefs = hasDb ? await import('./userPreferences') : (null as never);
 
 const usedIds: string[] = [];
-function owner(tag: string) {
+
+// UserPreferences now carries a real User FK, so its userId must point at an
+// existing user. Create one per synthetic owner id before inserting its row.
+async function ensureUser(id: string) {
+	const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+	if (existing) return;
+	const now = new Date();
+	await db.orm.User.create({
+		id,
+		name: id,
+		email: `${id}@test.local`,
+		emailVerified: false,
+		createdAt: now,
+		updatedAt: now
+	});
+}
+
+async function owner(tag: string) {
 	const id = `test-prefs-${tag}`;
 	usedIds.push(id);
+	await ensureUser(id);
 	return id;
 }
 
 describe.skipIf(!hasDb)('userPreferences model', () => {
 	// Shared `db` is left open for other test files; bun closes the process.
+	// Deleting the user cascades its preferences row away.
 	afterAll(async () => {
 		for (const id of usedIds) {
-			await db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).delete();
+			await db.orm.User.where((u: any) => u.id.eq(id)).delete();
 		}
 	});
 
 	test('upsertForUser creates a row on first save, then updates it in place', async () => {
-		const id = owner('upsert');
+		const id = await owner('upsert');
 
 		const created = await prefs.upsertForUser(id, {
 			dietary: 'vegan',
@@ -57,8 +76,8 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 	});
 
 	test('upsertForUser is scoped to userId — one user cannot overwrite another', async () => {
-		const a = owner('scope-a');
-		const b = owner('scope-b');
+		const a = await owner('scope-a');
+		const b = await owner('scope-b');
 
 		await prefs.upsertForUser(a, { dietary: 'vegan', allergies: [] });
 		await prefs.upsertForUser(b, { dietary: 'omnivore', allergies: [] });
@@ -68,7 +87,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 	});
 
 	test('getForUser degrades wrong-shaped Json/enum columns instead of throwing', async () => {
-		const id = owner('degrade');
+		const id = await owner('degrade');
 
 		// Write values that bypass the input schema, simulating legacy/wrong-shape
 		// data: a dietary outside the enum, and allergies as a (valid JSON) object

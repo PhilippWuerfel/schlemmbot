@@ -14,7 +14,7 @@ This roadmap is directional context, not a delivery commitment.
 - localization setup
 - inventory/ingredient management: simple ingredient parser (one text on which we extract Name, Quantity, Unit from), simple autocomplete based on typical ingredients, search
 - conversation on recipe detail view through hybrid interaction: portion scaling, AI substitution, freetext questions, conversation history per recipe
-- CI/CD on VPS (6 vCore, 8 GB RAM, 240 GB SSD) through github actions inspired by vps-infra repo (/home/heckmeck/dev/github/vps-infra)
+- CI/CD on VPS (6 vCore, 8 GB RAM, 240 GB SSD) through github actions inspired by the `vps-infra` repo
 
 ## Deferred
 

@@ -110,11 +110,9 @@ export const prismaNextAdapter = createAdapterFactory({
 		},
 
 		async updateMany({ model, where, update }) {
-			// update returns rows, not a count — count the matched set first
-			const coll = collection(model);
-			const n = await applyWhere(coll, where).count();
-			if (n > 0) await applyWhere(coll, where).update(update);
-			return n;
+			// updateCount updates every matching row and returns how many — unlike
+			// update(), which touches only the first match.
+			return applyWhere(collection(model), where).updateCount(update);
 		},
 
 		async delete({ model, where }) {
@@ -122,14 +120,19 @@ export const prismaNextAdapter = createAdapterFactory({
 		},
 
 		async deleteMany({ model, where }) {
-			const coll = collection(model);
-			const n = await applyWhere(coll, where).count();
-			if (n > 0) await applyWhere(coll, where).delete();
-			return n;
+			// deleteAll removes every matching row (delete() removes only the first)
+			// and resolves to the deleted rows, whose length is the count.
+			const deleted = await applyWhere(collection(model), where).deleteAll();
+			return deleted.length;
 		},
 
 		async count({ model, where }) {
-			return applyWhere(collection(model), where).count();
+			// Top-level count() is reserved for include() refinements; aggregate is
+			// the collection-level counterpart.
+			const { n } = await applyWhere(collection(model), where).aggregate((agg: any) => ({
+				n: agg.count()
+			}));
+			return n;
 		}
 	})
 });

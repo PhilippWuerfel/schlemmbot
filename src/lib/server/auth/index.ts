@@ -10,6 +10,11 @@ export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true
 	},
+	// GDPR account deletion: password-verified /delete-user (no email flow).
+	// App data is erased by the User FK cascade (see ADR 0005).
+	user: {
+		deleteUser: { enabled: true }
+	},
 	secret: process.env['BETTER_AUTH_SECRET'],
 	baseURL: process.env['BETTER_AUTH_URL'],
 	// lets api calls from form actions set the session cookie via SvelteKit

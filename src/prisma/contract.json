@@ -249,7 +249,23 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -363,6 +379,21 @@
                 },
                 "to": {
                   "model": "RecipeIngredient",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
                   "namespace": "public"
                 }
               }
@@ -647,7 +678,38 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "inventoryItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "InventoryItem",
+                  "namespace": "public"
+                }
+              },
+              "recipes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Recipe",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -734,7 +796,23 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "allergies": {
@@ -998,7 +1076,27 @@
                 "nullable": false
               }
             },
-            "foreignKeys": [],
+            "foreignKeys": [
+              {
+                "constraint": true,
+                "index": true,
+                "onDelete": "cascade",
+                "source": {
+                  "columns": [
+                    "userId"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "inventoryItem"
+                },
+                "target": {
+                  "columns": [
+                    "id"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "user"
+                }
+              }
+            ],
             "indexes": [
               {
                 "columns": [
@@ -1074,7 +1172,27 @@
                 "nullable": false
               }
             },
-            "foreignKeys": [],
+            "foreignKeys": [
+              {
+                "constraint": true,
+                "index": true,
+                "onDelete": "cascade",
+                "source": {
+                  "columns": [
+                    "userId"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "recipe"
+                },
+                "target": {
+                  "columns": [
+                    "id"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "user"
+                }
+              }
+            ],
             "indexes": [],
             "primaryKey": {
               "columns": [
@@ -1355,7 +1473,27 @@
                 "nullable": false
               }
             },
-            "foreignKeys": [],
+            "foreignKeys": [
+              {
+                "constraint": true,
+                "index": true,
+                "onDelete": "cascade",
+                "source": {
+                  "columns": [
+                    "userId"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "userPreferences"
+                },
+                "target": {
+                  "columns": [
+                    "id"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "user"
+                }
+              }
+            ],
             "indexes": [],
             "primaryKey": {
               "columns": [
@@ -1429,7 +1567,7 @@
         }
       }
     },
-    "storageHash": "sha256:ea9252fd160cf8a1708e250bbf69b9eac031d5bcff858a124c37b98d0c967fe6"
+    "storageHash": "sha256:189f69cd4467701518966c71834ace74dc58c0618247c00519b5cd8280537ec6"
   },
   "execution": {
     "executionHash": "sha256:dae02f8b88875ac1a827f15dc33296d60119a8971ab460cb7adf3243622f8e31",

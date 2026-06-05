@@ -12,23 +12,43 @@ const { db } = hasDb ? await import('../../../prisma/db') : { db: null as never 
 const inventory = hasDb ? await import('./inventory') : (null as never);
 
 const usedIds: string[] = [];
-function owners(tag: string) {
+
+// InventoryItem now carries a real User FK, so a row's userId must point at an
+// existing user. Create one per synthetic owner id before inserting its rows.
+async function ensureUser(id: string) {
+	const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+	if (existing) return;
+	const now = new Date();
+	await db.orm.User.create({
+		id,
+		name: id,
+		email: `${id}@test.local`,
+		emailVerified: false,
+		createdAt: now,
+		updatedAt: now
+	});
+}
+
+async function owners(tag: string) {
 	const a = `test-inv-${tag}-a`;
 	const b = `test-inv-${tag}-b`;
 	usedIds.push(a, b);
+	await ensureUser(a);
+	await ensureUser(b);
 	return [a, b] as const;
 }
 
 describe.skipIf(!hasDb)('inventory model — owner isolation', () => {
 	// Shared `db` is left open for other test files; bun closes the process.
+	// Deleting the user cascades its inventory rows away.
 	afterAll(async () => {
 		for (const id of usedIds) {
-			await db.orm.InventoryItem.where((i: any) => i.userId.eq(id)).delete();
+			await db.orm.User.where((u: any) => u.id.eq(id)).delete();
 		}
 	});
 
 	test('listForUser only returns the calling user’s rows', async () => {
-		const [a, b] = owners('list');
+		const [a, b] = await owners('list');
 		await inventory.createForUser(a, { name: 'a-item' });
 		await inventory.createForUser(b, { name: 'b-item' });
 
@@ -37,7 +57,7 @@ describe.skipIf(!hasDb)('inventory model — owner isolation', () => {
 	});
 
 	test('updateForUser cannot touch another user’s row', async () => {
-		const [a, b] = owners('update');
+		const [a, b] = await owners('update');
 		const item = await inventory.createForUser(a, { name: 'a-secret' });
 
 		const result = await inventory.updateForUser(b, item.id, { name: 'hacked' });
@@ -48,7 +68,7 @@ describe.skipIf(!hasDb)('inventory model — owner isolation', () => {
 	});
 
 	test('deleteForUser cannot delete another user’s row', async () => {
-		const [a, b] = owners('delete');
+		const [a, b] = await owners('delete');
 		const item = await inventory.createForUser(a, { name: 'a-keep' });
 
 		const deleted = await inventory.deleteForUser(b, item.id);
