@@ -1,6 +1,6 @@
 # schlemmbot — Cooking Companion (AI recipe generation)
 
-**Status:** 📋 Planned (2026-06-05). Follows
+**Status:** ✅ Implemented (2026-06-07; planned 2026-06-05). Follows
 [`2026-06-04-mvp-data-models-and-ux-foundation.md`](./2026-06-04-mvp-data-models-and-ux-foundation.md)
 and [`2026-06-05-account-deletion-and-user-fk.md`](./2026-06-05-account-deletion-and-user-fk.md).
 Delivers the roadmap's **Current Priority**. Learning notes will go to
@@ -455,11 +455,12 @@ spike, not a commitment.
 
 ## Pre-land checklist
 
-- [ ] Ask First item signed off (external AI dependency + agent-mode mock contract)
-- [ ] `bun run check`
-- [ ] `bun test` — AI mock, schema-validation, ownership/cascade, unauth, provider-failure
+- [x] Ask First item signed off (external AI dependency + agent-mode mock contract)
+- [x] `bun run check` — 0 errors
+- [x] `bun test` — AI mock, schema-validation, ownership/cascade, unauth, provider-failure (36 pass)
 - [ ] In-browser (375px + 1280px): generate with **no key** (mock), then with a key (live);
-      confirm loading + 503 error states
-- [ ] Provider swap sanity: changing only `provider.ts` + `AI_MODEL` retargets the model
-- [ ] ADR added; `ai.md` + roadmap updated; `.env.example` documented; `bun run docs:check`
-- [ ] learning notes added
+      confirm loading + 503 error states *(not yet run)*
+- [~] Provider swap sanity: only `provider.ts` + `AI_MODEL` name the vendor (architecture
+      verified; not exercised against a second live provider)
+- [x] ADR added; `ai.md` + roadmap updated; `.env.example` documented; `bun run docs:check`
+- [x] learning notes added

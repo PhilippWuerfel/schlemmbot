@@ -4,10 +4,8 @@ This roadmap is directional context, not a delivery commitment.
 
 ## Current Priority
 
-- cooking companion: AI recipe generation based on:
-    - planetary-health-diet knowledge
-    - user intent (inventory/seasonal/budget/explore)
-    - internal system prompt combined with actual user prompt
+- recipe deletion / management: auto-saved AI recipes accumulate read-only; a minimal
+  owner-scoped delete (RecipeIngredient cascade already in place) closes that gap
 
 
 ## Near-Term
@@ -36,3 +34,6 @@ This roadmap is directional context, not a delivery commitment.
     4. User (settings such as pw or email change, preferences, log out)
 - user preferences (dietary, allergies, household size, time budget)
 - recipe catalog and detail views
+- cooking companion: AI recipe generation (planetary-health-diet grounding, intent +
+  inventory + preferences, provider-agnostic via the Vercel AI SDK, offline mock fallback)
+  — see ADR 0006

@@ -1,18 +1,136 @@
 <script lang="ts">
-	import { ChefHat } from '@lucide/svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Badge } from '$lib/components/ui/badge';
+	import * as Card from '$lib/components/ui/card';
+	import RecipeCard from '$lib/components/recipes/RecipeCard.svelte';
+	import { Loader2, Sparkles } from '@lucide/svelte';
+	import { generateRecipes } from '$lib/remote-functions/cook.remote';
+	import type { CookIntent } from '$lib/schemas/cook';
+	import type { RecipeListItem } from '$lib/recipes/types';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const INTENTS: { value: CookIntent; label: string }[] = [
+		{ value: 'use_inventory', label: 'Use my inventory' },
+		{ value: 'budget', label: 'Budget-friendly' },
+		{ value: 'explore', label: 'Explore something new' }
+	];
+
+	let intent = $state<CookIntent>('use_inventory');
+	let prompt = $state('');
+	let loading = $state(false);
+	let results = $state<RecipeListItem[]>([]);
+	let isMock = $state(false);
+	let errorMsg = $state<string | null>(null);
+
+	async function generate() {
+		loading = true;
+		errorMsg = null;
+		try {
+			const res = await generateRecipes({ intent, prompt: prompt.trim() || undefined });
+			results = res.recipes; // keep prior results until the new ones arrive
+			isMock = res.mock;
+		} catch (e) {
+			// Keep any previously shown results; surface a clean inline message.
+			errorMsg =
+				(e instanceof Error && e.message) ||
+				'Recipe generation is temporarily unavailable. Please try again.';
+		} finally {
+			loading = false;
+		}
+	}
 </script>
 
-<div class="mx-auto flex max-w-xl flex-col items-center gap-4 py-12 text-center">
-	<div class="flex size-16 items-center justify-center rounded-full bg-accent">
-		<ChefHat class="size-8" aria-hidden="true" />
-	</div>
+<div class="mx-auto flex max-w-5xl flex-col gap-6">
 	<h1 class="text-2xl font-semibold">Cook</h1>
-	<p class="text-muted-foreground">
-		Soon, schlemmbot will turn what's in your inventory into recipes — tailored to the season,
-		your time budget, and what you feel like eating. Your AI cooking companion is on the way.
-	</p>
-	<p class="text-sm text-muted-foreground">
-		For now, browse <a class="underline underline-offset-4" href="/recipes">Recipes</a> or stock
-		your <a class="underline underline-offset-4" href="/inventory">Inventory</a>.
-	</p>
+
+	<section class="flex flex-col gap-3">
+		<p class="font-medium">What are you in the mood for?</p>
+		<div class="flex flex-wrap gap-2">
+			{#each INTENTS as opt (opt.value)}
+				<Button
+					variant={intent === opt.value ? 'default' : 'outline'}
+					size="sm"
+					aria-pressed={intent === opt.value}
+					onclick={() => (intent = opt.value)}
+				>
+					{opt.label}
+				</Button>
+			{/each}
+		</div>
+
+		<div class="flex flex-col gap-2 sm:flex-row">
+			<Input
+				bind:value={prompt}
+				maxlength={500}
+				placeholder="e.g. something with lentils, no oven (optional)"
+				aria-label="Optional request"
+				class="sm:flex-1"
+				onkeydown={(e) => {
+					if (e.key === 'Enter' && !loading) generate();
+				}}
+			/>
+			<Button onclick={generate} disabled={loading} class="sm:w-40">
+				{#if loading}
+					<Loader2 class="size-4 animate-spin" aria-hidden="true" />
+					Generating…
+				{:else}
+					<Sparkles class="size-4" aria-hidden="true" />
+					Generate
+				{/if}
+			</Button>
+		</div>
+
+		{#if data.inventoryCount === 0}
+			<p class="text-sm text-muted-foreground">
+				Add items to your <a class="underline underline-offset-4" href="/inventory">Inventory</a> for
+				more tailored results.
+			</p>
+		{/if}
+		{#if !data.hasPreferences}
+			<p class="text-sm text-muted-foreground">
+				Set your <a class="underline underline-offset-4" href="/user">preferences</a> for better-suited
+				recipes.
+			</p>
+		{/if}
+	</section>
+
+	{#if errorMsg}
+		<p
+			role="alert"
+			class="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+		>
+			{errorMsg}
+		</p>
+	{/if}
+
+	{#if loading && results.length === 0}
+		<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+			{#each [0, 1, 2] as i (i)}
+				<li class="min-w-0">
+					<div class="h-40 animate-pulse rounded-xl border bg-muted/50"></div>
+				</li>
+			{/each}
+		</ul>
+		<p class="text-sm text-muted-foreground">Generating 3 recipes… this can take a few seconds.</p>
+	{:else if results.length > 0}
+		<section class="flex flex-col gap-3">
+			<div class="flex items-center gap-2">
+				<h2 class="text-lg font-semibold">Your recipes</h2>
+				{#if isMock}
+					<Badge variant="secondary">Demo recipes (no AI key)</Badge>
+				{/if}
+			</div>
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each results as recipe (recipe.id)}
+					<li class="min-w-0">
+						<RecipeCard {recipe} />
+					</li>
+				{/each}
+			</ul>
+			<p class="text-sm text-muted-foreground">These are saved to your Recipes tab.</p>
+		</section>
+	{/if}
 </div>

@@ -27,6 +27,7 @@ Architecture decisions remain in `docs/decisions/` (ADRs). System shape is docum
 | [`database.md`](./database.md) | Per-user ownership and schema expectations |
 | [`sveltekit-boundaries.md`](./sveltekit-boundaries.md) | Protected data flow through server boundaries |
 | [`remote-functions.md`](./remote-functions.md) | Default pattern for typed client-to-server CRUD |
+| [`ai.md`](./ai.md) | Provider-agnostic LLM features, mock fallback, validate model output |
 
 ## Frontend (Svelte 5)
 
