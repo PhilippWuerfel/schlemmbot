@@ -69,8 +69,9 @@ normal views. This is **additive transport, not an architecture migration.**
 
 - **Streaming transport:** dedicated `+server.ts` endpoints, same guardrails as remote functions.
   `query.live` evaluated and rejected (real-time read subscription — wrong fit).
-- **Generation** streams with **`streamObject`**; **chat** streams with **`streamText`**; both
-  reuse the existing Zod schema and prompt-snippet design unchanged.
+- **Structured output uses the v6 API** — `streamText` (and `generateText` for one-shot calls)
+  with an `Output.object({ schema })` setting; the `generateObject` / `streamObject` helpers are
+  deprecated. Both generation and chat reuse the existing Zod schema and prompt-snippet design.
 - **Model split:** `AI_MODEL` → **`AI_RECIPE_MODEL`** (generation, stronger — Sonnet);
   add **`AI_CHAT_MODEL`** (chat, cheaper/faster — Haiku 4.5). Only `provider.ts` names a vendor.
 - **Persisted chat:** new owner-scoped `Conversation` / `Message` models, cascade-wired to `User`
@@ -82,7 +83,7 @@ normal views. This is **additive transport, not an architecture migration.**
     prompt: *answer questions as text; call the tool only when the user wants to change the recipe.*
   - When the tool fires, the client calls a **propose endpoint** where the **stronger recipe model**
     rewrites the full structured recipe from the current recipe + windowed conversation +
-    change summary (`generateObject` + `recipeDraftSchema`, validated, **not** persisted).
+    change summary (`generateText` + `Output.object` + `recipeDraftSchema`, validated, **not** persisted).
   - The proposal renders as an **editable field-level diff**; **Confirm** offers **Update this
     recipe** (in-place) or **Save as a copy** (a new independent recipe). AI **never auto-mutates**.
 - **Variants:** none. A "copy" is a plain recipe; organisation is manual rename/delete (YAGNI).
@@ -114,8 +115,8 @@ one-place change everything else builds on.
 - `docs/agent-rules/ai.md` — broaden the "server boundary" rule to "remote function **or** streaming
   endpoint, same guardrails"; record the two models; add a rule: **AI never auto-mutates a recipe —
   edits are always user-confirmed.**
-- `docs/learning/cooking-companion.md` — new sections: streaming transport & `streamObject` vs
-  `generateObject`; why an endpoint over `query.live`; chat design + cost levers; the two-step
+- `docs/learning/cooking-companion.md` — new sections: streaming transport & the `streamText` +
+  `Output.object` API; why an endpoint over `query.live`; chat design + cost levers; the two-step
   tool→strong-model edit loop; "copy = plain recipe" simplicity.
 
 **Tests:** none (docs/config). `bun run check` / lint stays green.
@@ -127,8 +128,9 @@ one-place change everything else builds on.
 **Why.** Remove the dead wait: cards materialise as the model emits them.
 
 - `src/lib/server/ai/client.ts` — add `streamRecipes(ctx): { partialObjectStream, final: Promise<RecipeDraft[]>, mock }`.
-  Live wraps `streamObject({ model: recipeModel, schema: recipeDraftsSchema, system: buildSystem(), prompt: buildUser(ctx) })`;
-  `final = result.object.then(o => o.recipes)` — **only the validated final object is persisted**.
+  Live wraps `streamText({ model: recipeModel, output: Output.object({ schema: recipeDraftsSchema }), system: buildSystem(), prompt: buildUser(ctx) })`;
+  `recipes = Promise.resolve(result.output).then(o => o.recipes)` — **only the validated final object is persisted**;
+  `partialObjectStream = result.partialOutputStream`.
   Mock builds `mockRecipes(ctx)` and fakes a progressive stream.
 - `src/lib/server/ai/mock.ts` — add a progressive-reveal helper (no `Date`/`random`).
 - **New** `src/routes/(app)/cook/generate/+server.ts` — `POST`: validate body (`generateInput`) →
@@ -211,8 +213,8 @@ conversations + messages are removed.
 **Why.** Turn "make it vegan" in chat into a safe, reviewable change — using the whole conversation.
 
 - **New** `src/routes/(app)/recipes/[id]/propose/+server.ts` — `POST { changeSummary, messages }` →
-  `requireUser` → owned recipe + prefs → `generateObject({ model: recipeModel /* stronger */,
-  schema: recipeDraftSchema, ... })` grounded in **the current recipe + the windowed conversation +
+  `requireUser` → owned recipe + prefs → `generateText({ model: recipeModel /* stronger */,
+  output: Output.object({ schema: recipeDraftSchema }), ... })` grounded in **the current recipe + the windowed conversation +
   the change summary**, allergies/dietary still enforced as hard constraints. Returns a **validated,
   unpersisted** proposed draft. Mock variant; 503 on failure.
 - **Client diff UI** (detail page) — field-level current-vs-proposed diff
@@ -233,8 +235,8 @@ apply-as-copy paths; never auto-applies.
 
 ## Cross-cutting invariants
 
-- **Provider-agnostic** preserved: only `provider.ts` names a vendor; `streamObject` / `streamText`
-  / `generateObject` are neutral.
+- **Provider-agnostic** preserved: only `provider.ts` names a vendor; `streamText` / `generateText`
+  (with `Output`) are neutral.
 - **Untrusted model output** is always validated by `recipeDraftSchema` before persistence.
 - **Server boundary** holds for every AI surface (endpoint or remote function): validate →
   `requireUser` → owner-scoped → 503.

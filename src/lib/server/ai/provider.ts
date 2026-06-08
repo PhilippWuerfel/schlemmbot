@@ -3,7 +3,7 @@ import { env } from '$env/dynamic/private';
 
 /**
  * The ONE place that names a vendor. Everything else in src/lib/server/ai is
- * provider-neutral (generateObject / streamObject / streamText + a Zod schema). To
+ * provider-neutral (generateText / streamText with an Output schema + Zod). To
  * switch providers, change this import + module (e.g. `@ai-sdk/openai` →
  * `openai(...)`) and the env keys; no other file imports a provider package.
  *

@@ -9,8 +9,16 @@ export type GenerateContext = {
 	inventory: InventoryItemDto[];
 };
 
-/** `mock` drives the UI's "Demo recipes" badge — true when no API key was set. */
-export type GenerateResult = {
-	recipes: RecipeDraft[];
+/**
+ * Result of a streaming generation. `partialObjectStream` yields the recipe set
+ * as it fills in (display-only, never persisted); `recipes` resolves to the final,
+ * schema-validated drafts — the only thing the endpoint persists. `mock` drives the
+ * UI's "Demo recipes" badge — true when no API key was set.
+ */
+export type RecipeStream = {
+	// `recipes` is intentionally `unknown` — these are partial, unvalidated, display-only
+	// snapshots (the SDK yields a deeply-partial shape); the endpoint just forwards them.
+	partialObjectStream: AsyncIterable<{ recipes?: unknown }>;
+	recipes: Promise<RecipeDraft[]>;
 	mock: boolean;
 };

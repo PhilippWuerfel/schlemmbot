@@ -23,7 +23,8 @@ happens to call an LLM before the ORM. All the real work lives below the view, i
 ## Provider-agnostic AI (avoiding vendor lock-in)
 
 **Why.** You asked not to be tied to one model vendor. The Vercel AI SDK gives a neutral
-`generateObject(...)` call; the only vendor-specific line is in `provider.ts`
+`generateText`/`streamText` call (with an `Output` schema for structured results); the only
+vendor-specific line is in `provider.ts`
 (`anthropic('claude-sonnet-4-6')`). Swapping to OpenAI/Mistral is a one-file change plus an
 env key — the rest of the code never imports a provider package. *Django analogy:* like
 coding against Django's cache *interface* instead of importing `redis` directly — you can
@@ -60,7 +61,7 @@ you add or drop a partial without touching the rest.
 ## Structured outputs — and why we validate model output
 
 **Why.** `schema.ts` is one Zod schema used twice: it tells the model the exact JSON shape to
-return (`generateObject`'s `schema`) *and* validates what comes back. An LLM is an untrusted
+return (the `Output.object` schema) *and* validates what comes back. An LLM is an untrusted
 input source — a draft that fails the schema is treated as an error, never persisted. The
 prototype used a tool-call hack to force JSON and didn't validate; we get first-class
 structured output and validation from the same definition. *Django analogy:* a
@@ -116,10 +117,14 @@ analogy:* you're moving from a view that `return JsonResponse(...)` to a `Stream
   is a one-shot that also *writes* (it persists recipes); you do not want it silently re-firing on
   a reconnect, and a DB write doesn't belong in a "live read". So streaming AI gets an endpoint;
   remote functions keep every non-streaming mutation/query. This is *additive* — not a migration.
-- **`streamObject` is the streaming sibling of `generateObject`.** Same arguments (model, the same
-  Zod `schema`, system, prompt) — the only change is the return: instead of one awaited `object`
-  you get a `partialObjectStream` (progressively-filled drafts) plus a `final` validated object.
-  The validation guarantee is intact: partials are display-only; we persist only the final object.
+- **Structured output is `streamText` + `Output.object` (v6).** The older `generateObject` /
+  `streamObject` helpers are deprecated in the AI SDK; structured results now flow through an
+  `output: Output.object({ schema })` setting on `streamText` (and `generateText` for one-shot
+  calls). Same inputs (model, the same Zod `schema`, system, prompt) — the result exposes
+  `partialOutputStream` (progressively-filled drafts) plus `output`, a promise of the final,
+  validated object. The validation guarantee is intact: partials are display-only; we persist
+  only the resolved `output`. *Django analogy:* same serializer, two render modes — one buffered,
+  one streamed.
 
 ## Two models, split by cost
 
@@ -153,7 +158,7 @@ Because the model has the whole conversation in context, the edit reflects every
 
 - **Two-step, by design.** The cheap chat model only *detects* the intent and emits a one-line
   summary via the tool; the client then asks the *stronger* `recipeModel` to rewrite the full
-  structured recipe (`generateObject` + the recipe schema) from the recipe + conversation + summary.
+  structured recipe (`generateText` + `Output` + the recipe schema) from the recipe + conversation + summary.
   Cheap model routes, strong model does the careful rewrite — best quality per token.
 - **The AI never auto-mutates.** The tool has no `execute` — it can only *propose*. The proposal
   renders as an editable field-level diff; the user tweaks it and Confirms, choosing **Update this

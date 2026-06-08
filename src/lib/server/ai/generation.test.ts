@@ -5,7 +5,7 @@
 //   2. we never trust raw model output — a malformed draft fails the schema.
 
 import { describe, test, expect } from 'bun:test';
-import { mockRecipes } from './mock';
+import { mockRecipes, mockRecipeStream } from './mock';
 import { recipeDraftSchema, recipeDraftsSchema } from './schema';
 import type { GenerateContext } from './types';
 
@@ -29,6 +29,31 @@ describe('AI mock fallback — agent-mode contract', () => {
 
 	test('mock works with an empty inventory (pantry-staple fallback)', () => {
 		const recipes = mockRecipes({ ...ctx, inventory: [] });
+		expect(recipeDraftsSchema.safeParse({ recipes }).success).toBe(true);
+	});
+});
+
+describe('AI mock stream — progressive reveal contract', () => {
+	test('snapshots fill in over time and end in full, schema-valid drafts', async () => {
+		const stream = mockRecipeStream(ctx);
+
+		const snapshots: Array<Array<{ title?: string; steps?: string[] }>> = [];
+		for await (const partial of stream.partialObjectStream) {
+			snapshots.push((partial.recipes ?? []) as Array<{ title?: string; steps?: string[] }>);
+		}
+
+		// At least two snapshots, every one with the full count of (partial) recipes.
+		expect(snapshots.length).toBeGreaterThanOrEqual(2);
+		for (const snap of snapshots) expect(snap.length).toBeGreaterThan(0);
+
+		// Richness grows: the first snapshot has titles but no steps; the last has steps.
+		expect(snapshots[0][0].title).toBeTruthy();
+		expect(snapshots[0][0].steps).toBeUndefined();
+		expect((snapshots.at(-1) as { steps?: string[] }[])[0].steps?.length).toBeGreaterThan(0);
+
+		// The resolved, final recipes are flagged mock and satisfy the trusted schema.
+		const recipes = await stream.recipes;
+		expect(stream.mock).toBe(true);
 		expect(recipeDraftsSchema.safeParse({ recipes }).success).toBe(true);
 	});
 });

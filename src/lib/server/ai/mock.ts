@@ -1,6 +1,6 @@
 import { RECIPE_COUNT } from './prompt';
 import type { RecipeDraft } from './schema';
-import type { GenerateContext } from './types';
+import type { GenerateContext, RecipeStream } from './types';
 
 /**
  * Offline fallback used whenever no API key is set, so `bun run dev` and agent
@@ -47,4 +47,34 @@ export function mockRecipes(ctx: GenerateContext): RecipeDraft[] {
 			'Combine everything, season to taste, and simmer until cooked through.'
 		]
 	}));
+}
+
+const reveal = () => new Promise<void>((resolve) => setTimeout(resolve, 180));
+
+/**
+ * Streaming counterpart of `mockRecipes`: emits the same canned drafts as a
+ * staggered, progressively-revealed stream so agent/offline mode exercises the
+ * real streaming UI without a key. `recipes` resolves to the full set (which the
+ * caller persists), and `mock` flags it so the UI shows the "Demo recipes" badge.
+ */
+export function mockRecipeStream(ctx: GenerateContext): RecipeStream {
+	const full = mockRecipes(ctx);
+
+	async function* partials() {
+		// 1) titles appear, 2) the headline fields fill in, 3) the full draft.
+		yield { recipes: full.map((r) => ({ title: r.title })) };
+		await reveal();
+		yield {
+			recipes: full.map((r) => ({
+				title: r.title,
+				summary: r.summary,
+				servings: r.servings,
+				prepMinutes: r.prepMinutes
+			}))
+		};
+		await reveal();
+		yield { recipes: full };
+	}
+
+	return { partialObjectStream: partials(), recipes: Promise.resolve(full), mock: true };
 }

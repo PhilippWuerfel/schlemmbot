@@ -20,3 +20,17 @@ export type RecipeDetail = RecipeListItem & {
 	ingredients: Ingredient[];
 	steps: string[];
 };
+
+/**
+ * A still-streaming recipe draft: every field optional because the model fills
+ * them in progressively. Client-safe (no server import) — the Cook page renders
+ * these as fill-in cards until the final, validated recipes arrive.
+ */
+export type RecipeDraftPartial = {
+	title?: string;
+	summary?: string;
+	servings?: number;
+	prepMinutes?: number;
+	ingredients?: Array<{ name?: string; amount?: number | null; unit?: string | null }>;
+	steps?: string[];
+};

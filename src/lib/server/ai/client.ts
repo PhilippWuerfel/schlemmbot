@@ -1,26 +1,35 @@
-import { generateObject } from 'ai';
+import { streamText, Output } from 'ai';
 import { buildSystem, buildUser } from './prompt';
-import { mockRecipes } from './mock';
+import { mockRecipeStream } from './mock';
 import { hasApiKey, recipeModel } from './provider';
 import { recipeDraftsSchema } from './schema';
-import type { GenerateContext, GenerateResult } from './types';
+import type { GenerateContext, RecipeStream } from './types';
 
 /**
- * Turn inventory + preferences + intent into validated recipe drafts. Fully
- * provider-agnostic: the only vendor-specific value is `recipeModel` from
- * provider.ts. With no API key set we return mock drafts so dev/agent mode works
+ * Turn inventory + preferences + intent into validated recipe drafts, streamed.
+ * Fully provider-agnostic: the only vendor-specific value is `recipeModel` from
+ * provider.ts. With no API key we return a mock stream so dev/agent mode works
  * offline; otherwise the AI SDK validates the model's output against the same
  * schema the rest of the app trusts.
+ *
+ * Structured output uses the v6 API — `streamText` + `Output.object` (the
+ * `generateObject`/`streamObject` helpers are deprecated). `partialOutputStream`
+ * surfaces the recipes as they fill in (display-only); `output` resolves to the
+ * final, schema-validated object, which is the only thing the endpoint persists.
  */
-export async function generateRecipes(ctx: GenerateContext): Promise<GenerateResult> {
-	if (!hasApiKey) return { recipes: mockRecipes(ctx), mock: true };
+export function streamRecipes(ctx: GenerateContext): RecipeStream {
+	if (!hasApiKey) return mockRecipeStream(ctx);
 
-	const { object } = await generateObject({
+	const result = streamText({
 		model: recipeModel,
-		schema: recipeDraftsSchema,
+		output: Output.object({ schema: recipeDraftsSchema }),
 		system: buildSystem(),
 		prompt: buildUser(ctx)
 	});
 
-	return { recipes: object.recipes, mock: false };
+	return {
+		partialObjectStream: result.partialOutputStream,
+		recipes: Promise.resolve(result.output).then((object) => object.recipes),
+		mock: false
+	};
 }

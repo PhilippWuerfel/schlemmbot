@@ -27,7 +27,7 @@ language. All three need a streaming transport the remote-function `command` can
 **The AI dependency is provider-agnostic.** All model access goes through the Vercel AI SDK
 (`ai` + a swappable adapter, currently `@ai-sdk/anthropic`) and lives behind one module,
 `src/lib/server/ai/`. Exactly one file — `provider.ts` — names a vendor; everything else is
-neutral (`generateObject` / `streamObject` / `streamText` + a Zod schema). Switching providers
+neutral (`generateText` / `streamText` with an `Output` schema + Zod). Switching providers
 is a one-file change (`@ai-sdk/openai` → `openai(...)`) plus the env keys. This is a deliberate
 guard against single-vendor lock-in; the acknowledged trade-off is that provider-specific extras
 (Anthropic prompt caching, thinking/effort) are reachable but less first-class through the
@@ -41,7 +41,7 @@ single `AI_MODEL` env var is renamed `AI_RECIPE_MODEL`. Still only `provider.ts`
 
 **Streaming AI runs behind a dedicated endpoint, not a remote function *(2026-06-08)*.** The
 remote-function `command` returns a single buffered value and cannot stream. Streaming AI surfaces
-(recipe generation via `streamObject`, chat via `streamText`) therefore run behind dedicated
+(recipe generation and chat, both via `streamText`) therefore run behind dedicated
 `+server.ts` endpoints that uphold the **same guardrails** as the remote functions
 (`validate → requireUser() → owner-scoped models → 503 on failure`). Remote functions remain the
 home for every non-streaming mutation/query. This is additive transport, not a migration.
@@ -60,7 +60,7 @@ is identical across profiles — only model-generated vs. canned content differs
 
 **Model output is validated against the same schema the UI trusts.** `schema.ts` is the
 single source of truth: it drives the structured output *and* validates what comes back
-(`generateObject`/`streamObject` enforce it; a parse failure is treated as an error, not
+(the `Output` schema enforces it; a parse failure is treated as an error, not
 persisted). We do not trust raw model output. For streaming generation, only the **final**
 validated object is persisted (mid-stream partials are display-only). A provider failure surfaces
 as a clean `503` — provider internals never leak to the client.
@@ -92,7 +92,7 @@ user message, streams the assistant reply, and persists it on completion. Cost i
 **proposal-only tool**, `proposeRecipeEdit` (no `execute` — surfaced to the client, never writes);
 the system prompt tells the model to answer questions as text and call the tool only for edit
 intent. When it fires (with a short `changeSummary`), the client calls a **propose endpoint** where
-the *stronger* `recipeModel` rewrites the full structured recipe (`generateObject` +
+the *stronger* `recipeModel` rewrites the full structured recipe (`generateText` + `Output` +
 `recipeDraftSchema`) from the current recipe + windowed conversation + summary — validated, **not**
 persisted. The proposal renders as an editable field-level diff; **Confirm** offers *Update this
 recipe* (in-place, via recipe management) or *Save as a copy* (a new independent recipe via the
@@ -117,7 +117,7 @@ of 2026-06-08, previously excluded: recipe management, conversation, and convers
 ## Hard Principles
 
 - Only `src/lib/server/ai/provider.ts` names a model vendor; the rest of the app is
-  provider-neutral (`generateObject` / `streamObject` / `streamText` + Zod). Two models are
+  provider-neutral (`generateText` / `streamText` with an `Output` schema + Zod). Two models are
   exported, `recipeModel` and `chatModel`, both env-overridable.
 - Core development must run with no API key: no key → mock drafts / canned streams, flagged
   `mock: true` where surfaced.

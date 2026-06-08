@@ -11,8 +11,8 @@ All model access lives behind `src/lib/server/ai/` (server-only — never import
 - `provider.ts` — **the only file that names a vendor.** Exports two models — `recipeModel`
   (`AI_RECIPE_MODEL`, generation/edits) and `chatModel` (`AI_CHAT_MODEL`, the cheaper chat model)
   — plus `hasApiKey`.
-- `client.ts` — the provider-neutral generation entry point (`generateObject` / `streamObject` +
-  Zod); mock fallback. `generateRecipes` (buffered) and `streamRecipes` (streaming).
+- `client.ts` — the provider-neutral generation entry point: `streamRecipes` (`streamText` +
+  `Output.object` + Zod); mock fallback.
 - `chat.ts` — the per-recipe chat (`streamText` + the `proposeRecipeEdit` proposal-only tool) and
   its byte-stable, cacheable recipe-context prefix; mock canned stream.
 - `schema.ts` — the Zod schema: single source of truth for structured output *and* validation.
@@ -29,9 +29,11 @@ Streaming AI is reached through dedicated `+server.ts` endpoints (e.g. `cook/gen
 ## Rules
 
 - **Provider-agnostic.** Use the Vercel AI SDK (`ai`) with a swappable adapter. Only
-  `provider.ts` imports a provider package; everything else uses `generateObject` /
-  `streamObject` / `streamText` + a Zod schema. Make the models env-configurable
-  (`AI_RECIPE_MODEL`, `AI_CHAT_MODEL`). Switching vendors is a one-file change.
+  `provider.ts` imports a provider package; everything else uses `generateText` /
+  `streamText` with an `Output` schema + Zod. Make the models env-configurable
+  (`AI_RECIPE_MODEL`, `AI_CHAT_MODEL`). Switching vendors is a one-file change. Do **not** use
+  the deprecated `generateObject` / `streamObject` helpers — structured output goes through
+  `Output.object({ schema })` on `generateText` / `streamText`.
 - **No network in agent mode.** Core paths must run with no API key: when `hasApiKey` is
   false, return mock output flagged `mock: true` (drafts, streams, and chat all have a mock
   path). `bun run dev`, agent mode, and CI never require a key or the network.
