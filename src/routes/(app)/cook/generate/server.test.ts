@@ -44,7 +44,7 @@ describe('cook generate endpoint — auth enforcement', () => {
 describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 	const userId = 'test-cook-stream-503';
 	afterAll(async () => {
-		await db.orm.Recipe.where((r: any) => r.userId.eq(userId)).delete();
+		await db.orm.Recipe.where((r: any) => r.userId.eq(userId)).deleteCount();
 	});
 
 	test('a provider error becomes 503 and nothing is persisted', async () => {

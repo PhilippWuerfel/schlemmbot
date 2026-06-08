@@ -97,4 +97,72 @@ describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 			expect(ings).toHaveLength(0);
 		}
 	});
+
+	test('updateRecipeForUser edits fields and replaces the ingredient set', async () => {
+		const a = 'test-airecipe-update-a';
+		await ensureUser(a);
+		const [created] = await recipe.createAiRecipesForUser(a, drafts());
+
+		const updated = await recipe.updateRecipeForUser(a, created.id, {
+			title: 'Spiced chickpeas',
+			summary: null,
+			servings: 6,
+			prepMinutes: 25,
+			ingredients: [
+				{ name: 'chickpeas', amount: 400, unit: 'g', position: 0 },
+				{ name: 'cumin', amount: null, unit: null, position: 1 }
+			],
+			steps: ['Drain', 'Toast spices', 'Combine']
+		});
+
+		expect(updated?.title).toBe('Spiced chickpeas');
+		expect(updated?.summary).toBeNull();
+		expect(updated?.servings).toBe(6);
+		expect(updated?.ingredients.map((i) => i.name)).toEqual(['chickpeas', 'cumin']);
+		expect(updated?.steps).toEqual(['Drain', 'Toast spices', 'Combine']);
+
+		// No orphaned ingredients from the original draft survive the replace.
+		const ings = await db.orm.RecipeIngredient.where((i: any) => i.recipeId.eq(created.id)).all();
+		expect(ings).toHaveLength(2);
+	});
+
+	test("updateRecipeForUser refuses another user's recipe", async () => {
+		const a = 'test-airecipe-update-scope-a';
+		const b = 'test-airecipe-update-scope-b';
+		await ensureUser(a);
+		await ensureUser(b);
+		const [created] = await recipe.createAiRecipesForUser(a, drafts());
+
+		const result = await recipe.updateRecipeForUser(b, created.id, {
+			title: 'Hijacked',
+			summary: null,
+			servings: 1,
+			prepMinutes: null,
+			ingredients: [],
+			steps: []
+		});
+
+		expect(result).toBeNull();
+		// The real owner's recipe is untouched.
+		const detail = await recipe.getRecipeForUser(a, created.id);
+		expect(detail?.title).toBe('Lentil bowl');
+	});
+
+	test('deleteRecipeForUser removes an owned recipe; refuses a foreign one', async () => {
+		const a = 'test-airecipe-delete-a';
+		const b = 'test-airecipe-delete-b';
+		await ensureUser(a);
+		await ensureUser(b);
+		const [created] = await recipe.createAiRecipesForUser(a, drafts());
+
+		// A non-owner cannot delete it.
+		expect(await recipe.deleteRecipeForUser(b, created.id)).toBe(false);
+		expect(await recipe.getRecipeForUser(a, created.id)).not.toBeNull();
+
+		// The owner can; ingredients cascade away.
+		expect(await recipe.deleteRecipeForUser(a, created.id)).toBe(true);
+		expect(await recipe.getRecipeForUser(a, created.id)).toBeNull();
+		const ings = await db.orm.RecipeIngredient.where((i: any) => i.recipeId.eq(created.id)).all();
+		expect(ings).toHaveLength(0);
+	});
 });
