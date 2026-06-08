@@ -32,7 +32,8 @@ switch the backend without touching call sites.
 - **Trade-off (worth knowing):** the abstraction makes provider-specific extras (Anthropic
   prompt caching, thinking/effort) less first-class. Acceptable for the MVP; we revisit if
   cost becomes real. `buildSystem()` is already byte-stable so caching can hook in later.
-- The model is env-configurable (`AI_MODEL`), defaulting to `claude-sonnet-4-6`.
+- The model is env-configurable (`AI_RECIPE_MODEL`; renamed from `AI_MODEL` in the 2026-06-08
+  plan when a separate `AI_CHAT_MODEL` was added), defaulting to `claude-sonnet-4-6`.
 
 ## Prompt design — composable snippets, PHD as guidance
 
@@ -95,11 +96,77 @@ any previously shown results and renders an inline alert. *Django analogy:* catc
 downstream `requests` failure in the view and returning `Response(status=503)` instead of
 letting the 500 bubble.
 
+---
+
+# Streaming, chat & editing (2026-06-08 plan)
+
+Companion notes for [`../plans/2026-06-08-streaming-chat-recipe-management.md`](../plans/2026-06-08-streaming-chat-recipe-management.md).
+
+## Why streaming needs a different transport
+
+**Why.** The first version called a remote-function `command` — one request in, one buffered
+JSON value out. That's why the Cook tab freezes until all three recipes are ready. Token
+streaming needs a channel that pushes *incremental* data, and a `command` has none. *Django
+analogy:* you're moving from a view that `return JsonResponse(...)` to a `StreamingHttpResponse`
+(or Server-Sent Events) — same auth and validation, but the response is a generator, not a value.
+
+- **We use a dedicated `+server.ts` endpoint, not `query.live`.** SvelteKit *does* now have a
+  streaming remote function (`query.live`, an async generator), but it's built for *real-time read
+  subscriptions* — it's cached, shared between components, and auto-reconnects. A recipe generation
+  is a one-shot that also *writes* (it persists recipes); you do not want it silently re-firing on
+  a reconnect, and a DB write doesn't belong in a "live read". So streaming AI gets an endpoint;
+  remote functions keep every non-streaming mutation/query. This is *additive* — not a migration.
+- **`streamObject` is the streaming sibling of `generateObject`.** Same arguments (model, the same
+  Zod `schema`, system, prompt) — the only change is the return: instead of one awaited `object`
+  you get a `partialObjectStream` (progressively-filled drafts) plus a `final` validated object.
+  The validation guarantee is intact: partials are display-only; we persist only the final object.
+
+## Two models, split by cost
+
+**Why.** Generation runs occasionally and wants quality; the per-recipe chat runs many turns and
+wants to be cheap. So `provider.ts` exports two env-configured models — `recipeModel`
+(`AI_RECIPE_MODEL`, stronger) and `chatModel` (`AI_CHAT_MODEL`, cheaper/faster). The old single
+`AI_MODEL` is renamed `AI_RECIPE_MODEL`. *Django analogy:* like pointing two Celery task types at
+different worker queues — same broker, different cost/throughput profiles per workload.
+
+## Persisted chat — bounded by design
+
+**Why.** A per-recipe chat is grounded in *that* recipe (title, ingredients, steps) plus the
+user's hard constraints (allergies/dietary still win). History is persisted in new owner-scoped
+`Conversation` / `Message` models so it survives reloads, and — like every owner-owned row — it
+cascade-deletes with the user *and* the recipe. *Django analogy:* a `Conversation` FK'd to both
+`user` and `recipe` with `on_delete=CASCADE`, exactly like the inventory/preferences models.
+
+- **Cost is controlled by cheap defaults, not infrastructure.** `maxOutputTokens` caps each reply;
+  a **windowed history** sends only the last N turns (so a long chat doesn't grow input cost
+  unbounded); Zod caps each message length. And the chat prompt reuses the byte-stable-prefix idea
+  from generation — role + recipe context first (identical every turn → cacheable later), the
+  volatile conversation after. A per-user spend cap / usage log is deferred until spend is real.
+
+## Editing by conversation — model-routed, human-confirmed
+
+**Why.** We want one chat box where "Can I swap butter for oil?" gets an *answer* and "make it
+vegan" produces an *edit* — without the user flipping a mode switch. The model routes this via a
+**tool**: the chat (`streamText`) carries a proposal-only tool, `proposeRecipeEdit`, and the system
+prompt says *answer questions as text; call the tool only when the user wants to change the recipe.*
+Because the model has the whole conversation in context, the edit reflects everything discussed.
+
+- **Two-step, by design.** The cheap chat model only *detects* the intent and emits a one-line
+  summary via the tool; the client then asks the *stronger* `recipeModel` to rewrite the full
+  structured recipe (`generateObject` + the recipe schema) from the recipe + conversation + summary.
+  Cheap model routes, strong model does the careful rewrite — best quality per token.
+- **The AI never auto-mutates.** The tool has no `execute` — it can only *propose*. The proposal
+  renders as an editable field-level diff; the user tweaks it and Confirms, choosing **Update this
+  recipe** or **Save as a copy**. *Django analogy:* a view that returns a *draft for confirmation*
+  (a `ModelForm` pre-filled with suggested values) instead of committing — the user submits it.
+- **No variant modelling (YAGNI).** A "copy" is just a plain, independent `Recipe`. We deliberately
+  skip `parentRecipeId` / version history; organising duplicates is manual rename/delete. We can add
+  grouping later *if* duplicate titles actually become painful.
+
 ## Open questions worth discussing
 
-- **Recipe deletion is now the pressing gap.** Auto-save + read-only recipes means the
-  catalog fills with drafts you can't remove. This is the next need-to-have (now Current
-  Priority on the roadmap).
+- **Recipe management is being addressed.** The 2026-06-08 plan adds owner-scoped update + delete,
+  closing the "auto-save fills the catalog with drafts you can't remove" gap.
 - **When to add cost controls?** Deferred for the MVP. The hook point is the remote function
   (a count-before-call guard) plus an `AiUsageLog` model — add when live spend is real.
 - **Prompt caching** would cut cost/latency on the frozen PHD prefix; deferred because the
