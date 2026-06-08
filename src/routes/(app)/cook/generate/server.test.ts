@@ -9,10 +9,12 @@
 
 import { describe, test, expect, afterAll, mock } from 'bun:test';
 
-let locals: { user: unknown } = { user: null };
+// Shared-global locals (see preferences.remote.test.ts) — requireUser caches
+// getRequestEvent from the first loader, so per-file closures don't reach it.
+const setLocals = (user: unknown) => ((globalThis as any).__testLocals = { user });
 
 mock.module('$app/server', () => ({
-	getRequestEvent: () => ({ locals })
+	getRequestEvent: () => ({ locals: (globalThis as any).__testLocals ?? { user: null } })
 }));
 
 mock.module('$lib/server/ai/client', () => ({
@@ -31,7 +33,7 @@ const makeRequest = (body: unknown) => ({ json: async () => body }) as unknown a
 
 describe('cook generate endpoint — auth enforcement', () => {
 	test('POST throws 401 when unauthenticated', async () => {
-		locals = { user: null };
+		setLocals(null);
 		try {
 			await (POST as any)({ request: makeRequest({ intent: 'use_inventory' }) });
 			throw new Error('expected 401');
@@ -48,7 +50,7 @@ describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 	});
 
 	test('a provider error becomes 503 and nothing is persisted', async () => {
-		locals = { user: { id: userId } };
+		setLocals({ id: userId });
 		try {
 			await (POST as any)({ request: makeRequest({ intent: 'explore' }) });
 			throw new Error('expected 503');

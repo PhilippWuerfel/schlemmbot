@@ -21,6 +21,13 @@ export type RecipeDetail = RecipeListItem & {
 	steps: string[];
 };
 
+/** One persisted chat turn, as sent to the client (id for keying, role, content). */
+export type ChatMessageDto = {
+	id: string;
+	role: 'user' | 'assistant';
+	content: string;
+};
+
 /**
  * A still-streaming recipe draft: every field optional because the model fills
  * them in progressively. Client-safe (no server import) — the Cook page renders

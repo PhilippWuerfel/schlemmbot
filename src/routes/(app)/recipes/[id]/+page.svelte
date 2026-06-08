@@ -5,10 +5,11 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Separator } from '$lib/components/ui/separator';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { ArrowLeft, Clock, Pencil, Trash2, Users } from '@lucide/svelte';
+	import { ArrowLeft, Clock, MessageSquare, Pencil, Trash2, Users } from '@lucide/svelte';
 	import { formatQuantity } from '$lib/format';
 	import { deleteRecipe } from '$lib/remote-functions/recipe.remote';
 	import RecipeEditForm from '$lib/recipes/RecipeEditForm.svelte';
+	import ChatPanel from '$lib/recipes/ChatPanel.svelte';
 
 	let { data }: PageProps = $props();
 	const recipe = $derived(data.recipe);
@@ -16,6 +17,14 @@
 	let editing = $state(false);
 	let deleting = $state(false);
 	let deleteError = $state<string | null>(null);
+	let suggestedEdit = $state<string | null>(null);
+
+	// The chat assistant can propose an edit (the proposeRecipeEdit tool). For now we
+	// surface the suggestion and point the user at the editor; Phase 5 turns this into
+	// a structured, confirmable diff.
+	function handlePropose(changeSummary: string) {
+		suggestedEdit = changeSummary;
+	}
 
 	async function handleDelete() {
 		deleting = true;
@@ -145,6 +154,24 @@
 					{/each}
 				</ol>
 			{/if}
+		</section>
+
+		<Separator />
+
+		<section class="flex flex-col gap-3">
+			<h2 class="flex items-center gap-2 text-lg font-semibold">
+				<MessageSquare class="size-5" aria-hidden="true" />
+				Ask about this recipe
+			</h2>
+			{#if suggestedEdit}
+				<div class="flex flex-col gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3 text-sm">
+					<p>The assistant suggested a change: <span class="font-medium">{suggestedEdit}</span></p>
+					<Button variant="outline" size="sm" class="w-fit" onclick={() => (editing = true)}>
+						<Pencil class="size-4" aria-hidden="true" /> Open editor to apply
+					</Button>
+				</div>
+			{/if}
+			<ChatPanel recipeId={recipe.id} initialMessages={data.messages} onPropose={handlePropose} />
 		</section>
 	{/if}
 </article>
