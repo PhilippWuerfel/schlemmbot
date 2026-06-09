@@ -4,10 +4,10 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Card from '$lib/components/ui/card';
 	import RecipeCard from '$lib/components/recipes/RecipeCard.svelte';
+	import StreamingRecipeCard from '$lib/components/recipes/StreamingRecipeCard.svelte';
 	import { Loader2, Sparkles } from '@lucide/svelte';
-	import { generateRecipes } from '$lib/remote-functions/cook.remote';
 	import type { CookIntent } from '$lib/schemas/cook';
-	import type { RecipeListItem } from '$lib/recipes/types';
+	import type { RecipeDraftPartial, RecipeListItem } from '$lib/recipes/types';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -22,16 +22,58 @@
 	let prompt = $state('');
 	let loading = $state(false);
 	let results = $state<RecipeListItem[]>([]);
+	let streaming = $state<RecipeDraftPartial[]>([]);
 	let isMock = $state(false);
 	let errorMsg = $state<string | null>(null);
 
+	// Stream from the generate endpoint: read newline-delimited JSON events, render
+	// partial drafts as they fill in, then swap to the persisted recipes on "done".
 	async function generate() {
 		loading = true;
 		errorMsg = null;
+		streaming = [];
 		try {
-			const res = await generateRecipes({ intent, prompt: prompt.trim() || undefined });
-			results = res.recipes; // keep prior results until the new ones arrive
-			isMock = res.mock;
+			const res = await fetch('/cook/generate', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ intent, prompt: prompt.trim() || undefined })
+			});
+			if (!res.ok || !res.body) {
+				let message = 'Recipe generation is temporarily unavailable. Please try again.';
+				try {
+					const data = await res.json();
+					if (data?.message) message = data.message;
+				} catch {
+					/* non-JSON error body — keep the default message */
+				}
+				throw new Error(message);
+			}
+
+			const reader = res.body.getReader();
+			const decoder = new TextDecoder();
+			let buffer = '';
+			let done = false;
+			while (!done) {
+				const chunk = await reader.read();
+				done = chunk.done;
+				buffer += decoder.decode(chunk.value, { stream: !done });
+				let newline: number;
+				while ((newline = buffer.indexOf('\n')) !== -1) {
+					const line = buffer.slice(0, newline).trim();
+					buffer = buffer.slice(newline + 1);
+					if (!line) continue;
+					const event = JSON.parse(line);
+					if (event.type === 'partial') {
+						streaming = event.recipes ?? [];
+					} else if (event.type === 'done') {
+						results = event.recipes;
+						isMock = event.mock;
+						streaming = [];
+					} else if (event.type === 'error') {
+						throw new Error(event.message || 'Recipe generation failed. Please try again.');
+					}
+				}
+			}
 		} catch (e) {
 			// Keep any previously shown results; surface a clean inline message.
 			errorMsg =
@@ -39,6 +81,7 @@
 				'Recipe generation is temporarily unavailable. Please try again.';
 		} finally {
 			loading = false;
+			streaming = [];
 		}
 	}
 </script>
@@ -106,7 +149,18 @@
 		</p>
 	{/if}
 
-	{#if loading && results.length === 0}
+	{#if loading && streaming.length > 0}
+		<section class="flex flex-col gap-3" aria-live="polite">
+			<h2 class="text-lg font-semibold">Generating your recipes…</h2>
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each streaming as recipe, i (i)}
+					<li class="min-w-0">
+						<StreamingRecipeCard {recipe} />
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{:else if loading && results.length === 0}
 		<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
 			{#each [0, 1, 2] as i (i)}
 				<li class="min-w-0">

@@ -1,12 +1,74 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
 	import { Separator } from '$lib/components/ui/separator';
-	import { ArrowLeft, Clock, Users } from '@lucide/svelte';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog';
+	import { ArrowLeft, Clock, MessageSquare, Pencil, Trash2, Users } from '@lucide/svelte';
 	import { formatQuantity } from '$lib/format';
+	import { deleteRecipe, proposeEdit, updateRecipe } from '$lib/remote-functions/recipe.remote';
+	import RecipeEditForm from '$lib/recipes/RecipeEditForm.svelte';
+	import RecipeProposalReview from '$lib/recipes/RecipeProposalReview.svelte';
+	import ChatPanel from '$lib/recipes/ChatPanel.svelte';
+	import type { RecipeEditInput } from '$lib/schemas/recipe';
+	import type { RecipeEditAction } from '$lib/recipes/types';
 
 	let { data }: PageProps = $props();
 	const recipe = $derived(data.recipe);
+
+	let editing = $state(false);
+	let deleting = $state(false);
+	let deleteError = $state<string | null>(null);
+
+	// Chat-driven edit: the assistant calls proposeRecipeEdit (a one-line summary); we
+	// ask the stronger model to build the full structured proposal, then show it for
+	// review/confirm. `proposal` holds the proposed recipe while the review is open.
+	let proposing = $state(false);
+	let proposeError = $state<string | null>(null);
+	let proposal = $state<RecipeEditInput | null>(null);
+
+	async function handlePropose(changeSummary: string) {
+		proposeError = null;
+		proposing = true;
+		try {
+			const result = await proposeEdit({ id: recipe.id, changeSummary });
+			proposal = result.recipe;
+		} catch {
+			proposeError = 'Could not prepare a suggested edit. Please try again.';
+		} finally {
+			proposing = false;
+		}
+	}
+
+	// Manual edit: a single "Save changes" action that updates in place.
+	const editActions: RecipeEditAction[] = [
+		{
+			label: 'Save changes',
+			run: async (input) => {
+				await updateRecipe({ id: recipe.id, draft: input });
+				editing = false;
+				await invalidateAll();
+			}
+		}
+	];
+
+	async function handleDelete() {
+		deleting = true;
+		deleteError = null;
+		try {
+			await deleteRecipe(recipe.id);
+			await goto('/recipes');
+		} catch {
+			deleteError = 'Could not delete this recipe. Please try again.';
+			deleting = false;
+		}
+	}
+
+	async function onProposalApplied() {
+		proposal = null;
+		await invalidateAll(); // re-run the page load so the detail reflects the edit
+	}
 </script>
 
 <article class="mx-auto flex max-w-2xl flex-col gap-6">
@@ -18,64 +80,130 @@
 		Recipes
 	</a>
 
-	<header class="flex flex-col gap-3">
-		<h1 class="text-2xl font-semibold break-words">{recipe.title}</h1>
-		{#if recipe.summary}
-			<p class="text-muted-foreground">{recipe.summary}</p>
-		{/if}
-		<div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-			{#if recipe.category}
-				<Badge variant="secondary">{recipe.category}</Badge>
+	{#if editing}
+		<RecipeEditForm {recipe} actions={editActions} onCancel={() => (editing = false)} />
+	{:else if proposal}
+		<RecipeProposalReview
+			current={recipe}
+			proposed={proposal}
+			onApplied={onProposalApplied}
+			onCancel={() => (proposal = null)}
+		/>
+	{:else}
+		<header class="flex flex-col gap-3">
+			<div class="flex items-start justify-between gap-3">
+				<h1 class="text-2xl font-semibold break-words">{recipe.title}</h1>
+				<div class="flex shrink-0 gap-2">
+					<Button variant="outline" size="sm" onclick={() => (editing = true)}>
+						<Pencil class="size-4" aria-hidden="true" /> Edit
+					</Button>
+					<AlertDialog.Root>
+						<AlertDialog.Trigger>
+							{#snippet child({ props })}
+								<Button {...props} variant="outline" size="sm" class="text-destructive">
+									<Trash2 class="size-4" aria-hidden="true" /> Delete
+								</Button>
+							{/snippet}
+						</AlertDialog.Trigger>
+						<AlertDialog.Content>
+							<AlertDialog.Header>
+								<AlertDialog.Title>Delete this recipe?</AlertDialog.Title>
+								<AlertDialog.Description>
+									This permanently deletes “{recipe.title}” and its ingredients. This cannot be
+									undone.
+								</AlertDialog.Description>
+							</AlertDialog.Header>
+							<AlertDialog.Footer>
+								<AlertDialog.Cancel disabled={deleting}>Cancel</AlertDialog.Cancel>
+								<AlertDialog.Action
+									type="button"
+									variant="destructive"
+									disabled={deleting}
+									onclick={handleDelete}
+								>
+									{deleting ? 'Deleting…' : 'Delete'}
+								</AlertDialog.Action>
+							</AlertDialog.Footer>
+						</AlertDialog.Content>
+					</AlertDialog.Root>
+				</div>
+			</div>
+			{#if recipe.summary}
+				<p class="text-muted-foreground">{recipe.summary}</p>
 			{/if}
-			<span class="flex items-center gap-1">
-				<Users class="size-4" aria-hidden="true" />
-				{recipe.servings} servings
-			</span>
-			{#if recipe.prepMinutes}
+			<div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+				{#if recipe.category}
+					<Badge variant="secondary">{recipe.category}</Badge>
+				{/if}
 				<span class="flex items-center gap-1">
-					<Clock class="size-4" aria-hidden="true" />
-					{recipe.prepMinutes} min
+					<Users class="size-4" aria-hidden="true" />
+					{recipe.servings} servings
 				</span>
+				{#if recipe.prepMinutes}
+					<span class="flex items-center gap-1">
+						<Clock class="size-4" aria-hidden="true" />
+						{recipe.prepMinutes} min
+					</span>
+				{/if}
+			</div>
+			{#if deleteError}
+				<p class="text-sm text-destructive" role="alert">{deleteError}</p>
 			{/if}
-		</div>
-	</header>
+		</header>
 
-	<Separator />
+		<Separator />
 
-	<section class="flex flex-col gap-3">
-		<h2 class="text-lg font-semibold">Ingredients</h2>
-		{#if recipe.ingredients.length === 0}
-			<p class="text-muted-foreground">No ingredients listed.</p>
-		{:else}
-			<ul class="flex flex-col gap-1">
-				{#each recipe.ingredients as ingredient (ingredient.id)}
-					<li class="flex justify-between gap-4 border-b py-1 last:border-0">
-						<span class="min-w-0 break-words">{ingredient.name}</span>
-						<span class="shrink-0 text-muted-foreground"
-							>{formatQuantity(ingredient.amount, ingredient.unit)}</span
-						>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
+		<section class="flex flex-col gap-3">
+			<h2 class="text-lg font-semibold">Ingredients</h2>
+			{#if recipe.ingredients.length === 0}
+				<p class="text-muted-foreground">No ingredients listed.</p>
+			{:else}
+				<ul class="flex flex-col gap-1">
+					{#each recipe.ingredients as ingredient (ingredient.id)}
+						<li class="flex justify-between gap-4 border-b py-1 last:border-0">
+							<span class="min-w-0 break-words">{ingredient.name}</span>
+							<span class="shrink-0 text-muted-foreground"
+								>{formatQuantity(ingredient.amount, ingredient.unit)}</span
+							>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
 
-	<section class="flex flex-col gap-3">
-		<h2 class="text-lg font-semibold">Steps</h2>
-		{#if recipe.steps.length === 0}
-			<p class="text-muted-foreground">No steps listed.</p>
-		{:else}
-			<ol class="flex flex-col gap-3">
-				{#each recipe.steps as step, i (i)}
-					<li class="flex gap-3">
-						<span
-							class="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-medium"
-							aria-hidden="true">{i + 1}</span
-						>
-						<span class="min-w-0 break-words">{step}</span>
-					</li>
-				{/each}
-			</ol>
-		{/if}
-	</section>
+		<section class="flex flex-col gap-3">
+			<h2 class="text-lg font-semibold">Steps</h2>
+			{#if recipe.steps.length === 0}
+				<p class="text-muted-foreground">No steps listed.</p>
+			{:else}
+				<ol class="flex flex-col gap-3">
+					{#each recipe.steps as step, i (i)}
+						<li class="flex gap-3">
+							<span
+								class="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-medium"
+								aria-hidden="true">{i + 1}</span
+							>
+							<span class="min-w-0 break-words">{step}</span>
+						</li>
+					{/each}
+				</ol>
+			{/if}
+		</section>
+
+		<Separator />
+
+		<section class="flex flex-col gap-3">
+			<h2 class="flex items-center gap-2 text-lg font-semibold">
+				<MessageSquare class="size-5" aria-hidden="true" />
+				Ask about this recipe
+			</h2>
+			{#if proposing}
+				<p class="text-sm text-muted-foreground">Preparing a suggested edit…</p>
+			{/if}
+			{#if proposeError}
+				<p class="text-sm text-destructive" role="alert">{proposeError}</p>
+			{/if}
+			<ChatPanel recipeId={recipe.id} initialMessages={data.messages} onPropose={handlePropose} />
+		</section>
+	{/if}
 </article>

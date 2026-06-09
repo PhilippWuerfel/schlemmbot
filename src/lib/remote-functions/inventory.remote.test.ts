@@ -7,19 +7,21 @@
 
 import { describe, test, expect, mock } from 'bun:test';
 
-let locals: { user: unknown } = { user: null };
+// Shared-global locals (see preferences.remote.test.ts) — requireUser caches
+// getRequestEvent from the first loader, so per-file closures don't reach it.
+const setLocals = (user: unknown) => ((globalThis as any).__testLocals = { user });
 
 mock.module('$app/server', () => ({
 	query: (fn: any) => fn,
 	command: (_schema: any, fn: any) => fn,
-	getRequestEvent: () => ({ locals })
+	getRequestEvent: () => ({ locals: (globalThis as any).__testLocals ?? { user: null } })
 }));
 
 const { listInventory, addInventoryItem } = await import('./inventory.remote.ts');
 
 describe('inventory remote functions — auth enforcement', () => {
 	test('listInventory throws 401 when unauthenticated', async () => {
-		locals = { user: null };
+		setLocals(null);
 		try {
 			await (listInventory as any)();
 			throw new Error('expected 401');
@@ -29,7 +31,7 @@ describe('inventory remote functions — auth enforcement', () => {
 	});
 
 	test('addInventoryItem throws 401 when unauthenticated', async () => {
-		locals = { user: null };
+		setLocals(null);
 		try {
 			await (addInventoryItem as any)({ name: 'x' });
 			throw new Error('expected 401');
