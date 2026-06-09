@@ -79,6 +79,7 @@ Use `bun` for package management and scripts.
 - **Add sign-in or passkey behavior** → `auth-security.md` + ADR `0004-better-auth-authentication.md`
 - **Load/mutate data from the client** → `remote-functions.md` + `sveltekit-boundaries.md` (no direct DB from browser)
 - **Add a Svelte page or component** → `frontend-architecture.md` + `svelte.md` + `ui-composition.md` + `shadcn-svelte.md` + `responsive-ui.md` (mobile-first; verify both viewports)
+- **Add a localized string** → add the `en` + `de` pair in `src/lib/i18n/messages.ts`, then render with `t('key')` (Svelte, via `useI18n()`) or `translate(locale, 'key')` (server). A forgotten translation fails `bun run check`. See ADR `0007-localization.md`
 - **Add a remote function** → `remote-functions.md` (thin handler: validate → session → owner check → domain)
 - **Self-verify a UI change in a real browser** → `.agents/skills/playwright-cli/SKILL.md` (start `bun run dev`, log in as the seeded demo user, snapshot-and-assert)
 - **Change architecture contracts** → update ADRs and linked docs (`documentation-governance.md`)

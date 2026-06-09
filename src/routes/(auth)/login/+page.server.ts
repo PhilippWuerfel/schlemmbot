@@ -3,16 +3,17 @@ import { APIError } from 'better-auth/api';
 import { auth } from '$lib/server/auth';
 import { getForUser } from '$lib/server/models/userPreferences';
 import { setLocaleCookie } from '$lib/i18n/cookie';
+import { translate } from '$lib/i18n/translate';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
-    default: async ({ request, cookies }) => {
+    default: async ({ request, cookies, locals }) => {
         const data = await request.formData();
         const email = data.get('email');
         const password = data.get('password');
 
         if (typeof email !== 'string' || typeof password !== 'string') {
-            return fail(400, { error: 'Valid Email and password are required.' });
+            return fail(400, { error: translate(locals.locale, 'auth_credentials_required') });
         }
         let userId: string | undefined;
         try {

@@ -16,6 +16,7 @@
 	let { data, form }: PageProps = $props();
 
 	const i18n = useI18n();
+	const { t } = i18n;
 	let savingLanguage = $state(false);
 
 	// Switch the UI instantly (setLocale writes the layout's locale override), then
@@ -34,12 +35,12 @@
 </script>
 
 <div class="mx-auto flex max-w-2xl flex-col gap-6">
-	<h1 class="text-2xl font-semibold">User</h1>
+	<h1 class="text-2xl font-semibold">{t('user_title')}</h1>
 
 	<Card.Root>
 		<Card.Header>
-			<Card.Title>Preferences</Card.Title>
-			<Card.Description>Used to tailor recipe suggestions.</Card.Description>
+			<Card.Title>{t('user_preferences_title')}</Card.Title>
+			<Card.Description>{t('user_preferences_desc')}</Card.Description>
 		</Card.Header>
 		<Card.Content>
 			<PreferencesForm preferences={data.preferences} />
@@ -48,12 +49,12 @@
 
 	<Card.Root>
 		<Card.Header>
-			<Card.Title>Language</Card.Title>
-			<Card.Description>Sets the language of the app and AI-generated content.</Card.Description>
+			<Card.Title>{t('user_language_title')}</Card.Title>
+			<Card.Description>{t('user_language_desc')}</Card.Description>
 		</Card.Header>
 		<Card.Content>
 			<div class="flex max-w-xs flex-col gap-1.5">
-				<Label for="language">Language</Label>
+				<Label for="language">{t('user_language_title')}</Label>
 				<Select.Root
 					type="single"
 					value={i18n.locale}
@@ -73,47 +74,47 @@
 
 	<Card.Root>
 		<Card.Header>
-			<Card.Title>Account</Card.Title>
+			<Card.Title>{t('user_account_title')}</Card.Title>
 		</Card.Header>
 		<Card.Content class="flex flex-col gap-6">
 			<div class="flex flex-col gap-1">
-				<span class="text-sm text-muted-foreground">Email</span>
+				<span class="text-sm text-muted-foreground">{t('user_email')}</span>
 				<span>{data.user.email}</span>
 			</div>
 
 			<Separator />
 
 			<form method="post" action="?/changePassword" use:enhance class="flex flex-col gap-3">
-				<h3 class="font-medium">Change password</h3>
+				<h3 class="font-medium">{t('user_change_password')}</h3>
 				<div class="flex flex-col gap-1.5">
-					<Label for="currentPassword">Current password</Label>
+					<Label for="currentPassword">{t('user_current_password')}</Label>
 					<Input id="currentPassword" name="currentPassword" type="password" required />
 				</div>
 				<div class="flex flex-col gap-1.5">
-					<Label for="newPassword">New password</Label>
+					<Label for="newPassword">{t('user_new_password')}</Label>
 					<Input id="newPassword" name="newPassword" type="password" required minlength={8} />
 				</div>
 				{#if form?.passwordError}
 					<p class="text-sm text-destructive">{form.passwordError}</p>
 				{/if}
 				{#if form?.passwordSuccess}
-					<p class="text-sm text-green-600">Password changed.</p>
+					<p class="text-sm text-green-600">{t('user_password_changed')}</p>
 				{/if}
-				<Button type="submit" variant="outline" class="w-fit">Update password</Button>
+				<Button type="submit" variant="outline" class="w-fit">{t('user_update_password')}</Button>
 			</form>
 
 			<Separator />
 
 			<form method="post" action="?/logout" use:enhance>
-				<Button type="submit" variant="destructive">Log out</Button>
+				<Button type="submit" variant="destructive">{t('user_logout')}</Button>
 			</form>
 		</Card.Content>
 	</Card.Root>
 
 	<Card.Root class="border-destructive">
 		<Card.Header>
-			<Card.Title class="text-destructive">Danger zone</Card.Title>
-			<Card.Description>Permanently delete your account and all of your data.</Card.Description>
+			<Card.Title class="text-destructive">{t('user_danger_title')}</Card.Title>
+			<Card.Description>{t('user_danger_desc')}</Card.Description>
 		</Card.Header>
 		<Card.Content>
 			<form
@@ -124,7 +125,7 @@
 				class="flex flex-col gap-3"
 			>
 				<div class="flex flex-col gap-1.5">
-					<Label for="deletePassword">Confirm your password</Label>
+					<Label for="deletePassword">{t('user_confirm_password')}</Label>
 					<Input id="deletePassword" name="password" type="password" required />
 				</div>
 				{#if form?.deleteError}
@@ -134,22 +135,21 @@
 					<AlertDialog.Trigger>
 						{#snippet child({ props })}
 							<Button {...props} type="button" variant="destructive" class="w-fit">
-								Delete account
+								{t('user_delete_account')}
 							</Button>
 						{/snippet}
 					</AlertDialog.Trigger>
 					<AlertDialog.Content>
 						<AlertDialog.Header>
-							<AlertDialog.Title>Delete your account?</AlertDialog.Title>
+							<AlertDialog.Title>{t('user_delete_account_title')}</AlertDialog.Title>
 							<AlertDialog.Description>
-								This permanently deletes your account and all your recipes, inventory, and
-								preferences. This cannot be undone.
+								{t('user_delete_account_desc')}
 							</AlertDialog.Description>
 						</AlertDialog.Header>
 						<AlertDialog.Footer>
-							<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+							<AlertDialog.Cancel>{t('common_cancel')}</AlertDialog.Cancel>
 							<AlertDialog.Action form="delete-account-form" type="submit" variant="destructive">
-								Delete account
+								{t('user_delete_account')}
 							</AlertDialog.Action>
 						</AlertDialog.Footer>
 					</AlertDialog.Content>

@@ -1,7 +1,9 @@
 # AI features
 
 Guardrails for code that calls an LLM. Background and rationale: ADR
-[`0006-ai-cooking-companion.md`](../decisions/0006-ai-cooking-companion.md).
+[`0006-ai-cooking-companion.md`](../decisions/0006-ai-cooking-companion.md) and, for the
+locale-driven prompt language, ADR
+[`0007-localization.md`](../decisions/0007-localization.md).
 
 ## Where AI code lives
 
@@ -58,4 +60,9 @@ see the server-boundary rule.
 - **PHD is default guidance, not a hard rule.** Source PHD grounding from the reference data
   (not hardcoded prose); an explicit user request may override it. Allergies and dietary
   preference are hard constraints and are never overridden.
+- **Prompt language is locale-driven, never hardcoded.** The "Respond in {language}" line comes
+  from `AI_LANGUAGE_NAME[locale]` (`src/lib/i18n/locales.ts`); there is no fixed `LANGUAGE`
+  constant. Endpoints resolve `locale = prefs?.language ?? locals.locale` (saved preference wins,
+  request locale is the fallback) and thread it into `GenerateContext` / `buildChatSystem` /
+  `buildEditSystem`. See ADR 0007.
 - **Tooling:** `bun` / `bunx` only. Add SDKs with `bun add`.

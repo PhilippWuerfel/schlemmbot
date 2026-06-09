@@ -11,10 +11,12 @@
 	import RecipeEditForm from '$lib/recipes/RecipeEditForm.svelte';
 	import RecipeProposalReview from '$lib/recipes/RecipeProposalReview.svelte';
 	import ChatPanel from '$lib/recipes/ChatPanel.svelte';
+	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { RecipeEditInput } from '$lib/schemas/recipe';
 	import type { RecipeEditAction } from '$lib/recipes/types';
 
 	let { data }: PageProps = $props();
+	const { t } = useI18n();
 	const recipe = $derived(data.recipe);
 
 	let editing = $state(false);
@@ -35,7 +37,7 @@
 			const result = await proposeEdit({ id: recipe.id, changeSummary });
 			proposal = result.recipe;
 		} catch {
-			proposeError = 'Could not prepare a suggested edit. Please try again.';
+			proposeError = t('recipe_propose_error');
 		} finally {
 			proposing = false;
 		}
@@ -44,7 +46,7 @@
 	// Manual edit: a single "Save changes" action that updates in place.
 	const editActions: RecipeEditAction[] = [
 		{
-			label: 'Save changes',
+			label: t('common_save_changes'),
 			run: async (input) => {
 				await updateRecipe({ id: recipe.id, draft: input });
 				editing = false;
@@ -60,7 +62,7 @@
 			await deleteRecipe(recipe.id);
 			await goto('/recipes');
 		} catch {
-			deleteError = 'Could not delete this recipe. Please try again.';
+			deleteError = t('recipe_delete_error');
 			deleting = false;
 		}
 	}
@@ -77,7 +79,7 @@
 		class="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 	>
 		<ArrowLeft class="size-4" aria-hidden="true" />
-		Recipes
+		{t('recipe_back_to_recipes')}
 	</a>
 
 	{#if editing}
@@ -95,33 +97,32 @@
 				<h1 class="text-2xl font-semibold break-words">{recipe.title}</h1>
 				<div class="flex shrink-0 gap-2">
 					<Button variant="outline" size="sm" onclick={() => (editing = true)}>
-						<Pencil class="size-4" aria-hidden="true" /> Edit
+						<Pencil class="size-4" aria-hidden="true" /> {t('recipe_edit')}
 					</Button>
 					<AlertDialog.Root>
 						<AlertDialog.Trigger>
 							{#snippet child({ props })}
 								<Button {...props} variant="outline" size="sm" class="text-destructive">
-									<Trash2 class="size-4" aria-hidden="true" /> Delete
+									<Trash2 class="size-4" aria-hidden="true" /> {t('recipe_delete')}
 								</Button>
 							{/snippet}
 						</AlertDialog.Trigger>
 						<AlertDialog.Content>
 							<AlertDialog.Header>
-								<AlertDialog.Title>Delete this recipe?</AlertDialog.Title>
+								<AlertDialog.Title>{t('recipe_delete_title')}</AlertDialog.Title>
 								<AlertDialog.Description>
-									This permanently deletes “{recipe.title}” and its ingredients. This cannot be
-									undone.
+									{t('recipe_delete_desc', { title: recipe.title })}
 								</AlertDialog.Description>
 							</AlertDialog.Header>
 							<AlertDialog.Footer>
-								<AlertDialog.Cancel disabled={deleting}>Cancel</AlertDialog.Cancel>
+								<AlertDialog.Cancel disabled={deleting}>{t('common_cancel')}</AlertDialog.Cancel>
 								<AlertDialog.Action
 									type="button"
 									variant="destructive"
 									disabled={deleting}
 									onclick={handleDelete}
 								>
-									{deleting ? 'Deleting…' : 'Delete'}
+									{deleting ? t('recipe_deleting') : t('recipe_delete')}
 								</AlertDialog.Action>
 							</AlertDialog.Footer>
 						</AlertDialog.Content>
@@ -137,12 +138,12 @@
 				{/if}
 				<span class="flex items-center gap-1">
 					<Users class="size-4" aria-hidden="true" />
-					{recipe.servings} servings
+					{t('recipe_servings_count', { count: recipe.servings })}
 				</span>
 				{#if recipe.prepMinutes}
 					<span class="flex items-center gap-1">
 						<Clock class="size-4" aria-hidden="true" />
-						{recipe.prepMinutes} min
+						{t('common_minutes', { count: recipe.prepMinutes })}
 					</span>
 				{/if}
 			</div>
@@ -154,9 +155,9 @@
 		<Separator />
 
 		<section class="flex flex-col gap-3">
-			<h2 class="text-lg font-semibold">Ingredients</h2>
+			<h2 class="text-lg font-semibold">{t('recipe_ingredients')}</h2>
 			{#if recipe.ingredients.length === 0}
-				<p class="text-muted-foreground">No ingredients listed.</p>
+				<p class="text-muted-foreground">{t('recipe_no_ingredients')}</p>
 			{:else}
 				<ul class="flex flex-col gap-1">
 					{#each recipe.ingredients as ingredient (ingredient.id)}
@@ -172,9 +173,9 @@
 		</section>
 
 		<section class="flex flex-col gap-3">
-			<h2 class="text-lg font-semibold">Steps</h2>
+			<h2 class="text-lg font-semibold">{t('recipe_steps')}</h2>
 			{#if recipe.steps.length === 0}
-				<p class="text-muted-foreground">No steps listed.</p>
+				<p class="text-muted-foreground">{t('recipe_no_steps')}</p>
 			{:else}
 				<ol class="flex flex-col gap-3">
 					{#each recipe.steps as step, i (i)}
@@ -195,10 +196,10 @@
 		<section class="flex flex-col gap-3">
 			<h2 class="flex items-center gap-2 text-lg font-semibold">
 				<MessageSquare class="size-5" aria-hidden="true" />
-				Ask about this recipe
+				{t('recipe_ask')}
 			</h2>
 			{#if proposing}
-				<p class="text-sm text-muted-foreground">Preparing a suggested edit…</p>
+				<p class="text-sm text-muted-foreground">{t('recipe_preparing_edit')}</p>
 			{/if}
 			{#if proposeError}
 				<p class="text-sm text-destructive" role="alert">{proposeError}</p>

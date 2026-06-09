@@ -1,11 +1,14 @@
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card';
 	import { Clock, Users } from '@lucide/svelte';
+	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { RecipeDraftPartial } from '$lib/recipes/types';
 
 	// A draft still streaming in: render whatever fields have arrived, skeletons for
 	// the rest. No id yet (not persisted), so this is not a link — see RecipeCard.svelte.
 	let { recipe }: { recipe: RecipeDraftPartial } = $props();
+
+	const { t } = useI18n();
 </script>
 
 <Card.Root class="h-full" aria-busy="true">
@@ -31,7 +34,7 @@
 		{#if recipe.prepMinutes}
 			<span class="flex items-center gap-1">
 				<Clock class="size-4" aria-hidden="true" />
-				{recipe.prepMinutes} min
+				{t('common_minutes', { count: recipe.prepMinutes })}
 			</span>
 		{/if}
 		{#if !recipe.servings && !recipe.prepMinutes}

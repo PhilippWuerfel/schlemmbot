@@ -1,7 +1,7 @@
 # schlemmbot — Full localization (English + German)
 
-**Status:** 📝 Planned (2026-06-09). Adds a new ADR
-[`0007-localization.md`](../decisions/0007-localization.md) (to be written in Phase 5). Touches the
+**Status:** ✅ Implemented (2026-06-09). Recorded in ADR
+[`0007-localization.md`](../decisions/0007-localization.md). Touches the
 AI prompt layer from ADR [`0006-ai-cooking-companion.md`](../decisions/0006-ai-cooking-companion.md)
 and the preferences model from ADR
 [`0005-recipe-storage-and-ownership.md`](../decisions/0005-recipe-storage-and-ownership.md).

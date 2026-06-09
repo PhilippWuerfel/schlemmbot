@@ -3,6 +3,7 @@ import { APIError } from 'better-auth/api';
 import { auth } from '$lib/server/auth';
 import { getForUser } from '$lib/server/models/userPreferences';
 import { changePasswordInput, deleteAccountInput } from '$lib/schemas/account';
+import { translate } from '$lib/i18n/translate';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -15,7 +16,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 // request headers).
 export const actions: Actions = {
 	changePassword: async ({ request, locals }) => {
-		if (!locals.user) return fail(401, { passwordError: 'Not signed in.' });
+		if (!locals.user)
+			return fail(401, { passwordError: translate(locals.locale, 'account_not_signed_in') });
 
 		const data = await request.formData();
 		const parsed = changePasswordInput.safeParse({
@@ -47,7 +49,8 @@ export const actions: Actions = {
 	},
 
 	deleteAccount: async ({ request, locals }) => {
-		if (!locals.user) return fail(401, { deleteError: 'Not signed in.' });
+		if (!locals.user)
+			return fail(401, { deleteError: translate(locals.locale, 'account_not_signed_in') });
 
 		const data = await request.formData();
 		const parsed = deleteAccountInput.safeParse({ password: data.get('password') ?? '' });

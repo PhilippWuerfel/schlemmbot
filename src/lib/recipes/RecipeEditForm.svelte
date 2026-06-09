@@ -4,6 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Plus, X } from '@lucide/svelte';
 	import { recipeEditInput, type RecipeEditInput } from '$lib/schemas/recipe';
+	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { RecipeDetail, RecipeEditSeed, RecipeEditAction } from '$lib/recipes/types';
 
 	let {
@@ -17,6 +18,8 @@
 		actions: RecipeEditAction[];
 		onCancel: () => void;
 	} = $props();
+
+	const { t } = useI18n();
 
 	type IngredientRow = { name: string; amount: number | null; unit: string };
 
@@ -72,7 +75,7 @@
 			steps: steps.map((s) => s.trim()).filter((s) => s !== '')
 		});
 		if (!parsed.success) {
-			error = parsed.error.issues[0]?.message ?? 'Please check the recipe fields.';
+			error = parsed.error.issues[0]?.message ?? t('edit_check_fields');
 			return null;
 		}
 		return parsed.data;
@@ -86,7 +89,7 @@
 		try {
 			await action.run(input);
 		} catch (e) {
-			error = (e instanceof Error && e.message) || 'Could not save. Please try again.';
+			error = (e instanceof Error && e.message) || t('common_could_not_save');
 		} finally {
 			busy = false;
 		}
@@ -101,12 +104,12 @@
 	}}
 >
 	<div class="flex flex-col gap-1.5">
-		<Label for="title">Title</Label>
+		<Label for="title">{t('edit_title')}</Label>
 		<Input id="title" bind:value={title} maxlength={200} required />
 	</div>
 
 	<div class="flex flex-col gap-1.5">
-		<Label for="summary">Summary</Label>
+		<Label for="summary">{t('edit_summary')}</Label>
 		<textarea
 			id="summary"
 			bind:value={summary}
@@ -118,45 +121,45 @@
 
 	<div class="flex gap-4">
 		<div class="flex flex-col gap-1.5">
-			<Label for="servings">Servings</Label>
+			<Label for="servings">{t('edit_servings')}</Label>
 			<Input id="servings" type="number" inputmode="numeric" min="1" max="100" bind:value={servings} class="w-28" />
 		</div>
 		<div class="flex flex-col gap-1.5">
-			<Label for="prepMinutes">Prep (min)</Label>
+			<Label for="prepMinutes">{t('edit_prep')}</Label>
 			<Input id="prepMinutes" type="number" inputmode="numeric" min="1" bind:value={prepMinutes} class="w-28" placeholder="—" />
 		</div>
 	</div>
 
 	<div class="flex flex-col gap-2">
-		<span class="text-sm font-medium">Ingredients</span>
+		<span class="text-sm font-medium">{t('edit_ingredients')}</span>
 		{#each ingredients as ingredient, i (i)}
 			<div class="flex items-center gap-2">
-				<Input bind:value={ingredient.name} placeholder="Name" class="flex-1" aria-label="Ingredient name" />
-				<Input type="number" inputmode="decimal" bind:value={ingredient.amount} placeholder="Qty" class="w-20" aria-label="Amount" />
-				<Input bind:value={ingredient.unit} placeholder="Unit" class="w-24" aria-label="Unit" />
-				<Button type="button" variant="ghost" size="icon" aria-label="Remove ingredient" onclick={() => removeIngredient(i)}>
+				<Input bind:value={ingredient.name} placeholder={t('edit_ingredient_name')} class="flex-1" aria-label={t('edit_ingredient_name_label')} />
+				<Input type="number" inputmode="decimal" bind:value={ingredient.amount} placeholder={t('edit_ingredient_qty')} class="w-20" aria-label={t('edit_ingredient_amount_label')} />
+				<Input bind:value={ingredient.unit} placeholder={t('edit_ingredient_unit')} class="w-24" aria-label={t('edit_ingredient_unit')} />
+				<Button type="button" variant="ghost" size="icon" aria-label={t('edit_remove_ingredient')} onclick={() => removeIngredient(i)}>
 					<X class="size-4" />
 				</Button>
 			</div>
 		{/each}
 		<Button type="button" variant="outline" size="sm" class="w-fit" onclick={addIngredient}>
-			<Plus class="size-4" /> Add ingredient
+			<Plus class="size-4" /> {t('edit_add_ingredient')}
 		</Button>
 	</div>
 
 	<div class="flex flex-col gap-2">
-		<span class="text-sm font-medium">Steps</span>
+		<span class="text-sm font-medium">{t('edit_steps')}</span>
 		{#each steps as _, i (i)}
 			<div class="flex items-start gap-2">
 				<span class="mt-2.5 w-5 shrink-0 text-sm text-muted-foreground" aria-hidden="true">{i + 1}.</span>
-				<Input bind:value={steps[i]} placeholder="Describe this step" class="flex-1" aria-label="Step {i + 1}" />
-				<Button type="button" variant="ghost" size="icon" aria-label="Remove step" onclick={() => removeStep(i)}>
+				<Input bind:value={steps[i]} placeholder={t('edit_step_placeholder')} class="flex-1" aria-label={t('edit_step_label', { number: i + 1 })} />
+				<Button type="button" variant="ghost" size="icon" aria-label={t('edit_remove_step')} onclick={() => removeStep(i)}>
 					<X class="size-4" />
 				</Button>
 			</div>
 		{/each}
 		<Button type="button" variant="outline" size="sm" class="w-fit" onclick={addStep}>
-			<Plus class="size-4" /> Add step
+			<Plus class="size-4" /> {t('edit_add_step')}
 		</Button>
 	</div>
 
@@ -175,6 +178,6 @@
 				{action.label}
 			</Button>
 		{/each}
-		<Button type="button" variant="ghost" onclick={onCancel} disabled={busy}>Cancel</Button>
+		<Button type="button" variant="ghost" onclick={onCancel} disabled={busy}>{t('common_cancel')}</Button>
 	</div>
 </form>

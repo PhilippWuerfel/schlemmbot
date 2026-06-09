@@ -3,6 +3,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Loader2, Send } from '@lucide/svelte';
 	import { CHAT_MESSAGE_MAX } from '$lib/schemas/chat';
+	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { ChatMessageDto } from '$lib/recipes/types';
 
 	let {
@@ -14,6 +15,8 @@
 		initialMessages: ChatMessageDto[];
 		onPropose: (changeSummary: string) => void;
 	} = $props();
+
+	const { t } = useI18n();
 
 	// svelte-ignore state_referenced_locally
 	let messages = $state<ChatMessageDto[]>([...initialMessages]);
@@ -38,7 +41,7 @@
 				body: JSON.stringify({ message })
 			});
 			if (!res.ok || !res.body) {
-				let m = 'Chat is temporarily unavailable. Please try again.';
+				let m = t('chat_error');
 				try {
 					const data = await res.json();
 					if (data?.message) m = data.message;
@@ -68,19 +71,20 @@
 					} else if (event.type === 'propose') {
 						proposed = event.changeSummary;
 					} else if (event.type === 'done') {
-						const text = streamingText || (proposed ? `Suggested an edit: ${proposed}` : '');
+						const text =
+							streamingText || (proposed ? t('chat_suggested_edit', { summary: proposed }) : '');
 						if (text) {
 							messages = [...messages, { id: `local-a-${messages.length}`, role: 'assistant', content: text }];
 						}
 						streamingText = '';
 						if (proposed) onPropose(proposed);
 					} else if (event.type === 'error') {
-						throw new Error(event.message || 'Chat failed. Please try again.');
+						throw new Error(event.message || t('chat_error_failed'));
 					}
 				}
 			}
 		} catch (e) {
-			errorMsg = (e instanceof Error && e.message) || 'Chat failed. Please try again.';
+			errorMsg = (e instanceof Error && e.message) || t('chat_error_failed');
 			streamingText = '';
 		} finally {
 			sending = false;
@@ -110,7 +114,7 @@
 		{/if}
 		{#if messages.length === 0 && !streamingText}
 			<p class="text-sm text-muted-foreground">
-				Ask about substitutions, scaling, or technique — or ask to change the recipe.
+				{t('chat_empty')}
 			</p>
 		{/if}
 	</div>
@@ -129,11 +133,11 @@
 		<Input
 			bind:value={input}
 			maxlength={CHAT_MESSAGE_MAX}
-			placeholder="e.g. how do I make this vegan?"
-			aria-label="Message"
+			placeholder={t('chat_placeholder')}
+			aria-label={t('chat_message_label')}
 			disabled={sending}
 		/>
-		<Button type="submit" disabled={sending || input.trim() === ''} aria-label="Send">
+		<Button type="submit" disabled={sending || input.trim() === ''} aria-label={t('chat_send')}>
 			{#if sending}
 				<Loader2 class="size-4 animate-spin" aria-hidden="true" />
 			{:else}

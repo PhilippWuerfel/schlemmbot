@@ -3,6 +3,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import { inventoryItemInput, type InventoryItemInput } from '$lib/schemas/inventory';
+	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { InventoryItemDto } from './types';
 
 	type Props = {
@@ -12,6 +13,8 @@
 	};
 
 	let { item, submitLabel, onsubmit }: Props = $props();
+
+	const { t } = useI18n();
 
 	// Seed editable fields from the item once; parents remount via {#key} to reset.
 	// svelte-ignore state_referenced_locally
@@ -35,7 +38,7 @@
 		if (rawQuantity !== '') {
 			quantityValue = Number(rawQuantity.replace(',', '.'));
 			if (Number.isNaN(quantityValue)) {
-				error = 'Quantity must be a number.';
+				error = t('form_quantity_nan');
 				return;
 			}
 		}
@@ -46,14 +49,14 @@
 			unit: unit.trim() === '' ? null : unit.trim()
 		});
 		if (!parsed.success) {
-			error = parsed.error.issues[0]?.message ?? 'Invalid input';
+			error = parsed.error.issues[0]?.message ?? t('common_invalid_input');
 			return;
 		}
 		saving = true;
 		try {
 			await onsubmit(parsed.data);
 		} catch {
-			error = 'Could not save. Please try again.';
+			error = t('common_could_not_save');
 		} finally {
 			saving = false;
 		}
@@ -62,21 +65,21 @@
 
 <form class="flex flex-col gap-3" onsubmit={handleSubmit}>
 	<div class="flex flex-col gap-1.5">
-		<Label for="inv-name">Name</Label>
-		<Input id="inv-name" bind:value={name} required placeholder="e.g. tomatoes" />
+		<Label for="inv-name">{t('form_name')}</Label>
+		<Input id="inv-name" bind:value={name} required placeholder={t('form_name_placeholder')} />
 	</div>
 	<div class="flex gap-3">
 		<div class="flex min-w-0 flex-1 flex-col gap-1.5">
-			<Label for="inv-quantity">Quantity</Label>
+			<Label for="inv-quantity">{t('form_quantity')}</Label>
 			<Input id="inv-quantity" bind:value={quantity} inputmode="decimal" placeholder="200" />
 		</div>
 		<div class="flex min-w-0 flex-1 flex-col gap-1.5">
-			<Label for="inv-unit">Unit</Label>
+			<Label for="inv-unit">{t('form_unit')}</Label>
 			<Input id="inv-unit" bind:value={unit} placeholder="g" />
 		</div>
 	</div>
 	{#if error}
 		<p class="text-sm text-destructive">{error}</p>
 	{/if}
-	<Button type="submit" disabled={saving}>{saving ? 'Saving…' : submitLabel}</Button>
+	<Button type="submit" disabled={saving}>{saving ? t('common_saving') : submitLabel}</Button>
 </form>

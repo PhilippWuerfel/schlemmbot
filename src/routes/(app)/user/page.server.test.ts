@@ -29,7 +29,7 @@ function event(password: string | null, user: unknown) {
 			headers: { 'content-type': 'application/x-www-form-urlencoded' },
 			body
 		}),
-		locals: { user }
+		locals: { user, locale: 'en' }
 	} as any;
 }
 

@@ -6,16 +6,20 @@
 	import RecipeCard from '$lib/components/recipes/RecipeCard.svelte';
 	import StreamingRecipeCard from '$lib/components/recipes/StreamingRecipeCard.svelte';
 	import { Loader2, Sparkles } from '@lucide/svelte';
+	import { useI18n } from '$lib/i18n/context.svelte';
+	import type { MessageKey } from '$lib/i18n/messages';
 	import type { CookIntent } from '$lib/schemas/cook';
 	import type { RecipeDraftPartial, RecipeListItem } from '$lib/recipes/types';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const INTENTS: { value: CookIntent; label: string }[] = [
-		{ value: 'use_inventory', label: 'Use my inventory' },
-		{ value: 'budget', label: 'Budget-friendly' },
-		{ value: 'explore', label: 'Explore something new' }
+	const { t } = useI18n();
+
+	const INTENTS: { value: CookIntent; labelKey: MessageKey }[] = [
+		{ value: 'use_inventory', labelKey: 'cook_intent_use_inventory' },
+		{ value: 'budget', labelKey: 'cook_intent_budget' },
+		{ value: 'explore', labelKey: 'cook_intent_explore' }
 	];
 
 	let intent = $state<CookIntent>('use_inventory');
@@ -39,7 +43,7 @@
 				body: JSON.stringify({ intent, prompt: prompt.trim() || undefined })
 			});
 			if (!res.ok || !res.body) {
-				let message = 'Recipe generation is temporarily unavailable. Please try again.';
+				let message = t('cook_error');
 				try {
 					const data = await res.json();
 					if (data?.message) message = data.message;
@@ -70,15 +74,13 @@
 						isMock = event.mock;
 						streaming = [];
 					} else if (event.type === 'error') {
-						throw new Error(event.message || 'Recipe generation failed. Please try again.');
+						throw new Error(event.message || t('cook_error_failed'));
 					}
 				}
 			}
 		} catch (e) {
 			// Keep any previously shown results; surface a clean inline message.
-			errorMsg =
-				(e instanceof Error && e.message) ||
-				'Recipe generation is temporarily unavailable. Please try again.';
+			errorMsg = (e instanceof Error && e.message) || t('cook_error');
 		} finally {
 			loading = false;
 			streaming = [];
@@ -87,10 +89,10 @@
 </script>
 
 <div class="mx-auto flex max-w-5xl flex-col gap-6">
-	<h1 class="text-2xl font-semibold">Cook</h1>
+	<h1 class="text-2xl font-semibold">{t('cook_title')}</h1>
 
 	<section class="flex flex-col gap-3">
-		<p class="font-medium">What are you in the mood for?</p>
+		<p class="font-medium">{t('cook_mood')}</p>
 		<div class="flex flex-wrap gap-2">
 			{#each INTENTS as opt (opt.value)}
 				<Button
@@ -99,7 +101,7 @@
 					aria-pressed={intent === opt.value}
 					onclick={() => (intent = opt.value)}
 				>
-					{opt.label}
+					{t(opt.labelKey)}
 				</Button>
 			{/each}
 		</div>
@@ -108,8 +110,8 @@
 			<Input
 				bind:value={prompt}
 				maxlength={500}
-				placeholder="e.g. something with lentils, no oven (optional)"
-				aria-label="Optional request"
+				placeholder={t('cook_prompt_placeholder')}
+				aria-label={t('cook_prompt_label')}
 				class="sm:flex-1"
 				onkeydown={(e) => {
 					if (e.key === 'Enter' && !loading) generate();
@@ -118,24 +120,26 @@
 			<Button onclick={generate} disabled={loading} class="sm:w-40">
 				{#if loading}
 					<Loader2 class="size-4 animate-spin" aria-hidden="true" />
-					Generating…
+					{t('cook_generating')}
 				{:else}
 					<Sparkles class="size-4" aria-hidden="true" />
-					Generate
+					{t('cook_generate')}
 				{/if}
 			</Button>
 		</div>
 
 		{#if data.inventoryCount === 0}
 			<p class="text-sm text-muted-foreground">
-				Add items to your <a class="underline underline-offset-4" href="/inventory">Inventory</a> for
-				more tailored results.
+				{t('cook_inventory_hint_pre')}
+				<a class="underline underline-offset-4" href="/inventory">{t('nav_inventory')}</a>
+				{t('cook_inventory_hint_post')}
 			</p>
 		{/if}
 		{#if !data.hasPreferences}
 			<p class="text-sm text-muted-foreground">
-				Set your <a class="underline underline-offset-4" href="/user">preferences</a> for better-suited
-				recipes.
+				{t('cook_prefs_hint_pre')}
+				<a class="underline underline-offset-4" href="/user">{t('cook_prefs_hint_link')}</a>
+				{t('cook_prefs_hint_post')}
 			</p>
 		{/if}
 	</section>
@@ -151,7 +155,7 @@
 
 	{#if loading && streaming.length > 0}
 		<section class="flex flex-col gap-3" aria-live="polite">
-			<h2 class="text-lg font-semibold">Generating your recipes…</h2>
+			<h2 class="text-lg font-semibold">{t('cook_generating_recipes')}</h2>
 			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each streaming as recipe, i (i)}
 					<li class="min-w-0">
@@ -168,13 +172,13 @@
 				</li>
 			{/each}
 		</ul>
-		<p class="text-sm text-muted-foreground">Generating 3 recipes… this can take a few seconds.</p>
+		<p class="text-sm text-muted-foreground">{t('cook_generating_count', { count: 3 })}</p>
 	{:else if results.length > 0}
 		<section class="flex flex-col gap-3">
 			<div class="flex items-center gap-2">
-				<h2 class="text-lg font-semibold">Your recipes</h2>
+				<h2 class="text-lg font-semibold">{t('cook_your_recipes')}</h2>
 				{#if isMock}
-					<Badge variant="secondary">Demo recipes (no AI key)</Badge>
+					<Badge variant="secondary">{t('cook_demo_badge')}</Badge>
 				{/if}
 			</div>
 			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -184,7 +188,7 @@
 					</li>
 				{/each}
 			</ul>
-			<p class="text-sm text-muted-foreground">These are saved to your Recipes tab.</p>
+			<p class="text-sm text-muted-foreground">{t('cook_saved_hint')}</p>
 		</section>
 	{/if}
 </div>
