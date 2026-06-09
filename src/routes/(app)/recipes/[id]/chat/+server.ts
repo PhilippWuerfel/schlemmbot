@@ -12,10 +12,10 @@ import { streamChat, type ChatStream } from '$lib/server/ai/chat';
  * AI → owner-scoped persistence. The client posts only the new user message; the
  * server owns history (loaded + windowed) so it can't be spoofed.
  *
- * NDJSON events: {type:"text",delta} · {type:"propose",changeSummary} ·
- * {type:"done",proposal,mock} · {type:"error",message}. Both turns are persisted
- * together once the stream completes (user then assistant), so a failed turn leaves
- * no unpaired user message that would break role alternation on the next request.
+ * NDJSON events: {type:"text",delta} · {type:"done",mock} · {type:"error",message}.
+ * Both turns are persisted together once the stream completes (user then assistant),
+ * so a failed turn leaves no unpaired user message that would break role alternation
+ * on the next request.
  */
 export const POST: RequestHandler = async ({ request, params, locals }) => {
 	const userId = requireUser().id;
@@ -47,15 +47,14 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 				controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
 			try {
 				for await (const event of stream.events) send(event);
-				const [text, proposal] = await Promise.all([stream.text, stream.proposal]);
+				const text = await stream.text;
 				// Persist the exchange only after a successful stream — user then assistant,
 				// so a failed turn never leaves an unpaired user message behind.
 				await conversation.appendMessage(conversationId, 'user', message);
-				const assistantContent = text || (proposal ? `Suggested an edit: ${proposal}` : '');
-				if (assistantContent) {
-					await conversation.appendMessage(conversationId, 'assistant', assistantContent);
+				if (text) {
+					await conversation.appendMessage(conversationId, 'assistant', text);
 				}
-				send({ type: 'done', proposal, mock: stream.mock });
+				send({ type: 'done', mock: stream.mock });
 			} catch {
 				send({ type: 'error', message: 'Chat failed. Please try again.' });
 			} finally {

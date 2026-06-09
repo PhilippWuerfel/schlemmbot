@@ -1,5 +1,4 @@
-import { streamText, tool } from 'ai';
-import { z } from 'zod';
+import { streamText } from 'ai';
 import { chatModel, hasApiKey } from './provider';
 import type { ChatRole } from '$lib/schemas/chat';
 import type { PreferencesDto } from '$lib/preferences/types';
@@ -10,19 +9,6 @@ import { AI_LANGUAGE_NAME, type Locale } from '$lib/i18n/locales';
 const CHAT_MAX_OUTPUT_TOKENS = 1024;
 
 export type ChatTurn = { role: ChatRole; content: string };
-
-/**
- * Proposal-only tool: it has NO `execute`, so the model can only *propose* an edit,
- * never apply one. When the user asks to change the recipe, the model calls this with
- * a one-line summary; the client turns that into a full, human-confirmed structured
- * proposal via the propose endpoint (the two-step edit flow). Questions are answered
- * as plain text and never touch this tool.
- */
-export const proposeRecipeEdit = tool({
-	description:
-		'Call ONLY when the user wants to change/modify THIS recipe (e.g. "make it vegan", "halve it", "swap butter for oil", "no oven"). Never call it for questions. Pass a concise one-line summary of the requested change.',
-	inputSchema: z.object({ changeSummary: z.string().min(1) })
-});
 
 function formatIngredient(i: { name: string; amount: number | null; unit: string | null }): string {
 	const qty = [i.amount ?? '', i.unit ?? ''].join(' ').trim();
@@ -63,22 +49,20 @@ export function buildChatSystem(
 
 	lines.push(
 		'',
-		'If the user asks to CHANGE the recipe, call the proposeRecipeEdit tool with a one-line summary rather than rewriting it in your reply. For everything else, just answer.'
+		'If the user asks to CHANGE the recipe, suggest concrete changes (substitutions, amounts, steps) in plain text so they can apply them with the Edit button. For everything else, just answer.'
 	);
 	return lines.filter((l): l is string => l !== null).join('\n');
 }
 
-export type ChatEvent = { type: 'text'; delta: string } | { type: 'propose'; changeSummary: string };
+export type ChatEvent = { type: 'text'; delta: string };
 
 /**
  * A streamed chat reply. `events` is consumed by the endpoint and forwarded to the
- * client as NDJSON; `text` resolves to the full assistant text (persisted); `proposal`
- * resolves to the change summary if the model called proposeRecipeEdit, else null.
+ * client as NDJSON; `text` resolves to the full assistant text (persisted).
  */
 export type ChatStream = {
 	events: AsyncIterable<ChatEvent>;
 	text: Promise<string>;
-	proposal: Promise<string | null>;
 	mock: boolean;
 };
 
@@ -88,69 +72,45 @@ export function streamChat(
 	messages: ChatTurn[],
 	locale: Locale
 ): ChatStream {
-	if (!hasApiKey) return mockChatStream(messages, locale);
+	if (!hasApiKey) return mockChatStream(locale);
 
 	const result = streamText({
 		model: chatModel,
 		system: buildChatSystem(recipe, prefs, locale),
 		messages,
-		tools: { proposeRecipeEdit },
 		maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS
 	});
 
 	let resolveText!: (v: string) => void;
-	let resolveProposal!: (v: string | null) => void;
 	const text = new Promise<string>((r) => (resolveText = r));
-	const proposal = new Promise<string | null>((r) => (resolveProposal = r));
 
 	async function* events(): AsyncIterable<ChatEvent> {
 		let acc = '';
-		let proposed: string | null = null;
 		for await (const part of result.fullStream) {
 			if (part.type === 'text-delta') {
 				acc += part.text;
 				yield { type: 'text', delta: part.text };
-			} else if (part.type === 'tool-call' && part.toolName === 'proposeRecipeEdit') {
-				proposed = (part.input as { changeSummary: string }).changeSummary;
-				yield { type: 'propose', changeSummary: proposed };
 			} else if (part.type === 'error') {
 				throw part.error ?? new Error('chat stream error');
 			}
 		}
 		resolveText(acc);
-		resolveProposal(proposed);
 	}
 
-	return { events: events(), text, proposal, mock: false };
+	return { events: events(), text, mock: false };
 }
 
 const delay = () => new Promise<void>((resolve) => setTimeout(resolve, 60));
 
 /**
  * Offline chat: no key → a canned, streamed reply so dev/agent mode and the chat UI
- * work without the network. If the latest user message reads like an edit request it
- * emits a propose event (exercising that path); otherwise it streams a short answer.
+ * work without the network.
  */
-export function mockChatStream(messages: ChatTurn[], locale: Locale = 'en'): ChatStream {
-	const last = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
-	const wantsEdit =
-		/\b(vegan|vegetarian|swap|replace|instead|without|make it|change|halve|double|spicier|gluten|dairy)\b/i.test(
-			last
-		);
-
+export function mockChatStream(locale: Locale = 'en'): ChatStream {
 	let resolveText!: (v: string) => void;
-	let resolveProposal!: (v: string | null) => void;
 	const text = new Promise<string>((r) => (resolveText = r));
-	const proposal = new Promise<string | null>((r) => (resolveProposal = r));
 
 	async function* events(): AsyncIterable<ChatEvent> {
-		if (wantsEdit) {
-			const changeSummary = `Apply the requested change: ${last.slice(0, 140)}`;
-			yield { type: 'propose', changeSummary };
-			resolveText('');
-			resolveProposal(changeSummary);
-			return;
-		}
 		const reply =
 			locale === 'de'
 				? 'Demo-Chat — ANTHROPIC_API_KEY setzen für echte Antworten. Für dieses Rezept sollte das gut funktionieren; würze nach Geschmack und achte auf die Garzeit.'
@@ -161,8 +121,7 @@ export function mockChatStream(messages: ChatTurn[], locale: Locale = 'en'): Cha
 			await delay();
 		}
 		resolveText(reply);
-		resolveProposal(null);
 	}
 
-	return { events: events(), text, proposal, mock: true };
+	return { events: events(), text, mock: true };
 }

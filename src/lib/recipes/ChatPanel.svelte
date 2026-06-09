@@ -8,12 +8,10 @@
 
 	let {
 		recipeId,
-		initialMessages,
-		onPropose
+		initialMessages
 	}: {
 		recipeId: string;
 		initialMessages: ChatMessageDto[];
-		onPropose: (changeSummary: string) => void;
 	} = $props();
 
 	const { t } = useI18n();
@@ -55,7 +53,6 @@
 			const decoder = new TextDecoder();
 			let buffer = '';
 			let done = false;
-			let proposed: string | null = null;
 			while (!done) {
 				const chunk = await reader.read();
 				done = chunk.done;
@@ -68,16 +65,14 @@
 					const event = JSON.parse(line);
 					if (event.type === 'text') {
 						streamingText += event.delta;
-					} else if (event.type === 'propose') {
-						proposed = event.changeSummary;
 					} else if (event.type === 'done') {
-						const text =
-							streamingText || (proposed ? t('chat_suggested_edit', { summary: proposed }) : '');
-						if (text) {
-							messages = [...messages, { id: `local-a-${messages.length}`, role: 'assistant', content: text }];
+						if (streamingText) {
+							messages = [
+								...messages,
+								{ id: `local-a-${messages.length}`, role: 'assistant', content: streamingText }
+							];
 						}
 						streamingText = '';
-						if (proposed) onPropose(proposed);
 					} else if (event.type === 'error') {
 						throw new Error(event.message || t('chat_error_failed'));
 					}
