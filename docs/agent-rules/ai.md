@@ -23,8 +23,10 @@ All model access lives behind `src/lib/server/ai/` (server-only — never import
 - `reference.ts` / `data/` — the static planetary-health-diet grounding.
 - `mock.ts` — offline drafts (and the progressive mock stream) for agent mode.
 
-Streaming AI is reached through dedicated `+server.ts` endpoints (e.g. `cook/generate`,
-`recipes/[id]/chat`, `recipes/[id]/propose`), not remote functions — see the server-boundary rule.
+Streaming AI is reached through dedicated `+server.ts` endpoints (`cook/generate`,
+`recipes/[id]/chat`), not remote functions. Non-streaming AI + mutations stay on remote-function
+commands (`recipe.remote.ts`: `updateRecipe` / `deleteRecipe` / `createRecipe` / `proposeEdit`) —
+see the server-boundary rule.
 
 ## Rules
 

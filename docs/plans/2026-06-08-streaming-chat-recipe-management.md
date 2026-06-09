@@ -81,9 +81,9 @@ normal views. This is **additive transport, not an architecture migration.**
   - The chat (`streamText`, cheap model) carries a **proposal-only tool** `proposeRecipeEdit`
     (input `{ changeSummary }`, **no `execute`** — surfaced to the client, never writes). System
     prompt: *answer questions as text; call the tool only when the user wants to change the recipe.*
-  - When the tool fires, the client calls a **propose endpoint** where the **stronger recipe model**
-    rewrites the full structured recipe from the current recipe + windowed conversation +
-    change summary (`generateText` + `Output.object` + `recipeDraftSchema`, validated, **not** persisted).
+  - When the tool fires, the client calls the non-streaming **`proposeEdit` remote command** where the
+    **stronger recipe model** rewrites the full structured recipe from the current recipe + windowed
+    conversation + change summary (`generateText` + `Output.object` + `recipeEditInput`, validated, **not** persisted).
   - The proposal renders as an **editable field-level diff**; **Confirm** offers **Update this
     recipe** (in-place) or **Save as a copy** (a new independent recipe). AI **never auto-mutates**.
 - **Variants:** none. A "copy" is a plain recipe; organisation is manual rename/delete (YAGNI).
@@ -160,7 +160,8 @@ one-place change everything else builds on.
   transaction: update row fields incl. **title**; delete + recreate ingredients; returns updated
   `RecipeDetail` or `null` if not owned). `deleteRecipeForUser(userId, recipeId)` (owner-scoped;
   ingredients cascade via FK).
-- `src/lib/schemas/recipe.ts` (or `cook.ts`) — an edit input schema (`recipeDraftSchema` + `recipeId`).
+- `src/lib/schemas/recipe.ts` — `recipeEditInput`, an edit schema looser than the AI draft schema
+  (nullable summary/prep, possibly-empty lists); the update command wraps it as `{ id, draft }`.
 - **New** `src/lib/remote-functions/recipe.remote.ts` — `updateRecipe`, `deleteRecipe` commands
   (`requireUser`, owner-scoped). Non-streaming mutations → remote functions, per the ADR.
 - Recipe **detail page** (`src/routes/(app)/recipes/[id]/+page.svelte`) — Edit (inline form) +
@@ -212,15 +213,15 @@ conversations + messages are removed.
 
 **Why.** Turn "make it vegan" in chat into a safe, reviewable change — using the whole conversation.
 
-- **New** `src/routes/(app)/recipes/[id]/propose/+server.ts` — `POST { changeSummary, messages }` →
+- **`proposeEdit` remote command** (`recipe.remote.ts`; non-streaming → a command, not an endpoint) —
   `requireUser` → owned recipe + prefs → `generateText({ model: recipeModel /* stronger */,
-  output: Output.object({ schema: recipeDraftSchema }), ... })` grounded in **the current recipe + the windowed conversation +
+  output: Output.object({ schema: recipeEditInput }), ... })` grounded in **the current recipe + the windowed conversation +
   the change summary**, allergies/dietary still enforced as hard constraints. Returns a **validated,
   unpersisted** proposed draft. Mock variant; 503 on failure.
 - **Client diff UI** (detail page) — field-level current-vs-proposed diff
   (title/summary/servings/prep/ingredients/steps); inline-editable proposal; **Confirm →**
   "Update this recipe" (Phase 3 `updateRecipe`) **or** "Save as a copy" (existing create path);
-  Cancel discards. User edits re-validated against `recipeDraftSchema` before apply. On apply, send a
+  Cancel discards. User edits re-validated against `recipeEditInput` before apply. On apply, send a
   tool result back so the assistant can acknowledge and the conversation stays coherent.
 
 **The full loop:** ask questions (cheap text) → say "make it vegan" → cheap model fires the tool with
@@ -228,7 +229,7 @@ a summary → strong model builds an accurate full proposal from the conversatio
 diff → Confirm applies it as an update or a copy. Natural language throughout, context-aware,
 human-confirmed, AI never auto-mutates.
 
-**Tests:** propose endpoint returns a schema-valid draft (mock) + owner-scoping; apply-as-update and
+**Tests:** the `proposeEdit` command returns a schema-valid draft (mock) + owner-scoping; apply-as-update and
 apply-as-copy paths; never auto-applies.
 
 ---
@@ -237,7 +238,8 @@ apply-as-copy paths; never auto-applies.
 
 - **Provider-agnostic** preserved: only `provider.ts` names a vendor; `streamText` / `generateText`
   (with `Output`) are neutral.
-- **Untrusted model output** is always validated by `recipeDraftSchema` before persistence.
+- **Untrusted model output** is always validated by the appropriate Zod schema before persistence
+  (`recipeDraftsSchema` for generation, `recipeEditInput` for edits).
 - **Server boundary** holds for every AI surface (endpoint or remote function): validate →
   `requireUser` → owner-scoped → 503.
 - **Offline/agent mode** never needs the network or a key.

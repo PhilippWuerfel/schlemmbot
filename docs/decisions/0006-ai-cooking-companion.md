@@ -91,9 +91,10 @@ user message, streams the assistant reply, and persists it on completion. Cost i
 **Chat-driven edits are model-routed but human-confirmed *(2026-06-08)*.** The chat carries a
 **proposal-only tool**, `proposeRecipeEdit` (no `execute` — surfaced to the client, never writes);
 the system prompt tells the model to answer questions as text and call the tool only for edit
-intent. When it fires (with a short `changeSummary`), the client calls a **propose endpoint** where
-the *stronger* `recipeModel` rewrites the full structured recipe (`generateText` + `Output` +
-`recipeDraftSchema`) from the current recipe + windowed conversation + summary — validated, **not**
+intent. When it fires (with a short `changeSummary`), the client calls the non-streaming
+**`proposeEdit` remote command** (a proposal returns one object, so it's a command, not an endpoint)
+where the *stronger* `recipeModel` rewrites the full structured recipe (`generateText` + `Output` +
+`recipeEditInput`) from the current recipe + windowed conversation + summary — validated, **not**
 persisted. The proposal renders as an editable field-level diff; **Confirm** offers *Update this
 recipe* (in-place, via recipe management) or *Save as a copy* (a new independent recipe via the
 existing create path). **The AI never auto-mutates a recipe** — a user always confirms.
