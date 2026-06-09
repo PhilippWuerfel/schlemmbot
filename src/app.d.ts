@@ -6,6 +6,7 @@ declare global {
 		interface Locals {
 			user: import('$lib/server/auth').Auth['$Infer']['Session']['user'] | null;
 			session: import('$lib/server/auth').Auth['$Infer']['Session']['session'] | null;
+			locale: import('$lib/i18n/locales').Locale;
 		}
 		// interface PageData {}
 		// interface PageState {}
