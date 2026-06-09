@@ -16,8 +16,17 @@ export async function getOrCreateConversation(userId: string, recipeId: string):
 	const existing = await db.orm.Conversation.select('id').where({ userId, recipeId }).first();
 	if (existing) return existing.id;
 	const id = crypto.randomUUID();
-	await db.orm.Conversation.create({ id, userId, recipeId });
-	return id;
+	try {
+		await db.orm.Conversation.create({ id, userId, recipeId });
+		return id;
+	} catch {
+		// Lost the create race: a concurrent request inserted the (userId, recipeId)
+		// row between our select and create, and the @@unique blocked the duplicate.
+		// Re-read the winner instead of surfacing the constraint error.
+		const winner = await db.orm.Conversation.select('id').where({ userId, recipeId }).first();
+		if (!winner) throw new Error('Failed to create conversation');
+		return winner.id;
+	}
 }
 
 export async function listMessages(conversationId: string): Promise<ChatMessageDto[]> {
