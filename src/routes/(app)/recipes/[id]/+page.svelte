@@ -22,16 +22,14 @@
 	let deleteError = $state<string | null>(null);
 
 	// Manual edit: a single "Save changes" action that updates in place.
-	const editActions: RecipeEditAction[] = [
-		{
-			label: t('common_save_changes'),
-			run: async (input) => {
-				await updateRecipe({ id: recipe.id, draft: input });
-				editing = false;
-				await invalidateAll();
-			}
+	const editAction: RecipeEditAction = {
+		label: t('common_save_changes'),
+		run: async (input) => {
+			await updateRecipe({ id: recipe.id, draft: input });
+			editing = false;
+			await invalidateAll();
 		}
-	];
+	};
 
 	async function handleDelete() {
 		deleting = true;
@@ -56,7 +54,7 @@
 	</a>
 
 	{#if editing}
-		<RecipeEditForm {recipe} actions={editActions} onCancel={() => (editing = false)} />
+		<RecipeEditForm {recipe} action={editAction} onCancel={() => (editing = false)} />
 	{:else}
 		<header class="flex flex-col gap-3">
 			<div class="flex items-start justify-between gap-3">

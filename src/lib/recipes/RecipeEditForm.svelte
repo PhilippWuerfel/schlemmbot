@@ -5,17 +5,15 @@
 	import { Plus, X } from '@lucide/svelte';
 	import { recipeEditInput, type RecipeEditInput } from '$lib/schemas/recipe';
 	import { useI18n } from '$lib/i18n/context.svelte';
-	import type { RecipeDetail, RecipeEditSeed, RecipeEditAction } from '$lib/recipes/types';
+	import type { RecipeDetail, RecipeEditAction } from '$lib/recipes/types';
 
 	let {
 		recipe,
-		seed,
-		actions,
+		action,
 		onCancel
 	}: {
 		recipe: RecipeDetail;
-		seed?: RecipeEditSeed;
-		actions: RecipeEditAction[];
+		action: RecipeEditAction;
 		onCancel: () => void;
 	} = $props();
 
@@ -23,10 +21,9 @@
 
 	type IngredientRow = { name: string; amount: number | null; unit: string };
 
-	// Seed from the explicit `seed` (a proposed edit) when given, else the recipe itself.
-	// Read once to initialise the editable copy below.
+	// The editable copy is seeded once from the recipe being edited.
 	// svelte-ignore state_referenced_locally
-	const start: RecipeEditSeed = seed ?? {
+	const start = {
 		title: recipe.title,
 		summary: recipe.summary,
 		servings: recipe.servings,
@@ -101,7 +98,7 @@
 	class="flex flex-col gap-5"
 	onsubmit={(e) => {
 		e.preventDefault();
-		runAction(actions[0]);
+		runAction(action);
 	}}
 >
 	<div class="flex flex-col gap-1.5">
@@ -169,16 +166,7 @@
 	{/if}
 
 	<div class="flex flex-wrap gap-2">
-		{#each actions as action, i (action.label)}
-			<Button
-				type={i === 0 ? 'submit' : 'button'}
-				variant={action.variant ?? 'default'}
-				disabled={busy}
-				onclick={i === 0 ? undefined : () => runAction(action)}
-			>
-				{action.label}
-			</Button>
-		{/each}
+		<Button type="submit" disabled={busy}>{action.label}</Button>
 		<Button type="button" variant="ghost" onclick={onCancel} disabled={busy}>{t('common_cancel')}</Button>
 	</div>
 </form>

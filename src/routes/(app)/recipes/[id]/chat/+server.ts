@@ -12,7 +12,7 @@ import { streamChat, type ChatStream } from '$lib/server/ai/chat';
  * AI → owner-scoped persistence. The client posts only the new user message; the
  * server owns history (loaded + windowed) so it can't be spoofed.
  *
- * NDJSON events: {type:"text",delta} · {type:"done",mock} · {type:"error",message}.
+ * NDJSON events: {type:"text",delta} · {type:"done"} · {type:"error",message}.
  * Both turns are persisted together once the stream completes (user then assistant),
  * so a failed turn leaves no unpaired user message that would break role alternation
  * on the next request.
@@ -54,7 +54,7 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 				if (text) {
 					await conversation.appendMessage(conversationId, 'assistant', text);
 				}
-				send({ type: 'done', mock: stream.mock });
+				send({ type: 'done' });
 			} catch {
 				send({ type: 'error', message: 'Chat failed. Please try again.' });
 			} finally {

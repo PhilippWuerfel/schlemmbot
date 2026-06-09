@@ -63,7 +63,6 @@ export type ChatEvent = { type: 'text'; delta: string };
 export type ChatStream = {
 	events: AsyncIterable<ChatEvent>;
 	text: Promise<string>;
-	mock: boolean;
 };
 
 export function streamChat(
@@ -97,7 +96,7 @@ export function streamChat(
 		resolveText(acc);
 	}
 
-	return { events: events(), text, mock: false };
+	return { events: events(), text };
 }
 
 const delay = () => new Promise<void>((resolve) => setTimeout(resolve, 60));
@@ -123,5 +122,5 @@ export function mockChatStream(locale: Locale = 'en'): ChatStream {
 		resolveText(reply);
 	}
 
-	return { events: events(), text, mock: true };
+	return { events: events(), text };
 }

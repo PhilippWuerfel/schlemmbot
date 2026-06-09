@@ -135,7 +135,6 @@ describe.skipIf(!hasDb)('chat endpoint — owner scope + persistence', () => {
 		expect(events.some((e) => e.type === 'text')).toBe(true);
 		const done = events.at(-1);
 		expect(done.type).toBe('done');
-		expect(done.mock).toBe(true);
 
 		const messages = await convo.getMessagesForRecipe(u, recipeId);
 		expect(messages.map((m) => m.role)).toEqual(['user', 'assistant']);
