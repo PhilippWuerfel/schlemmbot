@@ -75,7 +75,8 @@
 			steps: steps.map((s) => s.trim()).filter((s) => s !== '')
 		});
 		if (!parsed.success) {
-			error = parsed.error.issues[0]?.message ?? t('edit_check_fields');
+			// Show the localized prompt, not the raw (English-only) Zod issue message.
+			error = t('edit_check_fields');
 			return null;
 		}
 		return parsed.data;

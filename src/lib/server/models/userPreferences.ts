@@ -38,12 +38,14 @@ export async function upsertForUser(
 	userId: string,
 	input: PreferencesInput
 ): Promise<PreferencesDto> {
+	// `language` is intentionally absent: it's owned by `setLanguageForUser`. Updating
+	// only these fields leaves an existing language choice intact (the preferences form
+	// never carries language, so writing it here would null it out).
 	const values = {
 		dietary: input.dietary ?? null,
 		allergies: input.allergies,
 		householdSize: input.householdSize ?? null,
-		timeBudget: input.timeBudget ?? null,
-		language: input.language ?? null
+		timeBudget: input.timeBudget ?? null
 	};
 
 	const updated = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).update(values);
@@ -52,7 +54,8 @@ export async function upsertForUser(
 	const created = await db.orm.UserPreferences.create({
 		id: crypto.randomUUID(),
 		userId,
-		...values
+		...values,
+		language: null // a brand-new row has no language yet; the toggle sets it later
 	});
 	return toDto(created);
 }
