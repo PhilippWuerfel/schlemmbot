@@ -33,7 +33,12 @@ const hasDb = Boolean(process.env['DATABASE_URL']);
 const { db } = hasDb ? await import('../../../../prisma/db') : { db: null as never };
 const { POST } = await import('./+server.ts');
 
-const makeRequest = (body: unknown) => ({ json: async () => body }) as unknown as Request;
+const makeRequest = (body: unknown) =>
+	new Request('http://localhost/test', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify(body)
+	});
 
 // The endpoint reads locals.locale (the AI-output locale fallback) after auth.
 const locals = { locale: 'en' as const };

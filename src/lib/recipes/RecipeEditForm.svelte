@@ -135,7 +135,7 @@
 		{#each ingredients as ingredient, i (i)}
 			<div class="flex items-center gap-2">
 				<Input bind:value={ingredient.name} placeholder={t('edit_ingredient_name')} class="flex-1" aria-label={t('edit_ingredient_name_label')} />
-				<Input type="number" inputmode="decimal" bind:value={ingredient.amount} placeholder={t('edit_ingredient_qty')} class="w-20" aria-label={t('edit_ingredient_amount_label')} />
+				<Input type="number" inputmode="decimal" step="any" bind:value={ingredient.amount} placeholder={t('edit_ingredient_qty')} class="w-20" aria-label={t('edit_ingredient_amount_label')} />
 				<Input bind:value={ingredient.unit} placeholder={t('edit_ingredient_unit')} class="w-24" aria-label={t('edit_ingredient_unit')} />
 				<Button type="button" variant="ghost" size="icon" aria-label={t('edit_remove_ingredient')} onclick={() => removeIngredient(i)}>
 					<X class="size-4" />

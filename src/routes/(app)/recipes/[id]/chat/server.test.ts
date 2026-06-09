@@ -31,7 +31,12 @@ const convo = hasDb
 	: (null as never);
 const { POST } = await import('./+server.ts');
 
-const makeRequest = (body: unknown) => ({ json: async () => body }) as unknown as Request;
+const makeRequest = (body: unknown) =>
+	new Request('http://localhost/test', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify(body)
+	});
 
 // The endpoint reads locals.locale (the AI-output locale fallback). requireUser still
 // resolves the user via the global getRequestEvent stub; this is just the per-request
