@@ -7,6 +7,11 @@ and the preferences model from ADR
 [`0005-recipe-storage-and-ownership.md`](../decisions/0005-recipe-storage-and-ownership.md).
 Learning notes go to [`../learning/`](../learning/).
 
+> **Note (2026-06-09):** The chat-driven edit feature (incl. `RecipeProposalReview` and the
+> `proposal_*` / `chat_suggested_edit` / `recipe_preparing_edit` message keys listed here) was
+> removed shortly after this work; those strings no longer exist. This doc records what
+> localization originally touched.
+
 **Date:** 2026-06-09
 
 **Goal:** let a user switch the whole app between **English** and **German** from the **User tab**,

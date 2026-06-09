@@ -2,10 +2,13 @@
 
 ## Status
 
-Accepted. **Extended 2026-06-08** to cover streaming transport, per-recipe chat, recipe
-management, and chat-driven edits — see
+Accepted. **Extended 2026-06-08** to cover streaming transport, per-recipe chat, and
+recipe management — see
 [`../plans/2026-06-08-streaming-chat-recipe-management.md`](../plans/2026-06-08-streaming-chat-recipe-management.md).
-The original decisions below stand; the new sections are marked *(2026-06-08)*.
+**Revised 2026-06-09:** the chat-driven edit ("propose") flow was removed for simplicity
+and maintainability; the chat now suggests changes in prose and recipes are changed only
+through the manual edit form. The original decisions below stand; the 2026-06-08 sections
+are marked *(2026-06-08)*.
 
 ## Context
 
@@ -34,7 +37,7 @@ guard against single-vendor lock-in; the acknowledged trade-off is that provider
 abstraction.
 
 **Two models, split by use case *(2026-06-08)*.** `provider.ts` exports `recipeModel`
-(`AI_RECIPE_MODEL`, default `claude-sonnet-4-6`) for generation and edit-proposals, and
+(`AI_RECIPE_MODEL`, default `claude-sonnet-4-6`) for generation, and
 `chatModel` (`AI_CHAT_MODEL`, default `claude-haiku-4-5`) for the multi-turn chat. The
 chat is the cost-sensitive path (many turns), so it runs the cheaper/faster model. The old
 single `AI_MODEL` env var is renamed `AI_RECIPE_MODEL`. Still only `provider.ts` names a vendor.
@@ -88,21 +91,17 @@ replaces the ingredient set; delete cascades to `RecipeIngredient` via the exist
 user message, streams the assistant reply, and persists it on completion. Cost is bounded by
 `maxOutputTokens`, a windowed history (only the last N turns are sent), and Zod input caps.
 
-**Chat-driven edits are model-routed but human-confirmed *(2026-06-08)*.** The chat carries a
-**proposal-only tool**, `proposeRecipeEdit` (no `execute` — surfaced to the client, never writes);
-the system prompt tells the model to answer questions as text and call the tool only for edit
-intent. When it fires (with a short `changeSummary`), the client calls the non-streaming
-**`proposeEdit` remote command** (a proposal returns one object, so it's a command, not an endpoint)
-where the *stronger* `recipeModel` rewrites the full structured recipe (`generateText` + `Output` +
-`recipeEditInput`) from the current recipe + windowed conversation + summary — validated, **not**
-persisted. The proposal renders as an editable field-level diff; **Confirm** offers *Update this
-recipe* (in-place, via recipe management) or *Save as a copy* (a new independent recipe via the
-existing create path). **The AI never auto-mutates a recipe** — a user always confirms.
+**Chat-driven edits were removed *(2026-06-09)*.** An earlier iteration (2026-06-08) routed
+natural-language edit requests through a proposal-only `proposeRecipeEdit` tool to a
+*stronger*-model rewrite and a human-confirmed diff/review screen. It was removed for simplicity
+and maintainability: the two-step flow was the most fragile path and overlapped with the manual
+edit form. The chat now answers change requests in plain prose (substitutes, amounts, steps) and
+the user applies them via the manual edit form. **The AI still never mutates a recipe.** No schema
+change resulted — the proposals were always ephemeral (never persisted).
 
-**Variants are not modelled *(2026-06-08, deliberate simplicity)*.** A "copy" is a plain,
-independent `Recipe` — no `parentRecipeId`, no relation tracking, no version history. Organising
-duplicates is manual rename/delete. We can add grouping later if duplicate titles become a real
-pain (YAGNI).
+**Variants are not modelled *(deliberate simplicity)*.** Recipes carry no `parentRecipeId`, no
+relation tracking, and no version history. Should a future feature create duplicates, organising
+them is manual rename/delete; we can add grouping later if it becomes a real pain (YAGNI).
 
 **Schema footprint.** Generated recipes remain ordinary owner-scoped `Recipe` rows (+
 `RecipeIngredient` children) created through the existing path (ADR 0005), persisted in a
@@ -112,8 +111,8 @@ generation, editing, and copying need no further schema change.
 
 **MVP exclusions (owner decision).** Out of scope this iteration: per-user cost caps / AI usage
 logging, weekly PHD tracking, per-recipe PHD estimates, ingredient-embedding substitution, meal
-planning, shopping lists, localized prompts, recipe variant/version modelling. *(Now in scope as
-of 2026-06-08, previously excluded: recipe management, conversation, and conversational editing.)*
+planning, shopping lists, localized prompts, recipe variant/version modelling, conversational
+editing. *(Now in scope as of 2026-06-08, previously excluded: recipe management and conversation.)*
 
 ## Hard Principles
 
@@ -127,10 +126,10 @@ of 2026-06-08, previously excluded: recipe management, conversation, and convers
 - Every AI surface lives behind the same server boundary — a remote function **or** a streaming
   `+server.ts` endpoint — with identical guardrails: validate → `requireUser()` → owner-scoped
   models → AI service → owner-scoped write; a provider error maps to `503`.
-- **The AI never auto-mutates a recipe.** Chat-proposed edits are validated and require explicit
-  user confirmation before any write.
-- AI-generated recipes are ordinary `Recipe` rows; a "copy" is an independent `Recipe` (no variant
-  modelling). The only AI-specific schema is the persisted-chat `Conversation` / `Message` pair.
+- **The AI never mutates a recipe.** The chat only answers and suggests changes in prose; recipe
+  writes happen only through the manual edit form (validated, owner-scoped commands).
+- AI-generated recipes are ordinary `Recipe` rows (no variant modelling). The only AI-specific
+  schema is the persisted-chat `Conversation` / `Message` pair.
 - The prompt (generation and chat) is built from optional snippets with a byte-stable, cacheable
   system prefix; PHD grounding is sourced from the reference data and is guidance an explicit
   request may override — but allergy and dietary constraints are never overridden.
@@ -156,7 +155,7 @@ of 2026-06-08, previously excluded: recipe management, conversation, and convers
 - **Per-user grounding** — a user's saved/favourite recipes (a personal cookbook) as an extra
   prompt snippet for more personal suggestions. Deferred; the snippet plug-in point exists in
   `prompt.ts` (`USER_SNIPPETS`).
-- **Recipe variant/version grouping** — only if duplicate titles from "Save as a copy" become a
-  real organisational pain; deliberately not modelled now.
+- **Recipe variant/version grouping** — only if a future duplicate-recipe feature makes organising
+  duplicates a real organisational pain; deliberately not modelled now.
 - **Epicure ingredient embeddings** (arXiv 2605.22391) — a deferred substitution enhancement,
   gated on an ingredient-coverage check, not on hardware. See the plan's outlook.
