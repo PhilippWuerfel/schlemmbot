@@ -10,7 +10,7 @@
 
 - put Prisma Next ORM queries in `src/lib/server/models/<model>.ts` (one file per contract model); routes and remote functions call those modules, not `db.orm` inline
 - keep session and user data in the application database via the custom Better Auth adapter (ADR 0004)
-- prefer explicit `userId` (or equivalent) on owned entities
+- owned entities declare a `userId` plus a `User` `@relation` FK with `onDelete: Cascade` (ADR 0005); owner-scoped queries remain the security boundary — the FK does not replace them
 - do not create local-only logic that changes owner-check behavior
 - if a schema change alters a documented contract, update the relevant docs or ADR
 - run `bun run contract:emit` when the contract source changes

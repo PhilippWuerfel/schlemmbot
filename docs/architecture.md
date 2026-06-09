@@ -61,11 +61,17 @@ src/lib/server/
   db.ts              # re-export Prisma Next client (src/prisma/db.ts)
   models/            # per-contract-model data access (ORM queries, owner filters)
     recipe.ts
+    inventory.ts
+    userPreferences.ts
   auth/              # Better Auth wiring (instance, adapter, passkey plugin) — see ADR 0004
+src/lib/remote-functions/   # typed client↔server CRUD (query/command) — see ADR 0005
+  inventory.remote.ts
+  preferences.remote.ts
 ```
 
 - **Routes, actions, and remote functions** resolve the session, then call `models/*` — not `db.orm` directly in route files.
 - **`models/<name>.ts`** maps to a Prisma Next contract model (e.g. `Recipe` → `models/recipe.ts`). Keep list/get/create/update/delete and owner-scoped filters here.
+- **Remote functions** (`src/lib/remote-functions/*.remote.ts`) are thin: validate input (shared Zod schema) → resolve session → call `models/*`. Owner scoping stays in the model. Used for submit-and-stay CRUD (inventory, preferences); auth stays on form actions.
 - **Shared DTOs** for loaders and UI live in `src/lib/<feature>/types.ts` (e.g. `src/lib/recipes/types.ts`), not in model modules, so `.svelte` files never import server code.
 
 ## Authentication And Sessions

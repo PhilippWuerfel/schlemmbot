@@ -45,7 +45,22 @@ const recipes = [
 			'Hearty plant-forward stew with lentils, carrots, and spinach. High in fiber and fits the planetary plate.',
 		servings: 4,
 		prepMinutes: 45,
-		category: 'Main'
+		category: 'Main',
+		steps: [
+			'Rinse the red lentils and chop the carrots and onion.',
+			'Sauté onion in olive oil until translucent, ~5 min.',
+			'Add carrots, lentils, tomatoes, and stock; simmer 25 min.',
+			'Stir in spinach until wilted, season with cumin, salt, and pepper.'
+		],
+		ingredients: [
+			{ name: 'red lentils', amount: 250, unit: 'g' },
+			{ name: 'carrots', amount: 3, unit: 'Stück' },
+			{ name: 'onion', amount: 1, unit: 'Stück' },
+			{ name: 'chopped tomatoes', amount: 400, unit: 'g' },
+			{ name: 'vegetable stock', amount: 750, unit: 'ml' },
+			{ name: 'spinach', amount: 100, unit: 'g' },
+			{ name: 'olive oil', amount: 2, unit: 'EL' }
+		]
 	},
 	{
 		id: 'recipe-oat-pancakes',
@@ -53,7 +68,20 @@ const recipes = [
 		summary: 'Whole-grain breakfast with minimal added sugar and plenty of fruit.',
 		servings: 2,
 		prepMinutes: 20,
-		category: 'Breakfast'
+		category: 'Breakfast',
+		steps: [
+			'Blend oats, banana, milk, egg, and baking powder into a batter.',
+			'Rest the batter 5 min while a non-stick pan heats.',
+			'Cook small pancakes ~2 min per side until golden.',
+			'Serve with fresh berries.'
+		],
+		ingredients: [
+			{ name: 'rolled oats', amount: 120, unit: 'g' },
+			{ name: 'banana', amount: 1, unit: 'Stück' },
+			{ name: 'milk', amount: 150, unit: 'ml' },
+			{ name: 'egg', amount: 1, unit: 'Stück' },
+			{ name: 'baking powder', amount: 1, unit: 'TL' }
+		]
 	},
 	{
 		id: 'recipe-chickpea-bowl',
@@ -61,7 +89,21 @@ const recipes = [
 		summary: 'Chickpeas, cucumber, tomato, and herbs over brown rice with olive oil and lemon.',
 		servings: 2,
 		prepMinutes: 25,
-		category: 'Main'
+		category: 'Main',
+		steps: [
+			'Cook the brown rice according to package directions.',
+			'Dice cucumber and tomato; drain and rinse the chickpeas.',
+			'Combine vegetables and chickpeas, dress with olive oil and lemon.',
+			'Spoon over the rice and scatter with fresh herbs.'
+		],
+		ingredients: [
+			{ name: 'chickpeas', amount: 400, unit: 'g' },
+			{ name: 'brown rice', amount: 150, unit: 'g' },
+			{ name: 'cucumber', amount: 1, unit: 'Stück' },
+			{ name: 'tomato', amount: 2, unit: 'Stück' },
+			{ name: 'olive oil', amount: 2, unit: 'EL' },
+			{ name: 'lemon', amount: 1, unit: 'Stück' }
+		]
 	},
 	{
 		id: 'recipe-veg-curry',
@@ -69,7 +111,19 @@ const recipes = [
 		summary: 'Mixed seasonal vegetables in a light coconut sauce; serve with millet or rice.',
 		servings: 4,
 		prepMinutes: 35,
-		category: 'Main'
+		category: 'Main',
+		steps: [
+			'Chop the seasonal vegetables into bite-sized pieces.',
+			'Fry curry paste briefly, then add the vegetables.',
+			'Pour in coconut milk and simmer until tender, ~20 min.',
+			'Serve over millet or rice.'
+		],
+		ingredients: [
+			{ name: 'mixed seasonal vegetables', amount: 600, unit: 'g' },
+			{ name: 'coconut milk', amount: 400, unit: 'ml' },
+			{ name: 'curry paste', amount: 2, unit: 'EL' },
+			{ name: 'millet', amount: 200, unit: 'g' }
+		]
 	},
 	{
 		id: 'recipe-berry-smoothie',
@@ -77,16 +131,61 @@ const recipes = [
 		summary: 'Frozen berries, spinach, and oat milk for a quick nutrient-dense snack.',
 		servings: 1,
 		prepMinutes: 5,
-		category: 'Snack'
+		category: 'Snack',
+		steps: ['Add all ingredients to a blender.', 'Blend until smooth and serve immediately.'],
+		ingredients: [
+			{ name: 'frozen mixed berries', amount: 150, unit: 'g' },
+			{ name: 'spinach', amount: 30, unit: 'g' },
+			{ name: 'oat milk', amount: 200, unit: 'ml' }
+		]
 	}
 ];
 
 // Delete-then-create on our fixed ids: idempotent, and re-points any rows left
-// behind by an earlier demo seed onto the real demo user.
-for (const recipe of recipes) {
+// behind by an earlier demo seed onto the real demo user. Deleting a recipe
+// cascades to its RecipeIngredient rows (onDelete: Cascade).
+for (const { ingredients, ...recipe } of recipes) {
 	await db.orm.Recipe.where((r) => r.id.eq(recipe.id)).delete();
 	await db.orm.Recipe.create({ ...recipe, userId: user.id });
+	let position = 0;
+	for (const ing of ingredients) {
+		await db.orm.RecipeIngredient.create({
+			id: `${recipe.id}-ing-${position}`,
+			recipeId: recipe.id,
+			name: ing.name,
+			amount: ing.amount ?? null,
+			unit: ing.unit ?? null,
+			position
+		});
+		position += 1;
+	}
 }
 
-console.log(`Seeded ${recipes.length} demo recipes for ${DEMO_ACCOUNT.email}`);
+console.log(`Seeded ${recipes.length} demo recipes (with ingredients + steps) for ${DEMO_ACCOUNT.email}`);
+
+// A starter pantry so the Inventory tab has content on first login.
+const inventory = [
+	{ id: 'inv-tomatoes', name: 'tomatoes', quantity: 6, unit: 'Stück' },
+	{ id: 'inv-olive-oil', name: 'olive oil', quantity: 500, unit: 'ml' },
+	{ id: 'inv-red-lentils', name: 'red lentils', quantity: 500, unit: 'g' },
+	{ id: 'inv-onions', name: 'onions', quantity: 4, unit: 'Stück' }
+];
+for (const item of inventory) {
+	await db.orm.InventoryItem.where((i) => i.id.eq(item.id)).delete();
+	await db.orm.InventoryItem.create({ ...item, userId: user.id });
+}
+console.log(`Seeded ${inventory.length} demo inventory items`);
+
+// A default preferences row so the User tab shows real content on first login.
+await db.orm.UserPreferences.where((p) => p.userId.eq(user.id)).delete();
+await db.orm.UserPreferences.create({
+	id: `prefs-${user.id}`,
+	userId: user.id,
+	dietary: 'vegetarian',
+	allergies: ['peanuts'],
+	householdSize: 2,
+	timeBudget: 'normal'
+});
+console.log('Seeded default preferences');
+
 await db.close();

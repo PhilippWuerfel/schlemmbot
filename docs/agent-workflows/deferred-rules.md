@@ -10,7 +10,9 @@ Rules planned for later phases but **not yet added** because the underlying capa
 | **Deploy production** | Deploy pipeline documented in repo | Per [`../product/tech-stack.md`](../product/tech-stack.md) |
 | **Recipe images / storage** | File uploads introduced | New ADR; server-side access only |
 | **Icon imports** | Icon library chosen (e.g. lucide via shadcn) | Deep per-icon imports if needed |
+| **EMail verification** | Working on CI/CD (first deployment) | SMTP Setup, Email Verification flow |
 | **Passkeys** | Passkey login needed beyond email+password | Better Auth `passkey` plugin + contract tables; UX after the basic auth flow lands |
+
 
 ## Explicitly not planned
 

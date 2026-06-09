@@ -47,9 +47,10 @@ describe.skipIf(!hasDb)('Better Auth × Prisma Next adapter', () => {
 		signUpCookie = (res.headers.get('set-cookie') ?? '').split(';')[0];
 	});
 
+	// NB: don't close the shared `db` here — other DB test files in the same
+	// `bun test` process reuse it. Bun tears down the process on completion.
 	afterAll(async () => {
 		await deleteTestUser();
-		await db.close();
 	});
 
 	test('sign-up persists a user row and a credential account', async () => {
