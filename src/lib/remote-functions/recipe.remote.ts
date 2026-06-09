@@ -1,4 +1,4 @@
-import { command } from '$app/server';
+import { command, getRequestEvent } from '$app/server';
 import { error } from '@sveltejs/kit';
 import { z } from 'zod';
 import { recipeEditInput } from '$lib/schemas/recipe';
@@ -45,11 +45,12 @@ export const proposeEdit = command(
 		const target = await recipe.getRecipeForUser(userId, id);
 		if (!target) error(404, 'Recipe not found');
 		const prefs = await getForUser(userId);
+		const locale = prefs?.language ?? getRequestEvent().locals.locale;
 		const convo = conversation.windowForPrompt(
 			await conversation.getMessagesForRecipe(userId, id)
 		);
 		try {
-			return await generateProposal(target, prefs, changeSummary, convo);
+			return await generateProposal(target, prefs, changeSummary, convo, locale);
 		} catch {
 			error(503, 'Could not prepare a suggestion. Please try again.');
 		}

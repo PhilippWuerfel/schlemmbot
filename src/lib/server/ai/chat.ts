@@ -4,6 +4,7 @@ import { chatModel, hasApiKey } from './provider';
 import type { ChatRole } from '$lib/schemas/chat';
 import type { PreferencesDto } from '$lib/preferences/types';
 import type { RecipeDetail } from '$lib/recipes/types';
+import { AI_LANGUAGE_NAME, type Locale } from '$lib/i18n/locales';
 
 /** Cap each reply — the first of the chat cost controls (with windowed history + input caps). */
 const CHAT_MAX_OUTPUT_TOKENS = 1024;
@@ -33,10 +34,15 @@ function formatIngredient(i: { name: string; amount: number | null; unit: string
  * the recipe as grounding + hard constraints. Stable across turns of one conversation,
  * so it can become a cached prompt prefix later; the volatile transcript follows it.
  */
-export function buildChatSystem(recipe: RecipeDetail, prefs: PreferencesDto | null): string {
+export function buildChatSystem(
+	recipe: RecipeDetail,
+	prefs: PreferencesDto | null,
+	locale: Locale
+): string {
 	const lines: Array<string | null> = [
 		'You are a friendly, practical cooking assistant helping with ONE specific recipe.',
 		'Answer questions about this recipe concisely. Keep the planetary health diet in mind.',
+		`Respond in ${AI_LANGUAGE_NAME[locale]}.`,
 		'',
 		`Recipe: ${recipe.title}`,
 		recipe.summary ? `Summary: ${recipe.summary}` : null,
@@ -79,13 +85,14 @@ export type ChatStream = {
 export function streamChat(
 	recipe: RecipeDetail,
 	prefs: PreferencesDto | null,
-	messages: ChatTurn[]
+	messages: ChatTurn[],
+	locale: Locale
 ): ChatStream {
-	if (!hasApiKey) return mockChatStream(messages);
+	if (!hasApiKey) return mockChatStream(messages, locale);
 
 	const result = streamText({
 		model: chatModel,
-		system: buildChatSystem(recipe, prefs),
+		system: buildChatSystem(recipe, prefs, locale),
 		messages,
 		tools: { proposeRecipeEdit },
 		maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS
@@ -124,7 +131,7 @@ const delay = () => new Promise<void>((resolve) => setTimeout(resolve, 60));
  * work without the network. If the latest user message reads like an edit request it
  * emits a propose event (exercising that path); otherwise it streams a short answer.
  */
-export function mockChatStream(messages: ChatTurn[]): ChatStream {
+export function mockChatStream(messages: ChatTurn[], locale: Locale = 'en'): ChatStream {
 	const last = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
 	const wantsEdit =
 		/\b(vegan|vegetarian|swap|replace|instead|without|make it|change|halve|double|spicier|gluten|dairy)\b/i.test(
@@ -145,7 +152,9 @@ export function mockChatStream(messages: ChatTurn[]): ChatStream {
 			return;
 		}
 		const reply =
-			'Demo chat — set ANTHROPIC_API_KEY for live answers. Based on this recipe, that should work well; adjust seasoning to taste and watch the cooking time.';
+			locale === 'de'
+				? 'Demo-Chat — ANTHROPIC_API_KEY setzen für echte Antworten. Für dieses Rezept sollte das gut funktionieren; würze nach Geschmack und achte auf die Garzeit.'
+				: 'Demo chat — set ANTHROPIC_API_KEY for live answers. Based on this recipe, that should work well; adjust seasoning to taste and watch the cooking time.';
 		const chunks = reply.match(/.{1,28}(\s|$)/g) ?? [reply];
 		for (const chunk of chunks) {
 			yield { type: 'text', delta: chunk };

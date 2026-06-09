@@ -1,12 +1,10 @@
 import type { CookIntent } from '$lib/schemas/cook';
+import { AI_LANGUAGE_NAME } from '$lib/i18n/locales';
 import { phdSummary } from './reference';
 import type { GenerateContext } from './types';
 
 /** Recipes generated per request (owner decision). Kept in one place. */
 export const RECIPE_COUNT = 3;
-
-/** Keep the English instruction in one place so a later locale switch is a one-liner. */
-const LANGUAGE = 'English';
 
 const INTENT_GUIDANCE: Record<CookIntent, string> = {
 	use_inventory: 'Prioritise ingredients the user already has in stock.',
@@ -103,7 +101,7 @@ function renderRules(ctx: GenerateContext): string {
 	const servings = ctx.prefs?.householdSize ?? null;
 	return [
 		'Rules:',
-		`- Respond in ${LANGUAGE}.`,
+		`- Respond in ${AI_LANGUAGE_NAME[ctx.locale]}.`,
 		`- Return exactly ${RECIPE_COUNT} recipes.`,
 		'- Allergies and dietary preference are HARD constraints — never violate them.',
 		'- The planetary health diet is the default guidance; if the user explicitly asks for',

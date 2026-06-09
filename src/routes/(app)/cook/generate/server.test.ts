@@ -35,6 +35,9 @@ const { POST } = await import('./+server.ts');
 
 const makeRequest = (body: unknown) => ({ json: async () => body }) as unknown as Request;
 
+// The endpoint reads locals.locale (the AI-output locale fallback) after auth.
+const locals = { locale: 'en' as const };
+
 async function drain(res: Response): Promise<any[]> {
 	const text = await res.text();
 	return text
@@ -67,7 +70,7 @@ describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 		};
 		setLocals({ id: userId });
 		try {
-			await (POST as any)({ request: makeRequest({ intent: 'explore' }) });
+			await (POST as any)({ request: makeRequest({ intent: 'explore' }), locals });
 			throw new Error('expected 503');
 		} catch (e: any) {
 			expect(e.status).toBe(503);
@@ -99,7 +102,7 @@ describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 		streamImpl = (ctx: any) => mockRecipeStream(ctx);
 		setLocals({ id: userId });
 
-		const res = await (POST as any)({ request: makeRequest({ intent: 'use_inventory' }) });
+		const res = await (POST as any)({ request: makeRequest({ intent: 'use_inventory' }), locals });
 		const events = await drain(res);
 
 		expect(events.some((e) => e.type === 'partial')).toBe(true);

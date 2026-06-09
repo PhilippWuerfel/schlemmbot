@@ -16,7 +16,7 @@ import { streamChat, type ChatStream } from '$lib/server/ai/chat';
  * {type:"done",proposal,mock} · {type:"error",message}. The assistant turn is
  * persisted once the stream completes (so a failure persists no reply).
  */
-export const POST: RequestHandler = async ({ request, params }) => {
+export const POST: RequestHandler = async ({ request, params, locals }) => {
 	const userId = requireUser().id;
 	const recipeId = params.id as string;
 
@@ -27,6 +27,7 @@ export const POST: RequestHandler = async ({ request, params }) => {
 	const recipe = await getRecipeForUser(userId, recipeId);
 	if (!recipe) error(404, 'Recipe not found');
 	const prefs = await getForUser(userId);
+	const locale = prefs?.language ?? locals.locale;
 
 	const conversationId = await conversation.getOrCreateConversation(userId, recipeId);
 	const history = conversation.windowForPrompt(await conversation.listMessages(conversationId));
@@ -34,7 +35,7 @@ export const POST: RequestHandler = async ({ request, params }) => {
 
 	let stream: ChatStream;
 	try {
-		stream = streamChat(recipe, prefs, [...history, { role: 'user', content: message }]);
+		stream = streamChat(recipe, prefs, [...history, { role: 'user', content: message }], locale);
 	} catch {
 		error(503, 'Chat is temporarily unavailable. Please try again.');
 	}

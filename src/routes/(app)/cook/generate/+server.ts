@@ -22,7 +22,7 @@ import * as preferences from '$lib/server/models/userPreferences';
  * Persistence happens only after the stream completes, so a failure persists
  * nothing. A failure to even start the stream maps to a clean 503.
  */
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	const userId = requireUser().id;
 
 	const parsed = generateInput.safeParse(await request.json().catch(() => null));
@@ -34,9 +34,13 @@ export const POST: RequestHandler = async ({ request }) => {
 		inventory.listForUser(userId)
 	]);
 
+	// The saved language preference wins; the request locale (cookie/Accept-Language)
+	// is the fallback for a user who never set one explicitly.
+	const locale = prefs?.language ?? locals.locale;
+
 	let stream: RecipeStream;
 	try {
-		stream = ai.streamRecipes({ input, prefs, inventory: items });
+		stream = ai.streamRecipes({ input, prefs, inventory: items, locale });
 	} catch {
 		error(503, 'Recipe generation is temporarily unavailable. Please try again.');
 	}

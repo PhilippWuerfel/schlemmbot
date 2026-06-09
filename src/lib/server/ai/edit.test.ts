@@ -6,7 +6,7 @@ import { describe, test, expect, mock } from 'bun:test';
 
 mock.module('$env/dynamic/private', () => ({ env: {} }));
 
-const { mockEdit } = await import('./edit');
+const { mockEdit, buildEditSystem } = await import('./edit');
 const { recipeEditInput } = await import('$lib/schemas/recipe');
 
 const recipe = {
@@ -34,5 +34,12 @@ describe('AI edit proposal — offline mock', () => {
 		expect(recipeEditInput.safeParse(proposal).success).toBe(true);
 		expect(proposal.summary).toBeNull();
 		expect(proposal.prepMinutes).toBeNull();
+	});
+});
+
+describe('AI edit system prompt — language follows the locale', () => {
+	test('instructs German for locale "de", English for "en"', () => {
+		expect(buildEditSystem(null, 'de')).toContain('German');
+		expect(buildEditSystem(null, 'en')).toContain('English');
 	});
 });

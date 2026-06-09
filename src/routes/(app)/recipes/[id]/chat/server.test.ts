@@ -33,6 +33,11 @@ const { POST } = await import('./+server.ts');
 
 const makeRequest = (body: unknown) => ({ json: async () => body }) as unknown as Request;
 
+// The endpoint reads locals.locale (the AI-output locale fallback). requireUser still
+// resolves the user via the global getRequestEvent stub; this is just the per-request
+// locale the handler destructures from its event.
+const locals = { locale: 'en' as const };
+
 const draft: RecipeDraft = {
 	title: 'Lentil bowl',
 	summary: 'A plant-forward bowl.',
@@ -117,7 +122,8 @@ describe.skipIf(!hasDb)('chat endpoint — owner scope + persistence', () => {
 
 		const res = await (POST as any)({
 			request: makeRequest({ message: 'How long does it keep?' }),
-			params: { id: recipeId }
+			params: { id: recipeId },
+			locals
 		});
 		const events = await drain(res);
 
@@ -140,7 +146,8 @@ describe.skipIf(!hasDb)('chat endpoint — owner scope + persistence', () => {
 
 		const res = await (POST as any)({
 			request: makeRequest({ message: 'make it vegan please' }),
-			params: { id: recipeId }
+			params: { id: recipeId },
+			locals
 		});
 		const events = await drain(res);
 

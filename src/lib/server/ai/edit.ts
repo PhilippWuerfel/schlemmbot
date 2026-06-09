@@ -3,6 +3,7 @@ import { recipeModel, hasApiKey } from './provider';
 import { recipeEditInput, type RecipeEditInput } from '$lib/schemas/recipe';
 import type { RecipeDetail } from '$lib/recipes/types';
 import type { PreferencesDto } from '$lib/preferences/types';
+import { AI_LANGUAGE_NAME, type Locale } from '$lib/i18n/locales';
 import type { ChatTurn } from './chat';
 
 /**
@@ -32,11 +33,12 @@ function recipeAsText(recipe: RecipeDetail): string {
 	].join('\n');
 }
 
-function buildEditSystem(prefs: PreferencesDto | null): string {
+export function buildEditSystem(prefs: PreferencesDto | null, locale: Locale): string {
 	const lines = [
 		'You revise a single recipe based on a requested change.',
 		'Return the COMPLETE updated recipe, keeping the parts the change does not affect.',
-		'Keep it aligned with the planetary health diet where reasonable.'
+		'Keep it aligned with the planetary health diet where reasonable.',
+		`Write the recipe's text content in ${AI_LANGUAGE_NAME[locale]}.`
 	];
 	if (prefs?.allergies?.length) {
 		lines.push(`HARD CONSTRAINT — never include allergens: ${prefs.allergies.join(', ')}.`);
@@ -66,14 +68,15 @@ export async function proposeEdit(
 	recipe: RecipeDetail,
 	prefs: PreferencesDto | null,
 	changeSummary: string,
-	conversation: ChatTurn[]
+	conversation: ChatTurn[],
+	locale: Locale
 ): Promise<EditProposal> {
 	if (!hasApiKey) return { recipe: mockEdit(recipe, changeSummary), mock: true };
 
 	const { output } = await generateText({
 		model: recipeModel,
 		output: Output.object({ schema: recipeEditInput }),
-		system: buildEditSystem(prefs),
+		system: buildEditSystem(prefs, locale),
 		prompt: buildEditPrompt(recipe, changeSummary, conversation),
 		maxOutputTokens: 1500
 	});

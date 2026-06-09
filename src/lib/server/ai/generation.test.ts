@@ -6,6 +6,7 @@
 
 import { describe, test, expect } from 'bun:test';
 import { mockRecipes, mockRecipeStream } from './mock';
+import { buildUser } from './prompt';
 import { recipeDraftSchema, recipeDraftsSchema } from './schema';
 import type { GenerateContext } from './types';
 
@@ -18,7 +19,8 @@ const ctx: GenerateContext = {
 		timeBudget: 'quick',
 		language: null
 	},
-	inventory: [{ id: '1', name: 'lentils', quantity: 200, unit: 'g' }]
+	inventory: [{ id: '1', name: 'lentils', quantity: 200, unit: 'g' }],
+	locale: 'en'
 };
 
 describe('AI mock fallback — agent-mode contract', () => {
@@ -61,6 +63,18 @@ describe('AI mock stream — progressive reveal contract', () => {
 		const recipes = await stream.recipes;
 		expect(stream.mock).toBe(true);
 		expect(recipeDraftsSchema.safeParse({ recipes }).success).toBe(true);
+	});
+});
+
+describe('prompt language follows the locale', () => {
+	test('the rules instruct English for locale "en"', () => {
+		expect(buildUser({ ...ctx, locale: 'en' })).toContain('Respond in English.');
+	});
+
+	test('the rules instruct German for locale "de"', () => {
+		const user = buildUser({ ...ctx, locale: 'de' });
+		expect(user).toContain('Respond in German.');
+		expect(user).not.toContain('Respond in English.');
 	});
 });
 
