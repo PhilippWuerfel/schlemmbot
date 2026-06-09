@@ -1,6 +1,8 @@
 import { error, type RequestHandler } from '@sveltejs/kit';
 import { generateInput } from '$lib/schemas/cook';
 import { requireUser } from '$lib/server/auth/requireUser';
+import { resolveAiLocale } from '$lib/i18n/locales';
+import { ndjsonResponse } from '$lib/server/ndjson';
 import * as ai from '$lib/server/ai/client';
 import type { RecipeStream } from '$lib/server/ai/types';
 import * as inventory from '$lib/server/models/inventory';
@@ -34,9 +36,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		inventory.listForUser(userId)
 	]);
 
-	// The saved language preference wins; the request locale (cookie/Accept-Language)
-	// is the fallback for a user who never set one explicitly.
-	const locale = prefs?.language ?? locals.locale;
+	const locale = resolveAiLocale(prefs, locals.locale);
 
 	let stream: RecipeStream;
 	try {
@@ -45,28 +45,17 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		error(503, 'Recipe generation is temporarily unavailable. Please try again.');
 	}
 
-	const encoder = new TextEncoder();
-	const body = new ReadableStream<Uint8Array>({
-		async start(controller) {
-			const send = (event: unknown) =>
-				controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
-			try {
-				for await (const partial of stream.partialObjectStream) {
-					send({ type: 'partial', recipes: partial?.recipes ?? [] });
-				}
-				const drafts = await stream.recipes;
-				const created = await recipe.createAiRecipesForUser(userId, drafts);
-				send({ type: 'done', recipes: created, mock: stream.mock });
-			} catch {
-				// Mid-stream failure: nothing was persisted (persistence is the last step).
-				send({ type: 'error', message: 'Recipe generation failed. Please try again.' });
-			} finally {
-				controller.close();
+	return ndjsonResponse(async (send) => {
+		try {
+			for await (const partial of stream.partialObjectStream) {
+				send({ type: 'partial', recipes: partial?.recipes ?? [] });
 			}
+			const drafts = await stream.recipes;
+			const created = await recipe.createAiRecipesForUser(userId, drafts);
+			send({ type: 'done', recipes: created, mock: stream.mock });
+		} catch {
+			// Mid-stream failure: nothing was persisted (persistence is the last step).
+			send({ type: 'error', message: 'Recipe generation failed. Please try again.' });
 		}
-	});
-
-	return new Response(body, {
-		headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' }
 	});
 };

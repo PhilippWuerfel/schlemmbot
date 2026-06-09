@@ -1,6 +1,8 @@
 import { error, type RequestHandler } from '@sveltejs/kit';
 import { chatSendInput } from '$lib/schemas/chat';
 import { requireUser } from '$lib/server/auth/requireUser';
+import { resolveAiLocale } from '$lib/i18n/locales';
+import { ndjsonResponse } from '$lib/server/ndjson';
 import { getRecipeForUser } from '$lib/server/models/recipe';
 import { getForUser } from '$lib/server/models/userPreferences';
 import * as conversation from '$lib/server/models/conversation';
@@ -28,7 +30,7 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 	const recipe = await getRecipeForUser(userId, recipeId);
 	if (!recipe) error(404, 'Recipe not found');
 	const prefs = await getForUser(userId);
-	const locale = prefs?.language ?? locals.locale;
+	const locale = resolveAiLocale(prefs, locals.locale);
 
 	const conversationId = await conversation.getOrCreateConversation(userId, recipeId);
 	const history = conversation.windowForPrompt(await conversation.listMessages(conversationId));
@@ -40,30 +42,19 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 		error(503, 'Chat is temporarily unavailable. Please try again.');
 	}
 
-	const encoder = new TextEncoder();
-	const body = new ReadableStream<Uint8Array>({
-		async start(controller) {
-			const send = (event: unknown) =>
-				controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
-			try {
-				for await (const event of stream.events) send(event);
-				const text = await stream.text;
-				// Persist the exchange only after a successful stream — user then assistant,
-				// so a failed turn never leaves an unpaired user message behind.
-				await conversation.appendMessage(conversationId, 'user', message);
-				if (text) {
-					await conversation.appendMessage(conversationId, 'assistant', text);
-				}
-				send({ type: 'done' });
-			} catch {
-				send({ type: 'error', message: 'Chat failed. Please try again.' });
-			} finally {
-				controller.close();
+	return ndjsonResponse(async (send) => {
+		try {
+			for await (const event of stream.events) send(event);
+			const text = await stream.text;
+			// Persist the exchange only after a successful stream — user then assistant,
+			// so a failed turn never leaves an unpaired user message behind.
+			await conversation.appendMessage(conversationId, 'user', message);
+			if (text) {
+				await conversation.appendMessage(conversationId, 'assistant', text);
 			}
+			send({ type: 'done' });
+		} catch {
+			send({ type: 'error', message: 'Chat failed. Please try again.' });
 		}
-	});
-
-	return new Response(body, {
-		headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' }
 	});
 };

@@ -30,7 +30,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const resolveWithLang: typeof resolve = (ev, opts) =>
 		resolve(ev, {
 			...opts,
-			transformPageChunk: ({ html }) => html.replace('%lang%', event.locals.locale)
+			// The %lang% marker lives only in the <html> tag (first chunk); skip the
+			// full-text scan on every later streamed chunk that can't contain it.
+			transformPageChunk: ({ html }) =>
+				html.includes('%lang%') ? html.replace('%lang%', event.locals.locale) : html
 		});
 
     // set locals before svelteKitHandler — it calls resolve() internally

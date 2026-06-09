@@ -28,6 +28,19 @@ export function isLocale(x: unknown): x is Locale {
 }
 
 /**
+ * The locale for AI-generated output: the user's saved language preference wins; the
+ * per-request locale (cookie / Accept-Language, from `locals.locale`) is the fallback
+ * for a user who never set one. Centralized so every streaming AI endpoint resolves it
+ * the same way — a new endpoint calls this instead of re-deriving the precedence.
+ */
+export function resolveAiLocale(
+	prefs: { language: Locale | null } | null,
+	requestLocale: Locale
+): Locale {
+	return prefs?.language ?? requestLocale;
+}
+
+/**
  * First-visit default: pick a locale from the browser's `Accept-Language` header.
  * Browsers send `Accept-Language` already sorted by preference (highest `q`-weight
  * first), so we trust the list order: walk it and return the first tag we support,

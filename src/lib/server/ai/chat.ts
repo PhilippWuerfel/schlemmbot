@@ -1,5 +1,6 @@
 import { streamText } from 'ai';
 import { chatModel, hasApiKey } from './provider';
+import { formatQuantity } from '$lib/format';
 import type { ChatRole } from '$lib/schemas/chat';
 import type { PreferencesDto } from '$lib/preferences/types';
 import type { RecipeDetail } from '$lib/recipes/types';
@@ -11,7 +12,7 @@ const CHAT_MAX_OUTPUT_TOKENS = 1024;
 export type ChatTurn = { role: ChatRole; content: string };
 
 function formatIngredient(i: { name: string; amount: number | null; unit: string | null }): string {
-	const qty = [i.amount ?? '', i.unit ?? ''].join(' ').trim();
+	const qty = formatQuantity(i.amount, i.unit);
 	return qty ? `${i.name} (${qty})` : i.name;
 }
 
