@@ -3,40 +3,52 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import { Plus, X } from '@lucide/svelte';
-	import { recipeEditInput } from '$lib/schemas/recipe';
-	import { updateRecipe } from '$lib/remote-functions/recipe.remote';
-	import type { RecipeDetail } from '$lib/recipes/types';
+	import { recipeEditInput, type RecipeEditInput } from '$lib/schemas/recipe';
+	import type { RecipeDetail, RecipeEditSeed, RecipeEditAction } from '$lib/recipes/types';
 
 	let {
 		recipe,
-		onDone,
+		seed,
+		actions,
 		onCancel
 	}: {
 		recipe: RecipeDetail;
-		onDone: (updated: RecipeDetail) => void;
+		seed?: RecipeEditSeed;
+		actions: RecipeEditAction[];
 		onCancel: () => void;
 	} = $props();
 
 	type IngredientRow = { name: string; amount: number | null; unit: string };
 
-	// Local editable copy, seeded from the recipe (read once — hence the ignores).
+	// Seed from the explicit `seed` (a proposed edit) when given, else the recipe itself.
+	// Read once to initialise the editable copy below.
 	// svelte-ignore state_referenced_locally
-	let title = $state(recipe.title);
+	const start: RecipeEditSeed = seed ?? {
+		title: recipe.title,
+		summary: recipe.summary,
+		servings: recipe.servings,
+		prepMinutes: recipe.prepMinutes,
+		ingredients: recipe.ingredients.map((i) => ({ name: i.name, amount: i.amount, unit: i.unit })),
+		steps: recipe.steps
+	};
+
 	// svelte-ignore state_referenced_locally
-	let summary = $state(recipe.summary ?? '');
+	let title = $state(start.title);
 	// svelte-ignore state_referenced_locally
-	let servings = $state<number | null>(recipe.servings);
+	let summary = $state(start.summary ?? '');
 	// svelte-ignore state_referenced_locally
-	let prepMinutes = $state<number | null>(recipe.prepMinutes);
+	let servings = $state<number | null>(start.servings);
+	// svelte-ignore state_referenced_locally
+	let prepMinutes = $state<number | null>(start.prepMinutes);
 	// svelte-ignore state_referenced_locally
 	let ingredients = $state<IngredientRow[]>(
-		recipe.ingredients.map((i) => ({ name: i.name, amount: i.amount, unit: i.unit ?? '' }))
+		start.ingredients.map((i) => ({ name: i.name, amount: i.amount, unit: i.unit ?? '' }))
 	);
 	// svelte-ignore state_referenced_locally
-	let steps = $state<string[]>([...recipe.steps]);
+	let steps = $state<string[]>([...start.steps]);
 
 	let error = $state<string | null>(null);
-	let saving = $state(false);
+	let busy = $state(false);
 
 	const addIngredient = () =>
 		(ingredients = [...ingredients, { name: '', amount: null, unit: '' }]);
@@ -44,10 +56,7 @@
 	const addStep = () => (steps = [...steps, '']);
 	const removeStep = (i: number) => (steps = steps.filter((_, j) => j !== i));
 
-	async function handleSubmit(event: SubmitEvent) {
-		event.preventDefault();
-		error = null;
-		// Normalise before validating: drop blank ingredient/step rows, empty text → null.
+	function validate(): RecipeEditInput | null {
 		const parsed = recipeEditInput.safeParse({
 			title: title.trim(),
 			summary: summary.trim() || null,
@@ -64,21 +73,33 @@
 		});
 		if (!parsed.success) {
 			error = parsed.error.issues[0]?.message ?? 'Please check the recipe fields.';
-			return;
+			return null;
 		}
-		saving = true;
+		return parsed.data;
+	}
+
+	async function runAction(action: RecipeEditAction) {
+		error = null;
+		const input = validate();
+		if (!input) return;
+		busy = true;
 		try {
-			const updated = await updateRecipe({ id: recipe.id, draft: parsed.data });
-			onDone(updated);
+			await action.run(input);
 		} catch (e) {
-			error = (e instanceof Error && e.message) || 'Could not save this recipe. Please try again.';
+			error = (e instanceof Error && e.message) || 'Could not save. Please try again.';
 		} finally {
-			saving = false;
+			busy = false;
 		}
 	}
 </script>
 
-<form class="flex flex-col gap-5" onsubmit={handleSubmit}>
+<form
+	class="flex flex-col gap-5"
+	onsubmit={(e) => {
+		e.preventDefault();
+		runAction(actions[0]);
+	}}
+>
 	<div class="flex flex-col gap-1.5">
 		<Label for="title">Title</Label>
 		<Input id="title" bind:value={title} maxlength={200} required />
@@ -143,8 +164,17 @@
 		<p class="text-sm text-destructive" role="alert">{error}</p>
 	{/if}
 
-	<div class="flex gap-2">
-		<Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button>
-		<Button type="button" variant="outline" onclick={onCancel} disabled={saving}>Cancel</Button>
+	<div class="flex flex-wrap gap-2">
+		{#each actions as action, i (action.label)}
+			<Button
+				type={i === 0 ? 'submit' : 'button'}
+				variant={action.variant ?? 'default'}
+				disabled={busy}
+				onclick={i === 0 ? undefined : () => runAction(action)}
+			>
+				{action.label}
+			</Button>
+		{/each}
+		<Button type="button" variant="ghost" onclick={onCancel} disabled={busy}>Cancel</Button>
 	</div>
 </form>

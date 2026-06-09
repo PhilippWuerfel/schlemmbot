@@ -134,3 +134,40 @@ export async function deleteRecipeForUser(userId: string, recipeId: string): Pro
 	await ownedRecipe(userId, recipeId).delete();
 	return true;
 }
+
+/**
+ * Create a single recipe from edit input — used by "Save as a copy" when applying a
+ * chat-proposed edit. A copy is a plain, independent owner-scoped recipe (no link to
+ * the original; ADR 0006 deliberately models no variants). Transactional, like the
+ * AI-generation create path.
+ */
+export async function createRecipeForUser(
+	userId: string,
+	input: RecipeEditInput
+): Promise<RecipeListItem> {
+	const recipeId = crypto.randomUUID();
+	return db.transaction(async (tx) => {
+		const row = await tx.orm.Recipe.select(...LIST_SELECT).create({
+			id: recipeId,
+			userId,
+			title: input.title,
+			summary: input.summary,
+			servings: input.servings,
+			prepMinutes: input.prepMinutes,
+			category: null,
+			steps: input.steps
+		});
+		for (let position = 0; position < input.ingredients.length; position++) {
+			const ingredient = input.ingredients[position];
+			await tx.orm.RecipeIngredient.create({
+				id: crypto.randomUUID(),
+				recipeId,
+				name: ingredient.name,
+				amount: ingredient.amount ?? null,
+				unit: ingredient.unit ?? null,
+				position
+			});
+		}
+		return row;
+	});
+}
