@@ -11,7 +11,13 @@ import type { GenerateContext } from './types';
 
 const ctx: GenerateContext = {
 	input: { intent: 'use_inventory' },
-	prefs: { dietary: 'vegan', allergies: ['peanut'], householdSize: 4, timeBudget: 'quick' },
+	prefs: {
+		dietary: 'vegan',
+		allergies: ['peanut'],
+		householdSize: 4,
+		timeBudget: 'quick',
+		language: null
+	},
 	inventory: [{ id: '1', name: 'lentils', quantity: 200, unit: 'g' }]
 };
 

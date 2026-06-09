@@ -31,7 +31,7 @@ import type {
 } from '@prisma-next/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'sha256:8f2fa0ca9f576702fc0814dbc4ee3868b9b234e07326bcc73bc48ae011d5bc99'>;
+  StorageHashBase<'sha256:9347c13c9efe33b10ac88af27d0322065b740918bc19ed911281f41cb95aa137'>;
 export type ExecutionHash =
   ExecutionHashBase<'sha256:17345b57d218a7b0957780d5342423596cc4225357fca521948a1c8bc3e99daf'>;
 export type ProfileHash =
@@ -129,6 +129,7 @@ export type FieldOutputTypes = {
     readonly allergies: CodecTypes['pg/jsonb@1']['output'] | null;
     readonly householdSize: CodecTypes['pg/int4@1']['output'] | null;
     readonly timeBudget: CodecTypes['pg/text@1']['output'] | null;
+    readonly language: CodecTypes['pg/text@1']['output'] | null;
     readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
     readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
   };
@@ -226,6 +227,7 @@ export type FieldInputTypes = {
     readonly allergies: CodecTypes['pg/jsonb@1']['input'] | null;
     readonly householdSize: CodecTypes['pg/int4@1']['input'] | null;
     readonly timeBudget: CodecTypes['pg/text@1']['input'] | null;
+    readonly language: CodecTypes['pg/text@1']['input'] | null;
     readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
     readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
   };
@@ -787,6 +789,11 @@ type ContractBase = Omit<
                   readonly nullable: true;
                 };
                 readonly timeBudget: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly language: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1415,6 +1422,10 @@ type ContractBase = Omit<
             readonly nullable: true;
             readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
           };
+          readonly language: {
+            readonly nullable: true;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
           readonly createdAt: {
             readonly nullable: false;
             readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
@@ -1443,6 +1454,7 @@ type ContractBase = Omit<
             readonly allergies: { readonly column: 'allergies' };
             readonly householdSize: { readonly column: 'householdSize' };
             readonly timeBudget: { readonly column: 'timeBudget' };
+            readonly language: { readonly column: 'language' };
             readonly createdAt: { readonly column: 'createdAt' };
             readonly updatedAt: { readonly column: 'updatedAt' };
           };
@@ -2083,6 +2095,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly language: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
@@ -2111,6 +2127,7 @@ type ContractBase = Omit<
                 readonly allergies: { readonly column: 'allergies' };
                 readonly householdSize: { readonly column: 'householdSize' };
                 readonly timeBudget: { readonly column: 'timeBudget' };
+                readonly language: { readonly column: 'language' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };

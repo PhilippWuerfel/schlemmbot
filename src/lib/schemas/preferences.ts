@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LOCALES } from '$lib/i18n/locales';
 
 /**
  * Allowed values for the enum-like preference fields. Kept as `String` columns
@@ -12,7 +13,8 @@ export const preferencesInput = z.object({
 	dietary: z.enum(DIETARY_OPTIONS).nullable().optional(),
 	allergies: z.array(z.string().min(1)).default([]),
 	householdSize: z.number().int().min(1).max(12).nullable().optional(),
-	timeBudget: z.enum(TIME_BUDGET_OPTIONS).nullable().optional()
+	timeBudget: z.enum(TIME_BUDGET_OPTIONS).nullable().optional(),
+	language: z.enum(LOCALES).nullable().optional()
 });
 
 export type PreferencesInput = z.infer<typeof preferencesInput>;
@@ -26,3 +28,4 @@ export const allergiesSchema = z.array(z.string()).catch([]);
 // (e.g. legacy/seed data) degrades to null rather than being mistyped.
 export const dietaryValue = z.enum(DIETARY_OPTIONS).nullable().catch(null);
 export const timeBudgetValue = z.enum(TIME_BUDGET_OPTIONS).nullable().catch(null);
+export const languageValue = z.enum(LOCALES).nullable().catch(null);

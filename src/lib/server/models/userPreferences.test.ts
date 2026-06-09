@@ -75,6 +75,28 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		expect(count.length).toBe(1);
 	});
 
+	test('language round-trips through upsert/get and degrades a bad value to null', async () => {
+		const id = await owner('language');
+
+		// Persisted and read back as the chosen locale.
+		const saved = await prefs.upsertForUser(id, {
+			allergies: [],
+			language: 'de'
+		});
+		expect(saved.language).toBe('de');
+		expect((await prefs.getForUser(id))?.language).toBe('de');
+
+		// Omitting language clears it (null), like the other optional fields.
+		const cleared = await prefs.upsertForUser(id, { allergies: [] });
+		expect(cleared.language).toBeNull();
+
+		// A wrong-shape value in the column degrades to null, not a throw.
+		await db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).update({
+			language: 'fr' as any
+		});
+		expect((await prefs.getForUser(id))?.language).toBeNull();
+	});
+
 	test('upsertForUser is scoped to userId — one user cannot overwrite another', async () => {
 		const a = await owner('scope-a');
 		const b = await owner('scope-b');

@@ -2,6 +2,7 @@ import type { PreferencesDto } from '$lib/preferences/types';
 import {
 	allergiesSchema,
 	dietaryValue,
+	languageValue,
 	timeBudgetValue,
 	type PreferencesInput
 } from '$lib/schemas/preferences';
@@ -12,12 +13,14 @@ function toDto(row: {
 	allergies: unknown;
 	householdSize: number | null;
 	timeBudget: string | null;
+	language: string | null;
 }): PreferencesDto {
 	return {
 		dietary: dietaryValue.parse(row.dietary),
 		allergies: allergiesSchema.parse(row.allergies ?? []),
 		householdSize: row.householdSize,
-		timeBudget: timeBudgetValue.parse(row.timeBudget)
+		timeBudget: timeBudgetValue.parse(row.timeBudget),
+		language: languageValue.parse(row.language)
 	};
 }
 
@@ -38,7 +41,8 @@ export async function upsertForUser(
 		dietary: input.dietary ?? null,
 		allergies: input.allergies,
 		householdSize: input.householdSize ?? null,
-		timeBudget: input.timeBudget ?? null
+		timeBudget: input.timeBudget ?? null,
+		language: input.language ?? null
 	};
 
 	const updated = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).update(values);
