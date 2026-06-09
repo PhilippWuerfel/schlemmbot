@@ -97,6 +97,39 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		expect((await prefs.getForUser(id))?.language).toBeNull();
 	});
 
+	test('setLanguageForUser updates only language, preserving the other fields', async () => {
+		const id = await owner('set-language');
+
+		// Seed a full set of preferences via the form path.
+		await prefs.upsertForUser(id, {
+			dietary: 'vegan',
+			allergies: ['peanuts'],
+			householdSize: 3,
+			timeBudget: 'quick'
+		});
+
+		// The toggle path writes only language — the rest must survive untouched.
+		await prefs.setLanguageForUser(id, 'de');
+
+		const read = await prefs.getForUser(id);
+		expect(read?.language).toBe('de');
+		expect(read?.dietary).toBe('vegan');
+		expect(read?.allergies).toEqual(['peanuts']);
+		expect(read?.householdSize).toBe(3);
+		expect(read?.timeBudget).toBe('quick');
+	});
+
+	test('setLanguageForUser creates a minimal row when the user has none yet', async () => {
+		const id = await owner('set-language-fresh');
+
+		await prefs.setLanguageForUser(id, 'de');
+
+		const read = await prefs.getForUser(id);
+		expect(read?.language).toBe('de');
+		expect(read?.dietary).toBeNull();
+		expect(read?.allergies).toEqual([]);
+	});
+
 	test('upsertForUser is scoped to userId — one user cannot overwrite another', async () => {
 		const a = await owner('scope-a');
 		const b = await owner('scope-b');

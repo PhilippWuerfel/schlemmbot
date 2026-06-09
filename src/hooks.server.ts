@@ -3,6 +3,7 @@ import { auth } from '$lib/server/auth';
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { building } from "$app/environment";
 import { isLocale, resolveLocale } from '$lib/i18n/locales';
+import { LOCALE_COOKIE } from '$lib/i18n/cookie';
 
 export const handle: Handle = async ({ event, resolve }) => {
 
@@ -18,7 +19,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// is the authoritative SSR source; otherwise fall back to the browser's
 	// Accept-Language. No DB read here — see ADR 0007 for why the cookie, not the DB,
 	// drives SSR.
-	const cookieLocale = event.cookies.get('locale');
+	const cookieLocale = event.cookies.get(LOCALE_COOKIE);
 	event.locals.locale = isLocale(cookieLocale)
 		? cookieLocale
 		: resolveLocale(event.request.headers.get('accept-language'));

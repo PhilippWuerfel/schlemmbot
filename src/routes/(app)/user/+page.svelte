@@ -7,9 +7,30 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Separator } from '$lib/components/ui/separator';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
+	import * as Select from '$lib/components/ui/select';
 	import PreferencesForm from '$lib/preferences/PreferencesForm.svelte';
+	import { useI18n } from '$lib/i18n/context.svelte';
+	import { LOCALES, LOCALE_LABELS, isLocale } from '$lib/i18n/locales';
+	import { setLanguage } from '$lib/remote-functions/preferences.remote';
 
 	let { data, form }: PageProps = $props();
+
+	const i18n = useI18n();
+	let savingLanguage = $state(false);
+
+	// Switch the UI instantly (setLocale writes the layout's locale override), then
+	// persist to DB + cookie. The cookie keeps it across reloads; the DB keeps it
+	// across devices (and feeds login reconciliation). No reload needed.
+	async function changeLanguage(next: string) {
+		if (!isLocale(next) || next === i18n.locale) return;
+		i18n.setLocale(next);
+		savingLanguage = true;
+		try {
+			await setLanguage(next);
+		} finally {
+			savingLanguage = false;
+		}
+	}
 </script>
 
 <div class="mx-auto flex max-w-2xl flex-col gap-6">
@@ -22,6 +43,31 @@
 		</Card.Header>
 		<Card.Content>
 			<PreferencesForm preferences={data.preferences} />
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>Language</Card.Title>
+			<Card.Description>Sets the language of the app and AI-generated content.</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			<div class="flex max-w-xs flex-col gap-1.5">
+				<Label for="language">Language</Label>
+				<Select.Root
+					type="single"
+					value={i18n.locale}
+					onValueChange={changeLanguage}
+					disabled={savingLanguage}
+				>
+					<Select.Trigger id="language">{LOCALE_LABELS[i18n.locale]}</Select.Trigger>
+					<Select.Content>
+						{#each LOCALES as loc (loc)}
+							<Select.Item value={loc}>{LOCALE_LABELS[loc]}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</div>
 		</Card.Content>
 	</Card.Root>
 

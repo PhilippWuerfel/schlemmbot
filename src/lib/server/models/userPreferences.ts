@@ -1,4 +1,5 @@
 import type { PreferencesDto } from '$lib/preferences/types';
+import type { Locale } from '$lib/i18n/locales';
 import {
 	allergiesSchema,
 	dietaryValue,
@@ -54,4 +55,25 @@ export async function upsertForUser(
 		...values
 	});
 	return toDto(created);
+}
+
+// Update ONLY the language column, leaving the other preferences untouched. The
+// language toggle lives apart from the preferences form, so it must not go through
+// `upsertForUser` (which rewrites every field from its input and would wipe
+// dietary/allergies/etc.). Creates a minimal row if the user has none yet.
+export async function setLanguageForUser(userId: string, language: Locale): Promise<void> {
+	const updated = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).update({
+		language
+	});
+	if (updated) return;
+
+	await db.orm.UserPreferences.create({
+		id: crypto.randomUUID(),
+		userId,
+		dietary: null,
+		allergies: [],
+		householdSize: null,
+		timeBudget: null,
+		language
+	});
 }
