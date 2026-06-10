@@ -11,4 +11,8 @@ import contractJson from './contract.json' with { type: 'json' };
 // so constructing the pool here keeps the import-before-connect property.
 export const pool = new Pool({ connectionString: process.env['DATABASE_URL'] });
 
-export const db = postgres<Contract>({ contractJson, pg: pool });
+// Explicit `binding: { kind: 'pgPool' }` rather than the `pg:` shorthand: as of
+// @prisma-next/postgres 0.13, `pg:` resolves the type via `instanceof Pool`,
+// which fails when our `pg` and Prisma Next's bundled `pg` are different copies.
+// The explicit kind skips that check and is version-robust.
+export const db = postgres<Contract>({ contractJson, binding: { kind: 'pgPool', pool } });
