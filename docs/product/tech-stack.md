@@ -24,7 +24,7 @@
 |---------|----------|--------|
 | `production` | Managed Postgres | Hosted `DATABASE_URL` |
 | `dev` | Postgres in Docker | Container managed separately by developer |
-| `agent` | `prisma dev` | PGlite-backed; one instance per worktree via `bun run db:agent` |
+| `agent` | `prisma dev` (PGlite) by default; dedicated per-worktree Docker Postgres (separate from `dev`) when a feature needs a Postgres capability PGlite lacks | One isolated instance per worktree via `bun run db:agent`; Docker instances are ephemeral (teardown removes container + volume) — see ADR 0001 |
 
 ## Authentication
 

@@ -29,7 +29,7 @@ Short list of absolutes. Full topic index: [`README.md`](./README.md). Entry gui
 ## Runtime parity
 
 - **Data-access and owner-check behavior must be identical** across `production`, `dev`, and `agent` profiles.
-- **Keep agent mode first-class:** core development must work with `prisma dev` per worktree without Docker.
+- **Keep agent mode first-class:** core development runs per worktree on zero-setup `prisma dev` by default; a feature needing a Postgres capability PGlite lacks uses a dedicated per-worktree Docker Postgres instead of a workaround (ADR 0001).
 
 ## Tests
 

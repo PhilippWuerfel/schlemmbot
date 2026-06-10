@@ -77,7 +77,7 @@ steps. Claude pauses for owner review between phases.
 | Reference source | **BLS 4.0 only** (CC BY 4.0) | Only bilingual (de+en) option in one file; FDC has no German and no shared key. |
 | Foundation depth | **MVP** — names only, no nutrition/embeddings | Roadmap-deferred; ship the feature, leave clean extension points. |
 | Reference store | **Global `Ingredient` table + `pg_trgm`** fuzzy search | Server-side ranking; clean path to future nutrition joins. Reference data is owned by **no** user. |
-| Search portability | **Portable `ILIKE` baseline + `pg_trgm` enhancement** | `pg_trgm` may be unavailable under `prisma dev`/PGlite (agent profile). Baseline keeps **runtime parity** (golden rule); trigram adds typo-tolerance/speed where present. **Verified in Phase 2 before committing.** |
+| Search backend | **`pg_trgm` trigram search** — **no** `ILIKE`-fallback workaround | Typo-tolerant fuzzy autocomplete is the feature; chosen on **merit**, not on what the dev runtime supports. `pg_trgm` may be unavailable under `prisma dev`/PGlite — if so, **agent mode moves to Docker Postgres** (amend ADR 0001), never a parity workaround. The dev runtime serves the feature, not vice versa. **Verified in Phase 2.** |
 | List curation | **Rule-filtered ~3k pool, no manual trim** | Deterministic + reproducible; raw-first ranking surfaces the right item. |
 | Parser | **Hand-rolled bilingual TS** (`parse-ingredient` as reference only) | German units + comma decimals + canonicalization-against-our-table are exactly what a generic English lib doesn't give. |
 | Inventory ↔ Ingredient link | **Nullable `InventoryItem.ingredientId` FK** | The join the foundation exists for; nullable so free-text custom items still work. Stores **no** nutrition. |
@@ -157,8 +157,11 @@ function that ranks sensibly — with a search strategy that works identically i
 profile (the golden-rule parity requirement).
 
 - 🤖 **First: verify `pg_trgm`** under `prisma dev`/PGlite (agent profile) **and** Docker Postgres.
-  Record the result in the phase report. This decides whether trigram is a hard dependency or an
-  enhancement (see the "Search portability" locked decision).
+  Record the result in the phase report. `pg_trgm` is a **hard dependency** of the search — this
+  check does **not** decide whether we use trigram (we do); it decides **which database the agent
+  profile runs**: if PGlite supports `pg_trgm`, keep agent mode on `prisma dev`; if it doesn't,
+  **switch agent mode to a dedicated Docker Postgres** (per ADR 0001's amended policy). No `ILIKE`
+  fallback is written either way — we don't work around the dev runtime.
 - 🤖 `src/prisma/contract.prisma`:
   ```prisma
   model Ingredient {
@@ -175,14 +178,21 @@ profile (the golden-rule parity requirement).
   Add to `InventoryItem`: `ingredientId String?` + `ingredient Ingredient? @relation(fields: [ingredientId], references: [id])`. Reference rows are **not** deleted with a user, so the FK is
   `SetNull`/optional — no cascade. Apply via `bun run db:update`, then `bun run contract:emit`
   (follow `.agents/skills/prisma-next-migrations`).
+  > **Coverage signal (deliberate):** submit always persists the raw `name`, even when nothing was
+  > picked — so `ingredientId IS NULL` rows are **retained on purpose** as the foundation-coverage
+  > signal. They answer "what do users type that BLS doesn't cover?" (group unlinked names) and,
+  > with a `LEFT JOIN`, "which BLS entries does nobody pick?" (the `Tomate roh` vs `Tomate frisch`
+  > question, answered empirically). This is the **same** coverage measurement the Epicure gate in
+  > [`0006-ai-cooking-companion.md`](../decisions/0006-ai-cooking-companion.md) prescribes. Record
+  > this retention rationale in ADR 0008.
 - 🤖 **Search index/extension:** add a raw SQL migration enabling `pg_trgm` and a GIN trigram index on
-  `nameDe`/`nameEn` **for Postgres**; ensure the query degrades to portable `ILIKE` when the
-  extension is absent. (If PGlite lacks `pg_trgm`, trigram is Postgres-only acceleration; the baseline
-  query is the source of truth.)
+  `nameDe`/`nameEn`. `pg_trgm` is the single search mechanism in **all** profiles — **no** `ILIKE`
+  fallback path. (If PGlite can't run the extension, agent mode runs a dedicated Docker Postgres
+  instead, per the verify step above — we don't degrade the feature for the dev runtime.)
 - 🤖 `src/lib/server/models/ingredient.ts` (per database rule — one file per model):
   `searchForTerm(term, locale, limit = 8)`. Matches `term` against **both** name columns
   (case-insensitive), ranked: exact/prefix match in the active-locale name > word-boundary >
-  substring, then **`isRaw` first**, then shorter name first. Returns `{ id, nameDe, nameEn, isRaw }[]`.
+  **trigram similarity** (typo-tolerant), then **`isRaw` first**, then shorter name first. Returns `{ id, nameDe, nameEn, isRaw }[]`.
   Empty/very-short `term` → `[]`.
 - 🤖 `scripts/seed-ingredients.mjs` (mirrors `seed-recipes.mjs`): read `tools/bls-ingest/out/ingredients.json`,
   idempotent upsert by `blsCode`. Add `"db:seed:ingredients"` to `package.json`. This seed must run
@@ -191,7 +201,7 @@ profile (the golden-rule parity requirement).
   existing `inventory.ts` query style (`db.orm…`).
 
 > Django analogy: `Ingredient` is a lookup model with a `loaddata`-style seed; `searchForTerm` is a
-> `QuerySet` ordered by `TrigramSimilarity` with `ILIKE` fallback; the FK is a nullable `ForeignKey(..., on_delete=SET_NULL)`.
+> `QuerySet` ordered by `TrigramSimilarity` (`django.contrib.postgres.search`); the FK is a nullable `ForeignKey(..., on_delete=SET_NULL)`.
 
 **Verify:** `bun run test:db` — model tests cover: German term and English term both match; raw-first
 ordering (`Tomate roh` ranks above a tomato dish); `limit` respected; seed idempotency (run twice →
@@ -265,8 +275,9 @@ save → row appears; reload → persisted.
 in sync.
 
 - 🤖 New ADR `docs/decisions/0008-ingredient-reference-data.md`: BLS-only + CC BY attribution; global
-  (non-user-owned) reference table; `pg_trgm`-with-`ILIKE`-fallback for runtime parity; hand-rolled
-  parser; `tools/` Python boundary (non-runtime); the one un-owner-scoped read.
+  (non-user-owned) reference table; `pg_trgm` trigram search (no `ILIKE` workaround; agent mode →
+  Docker Postgres if PGlite lacks it, per ADR 0001); hand-rolled parser; `tools/` Python boundary
+  (non-runtime); the one un-owner-scoped read.
 - 🤖 **Attribution (CC BY 4.0):** credit line in `tools/bls-ingest/README.md` **and** a subtle in-app
   data-source note (e.g. a line in the User tab or a small `/credits`): "Ingredient data:
   Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut, CC BY 4.0."
@@ -303,15 +314,65 @@ in sync.
 
 ## Risks & mitigations
 
-- **`pg_trgm` under PGlite (agent profile).** If unsupported, trigram becomes Postgres-only
-  acceleration; the **portable `ILIKE` baseline** is the source of truth so behavior stays identical
-  across profiles. *Verified before committing in Phase 2.*
+- **`pg_trgm` under PGlite (agent profile).** `pg_trgm` is a hard dependency, **not** hedged with an
+  `ILIKE` fallback. If PGlite can't run it, **agent mode switches to a dedicated Docker Postgres**
+  (per ADR 0001's amended policy) rather than degrading the feature — the dev runtime serves the
+  feature, not vice versa. *Verified in Phase 2.*
 - **Residual name noise** (e.g. `Roquefort mind. 50 % Fett i. Tr.`). Accepted for MVP; raw-first +
   prefix ranking keeps common staples on top. A manual trim pass is a later option.
 - **Unit ambiguity** (`l` vs `1`, German `EL` vs a name starting with "El…"). Parser only treats a
   token as a unit when a **quantity precedes it**; otherwise it's part of the name.
 - **Seed drift on BLS updates.** The ingest is deterministic; re-running on a new BLS release
   regenerates the JSON; the seed upserts by `blsCode`.
+
+## Future extension point — canonicalizing recipe ingredients (deferred, not in this plan)
+
+**Why this is recorded here.** This plan introduces the canonical `Ingredient` table and links
+**`InventoryItem`** to it (`ingredientId?`), but leaves **`RecipeIngredient`** as free-text. That
+creates a deliberate **asymmetry** worth naming so it stays a *choice*, not an accident:
+
+| Model | Linked to canonical `Ingredient`? | Source of the name |
+| --- | --- | --- |
+| `InventoryItem` | ✅ nullable `ingredientId` FK (this plan) | user **picks** a suggestion in the smart input |
+| `RecipeIngredient` | ❌ free-text only | LLM emits it (already structured `name`/`amount`/`unit` via `recipeDraftSchema`) |
+
+**Clarification on "free text."** Recipe ingredients are *already* structured — generation uses
+`streamText` + `Output.object({ schema: recipeDraftsSchema })`, so `name`/`amount`/`unit` are
+discrete, schema-validated fields. The gap is **not** format; it is that the `name` *value*
+(`"ripe tomatoes"`) is free-form natural language and points at **no** canonical row. Telling the
+LLM to "return JSON" therefore changes nothing here — that already happens.
+
+**What adoption would mean.** Add a nullable `RecipeIngredient.ingredientId` FK (mirroring
+`InventoryItem`), plus a **resolution step** that runs each generated `name` through the same
+`ingredient.searchForTerm` this plan builds and attaches the FK on a confident match (nullable, so
+unmatched names still persist). No new infra — it reuses the search built in Phase 2.
+
+**Trade-off (be critical).**
+- **For:** symmetry. The moment inventory *and* recipes resolve to the same canonical nodes, a
+  per-user **bipartite ingredient↔recipe graph** falls out of existing tables — answerable in plain
+  SQL (`GROUP BY ingredient, COUNT(DISTINCT recipe)`), **no graph DB**. It unlocks pantry set-cover
+  ("this foundation of staples covers most of your recipes"), "what can I cook right now," and
+  ingredient-centrality insights. It also feeds the **same coverage measurement** that gates the
+  Epicure outlook in [`0006-ai-cooking-companion.md`](../decisions/0006-ai-cooking-companion.md).
+- **Against:** LLM recipe names are **messier** than picked inventory items (`"2 ripe tomatoes,
+  diced"` vs a selected `Tomate`). Coverage of the ~3k raw-first pool against arbitrary generated
+  names is **unmeasured**, and a wrong auto-match is worse than no match. The resolution step adds
+  latency/cost to generation.
+
+**Decision: defer.** No feature consumes this graph yet (substitution, pantry-coverage, and
+analytics are all roadmap-deferred), so building it now violates MVP discipline. Revisit when a
+**consuming feature** lands — and measure pool-vs-recipe-name coverage *before* committing, exactly
+as Epicure's gate prescribes. **Forward this note into ADR 0008** so the asymmetry is documented as
+intentional. (Epicure embeddings are *orthogonal*: they encode ingredient↔ingredient culinary
+similarity for substitution, not per-user recipe↔ingredient usage — they could later *enrich* this
+graph's nodes but cannot *produce* its edges.)
+
+> Django analogy: today `RecipeIngredient.name` is a `CharField`; adoption would add a nullable
+> `ForeignKey(Ingredient, on_delete=SET_NULL)` populated by a post-generation `get_or_none`-style
+> fuzzy lookup — the bipartite graph is then just the join, queried with `annotate`/`Count`, not a
+> separate graph store.
+
+---
 
 ## Out of scope (deferred)
 
@@ -322,3 +383,6 @@ in sync.
   (separate roadmap item).
 - Manual curation of the ingredient list; promoting cooked/dish entries into the autocomplete pool.
 - Reworking the **edit** form (keeps its explicit three fields).
+- **Canonicalizing `RecipeIngredient`** (a `ingredientId` FK + LLM-name resolution) and the per-user
+  ingredient↔recipe graph it would unlock — see *Future extension point* above; deferred until a
+  consuming feature exists.
