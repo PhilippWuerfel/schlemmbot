@@ -1,0 +1,83 @@
+name: Deploy
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: schlemmbot
+          POSTGRES_PASSWORD: schlemmbot_test
+          POSTGRES_DB: schlemmbot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U schlemmbot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://schlemmbot:schlemmbot_test@localhost:5432/schlemmbot_test
+      APP_ENV: dev
+      BETTER_AUTH_SECRET: test-secret-not-for-production
+      BETTER_AUTH_URL: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bunx prisma-next migrate
+      - run: bun run test:db
+
+  deploy:
+    name: Deploy to VPS
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Load deploy key into ssh-agent
+        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555  # v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
+
+      - name: Add pinned VPS host key
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.VPS_HOST_KEY }}" >> ~/.ssh/known_hosts
+
+      - name: Pre-Deploy
+        run: |
+          ssh -p ${{ secrets.VPS_PORT }} \
+              ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+              '/opt/deployment-scripts/${{ github.event.repository.name }}/pre-deploy.sh ${{ github.ref_name }}'
+
+      - name: Deploy
+        run: |
+          ssh -p ${{ secrets.VPS_PORT }} \
+              ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+              'sudo /opt/deployment-scripts/${{ github.event.repository.name }}/deploy.sh ${{ github.ref_name }}'
+
+      - name: Post-Deploy
+        run: |
+          ssh -p ${{ secrets.VPS_PORT }} \
+              ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+              'sudo /opt/deployment-scripts/${{ github.event.repository.name }}/post-deploy.sh ${{ github.ref_name }}'
+
+      - name: Deployment Summary
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "Deployment successful for tag ${{ github.ref_name }}"
+          else
+            echo "Deployment failed for tag ${{ github.ref_name }}"
+          fi
