@@ -1,7 +1,9 @@
 # Prisma Next & migrations — problem brief (for a future hardening iteration)
 
-**Status:** 📋 Problem brief — **not yet a plan**. Captures what we hit, why, and what a proper
-fix must address, so a later iteration can plan it deliberately. No fix is decided here.
+**Status:** ✅ Planned — superseded by the execution plan
+[`2026-06-10-migration-hardening-and-vps-deploy.md`](./2026-06-10-migration-hardening-and-vps-deploy.md)
+(2026-06-10). This brief is retained for traceability: it captures what we hit, why, and what the
+fix had to address. The plan decided scope — VPS deploy + pg_trgm-in-migration + migrate-first.
 
 **Date:** 2026-06-10
 

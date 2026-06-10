@@ -18,6 +18,11 @@
 		"db:agent": "bun scripts/agent-db.mjs",
 		"db:seed": "bun scripts/seed-recipes.mjs",
 		"db:seed:ingredients": "bun scripts/seed-ingredients.mjs",
+		"db:migrate": "prisma-next migrate",
+		"db:verify": "prisma-next db verify",
+		"migration:plan": "prisma-next migration plan",
+		"migration:new": "prisma-next migration new",
+		"migration:show": "prisma-next migration show",
 		"test:db": "bun test src/lib/server",
 		"docs:check": "bun scripts/check-multi-agent-docs.mjs"
 	},
