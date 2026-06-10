@@ -93,6 +93,10 @@ const en = {
 	inventory_smart_searching: 'Searching…',
 	inventory_smart_no_matches: 'No matching ingredients',
 
+	// Attribution (CC BY 4.0)
+	credits_ingredient_data:
+		'Ingredient data: Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut, CC BY 4.0.',
+
 	// Preferences form
 	pref_dietary: 'Dietary preference',
 	pref_no_preference: 'No preference',
@@ -263,6 +267,10 @@ const de: Record<MessageKey, string> = {
 	inventory_smart_hint: 'Menge, Einheit und Name zusammen eingeben — wir trennen es.',
 	inventory_smart_searching: 'Suche…',
 	inventory_smart_no_matches: 'Keine passenden Zutaten',
+
+	// Attribution (CC BY 4.0)
+	credits_ingredient_data:
+		'Zutatendaten: Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut, CC BY 4.0.',
 
 	// Preferences form
 	pref_dietary: 'Ernährungsweise',
