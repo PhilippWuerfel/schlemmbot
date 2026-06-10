@@ -32,3 +32,8 @@ vite.config.ts.timestamp-*
 
 # VS Code
 .vscode
+
+# tools/ — non-runtime Python ETL (commit only the derived out/ JSON)
+tools/**/.venv/
+__pycache__/
+*.pyc
