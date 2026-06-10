@@ -14,7 +14,7 @@ import 'dotenv/config';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { pool } from '../src/prisma/db.ts';
+import { rawDb } from '../src/lib/server/raw-db.ts';
 import { ensureTrigramSearch } from '../src/lib/server/models/ingredient.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -22,6 +22,9 @@ const jsonPath = join(here, '..', 'tools', 'bls-ingest', 'out', 'ingredients.jso
 
 /** @type {{ blsCode: string; nameDe: string; nameEn: string; isRaw: boolean; blsGroup: string | null }[]} */
 const items = JSON.parse(readFileSync(jsonPath, 'utf8'));
+
+// The raw-SQL escape-hatch pool — the same one ensureTrigramSearch() uses.
+const pool = rawDb();
 
 // Extension + GIN trigram indexes first, so a fresh DB has working search.
 await ensureTrigramSearch();

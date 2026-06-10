@@ -8,7 +8,7 @@
 
 import 'dotenv/config';
 import { betterAuth } from 'better-auth';
-import { db, pool } from '../src/prisma/db.ts';
+import { db } from '../src/prisma/db.ts';
 import { prismaNextAdapter } from '../src/lib/server/auth/adapter.ts';
 
 // Dev/agent demo account — log in with these after seeding. Dev-only.
@@ -189,5 +189,3 @@ await db.orm.UserPreferences.create({
 console.log('Seeded default preferences');
 
 await db.close();
-// We own the pool (passed to Prisma Next via `pg:`), so close() won't end it.
-await pool.end();
