@@ -35,16 +35,19 @@ from pathlib import Path
 
 import openpyxl
 
-# Composite / served-with markers → not a single base ingredient.
+# Composite / served-with markers → not a single base ingredient. NB: we do NOT
+# treat "/" as dish-like — BLS uses it to list regional synonyms of one base food
+# ("Rote Rübe/Rote Bete, roh"), so dropping on "/" loses real staples.
 DISH_DE = re.compile(r"\bmit\b", re.IGNORECASE)
 DISH_EN = re.compile(r"\bwith\b", re.IGNORECASE)
 
-# Cooked-preparation markers (German). Their presence drops the row entirely.
+# Cooked-preparation participles. Matched as whole words ANYWHERE (not only after
+# a comma), so both "…, gekocht" and "Rote-Bete-Gemüse gedünstet" are dropped.
 COOKED = re.compile(
-    r",\s*("
+    r"\b("
     r"gebraten|gekocht|gebacken|gedünstet|gegart|gegrillt|frittiert|"
     r"gedämpft|geräuchert|blanchiert|paniert|geschmort"
-    r")",
+    r")\b",
     re.IGNORECASE,
 )
 
@@ -63,8 +66,6 @@ RAW_EN = re.compile(r"\braw\b", re.IGNORECASE)
 
 
 def is_dish_like(name_de: str, name_en: str) -> bool:
-    if "/" in name_de or "/" in name_en:
-        return True
     return bool(DISH_DE.search(name_de) or DISH_EN.search(name_en))
 
 

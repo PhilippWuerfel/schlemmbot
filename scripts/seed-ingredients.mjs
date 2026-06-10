@@ -54,7 +54,15 @@ for (let start = 0; start < items.length; start += CHUNK) {
 	upserted += chunk.length;
 }
 
+// Prune entries the current ingest no longer produces (e.g. after a filter
+// change), so a re-seed fully reflects the committed JSON. Inventory items that
+// referenced a pruned row keep working — the FK is ON DELETE SET NULL.
+const codes = items.map((it) => it.blsCode);
+const pruned = await pool.query('DELETE FROM ingredient WHERE "blsCode" <> ALL($1::text[])', [codes]);
+
 const { rows } = await pool.query('SELECT count(*)::int AS n FROM ingredient');
-console.log(`Seeded ${upserted} ingredients (table now holds ${rows[0].n})`);
+console.log(
+	`Seeded ${upserted} ingredients (pruned ${pruned.rowCount} stale; table now holds ${rows[0].n})`
+);
 
 await pool.end();
