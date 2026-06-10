@@ -88,7 +88,7 @@ const en = {
 
 	// Inventory smart input (ADR 0008)
 	inventory_smart_label: 'Quick add',
-	inventory_smart_placeholder: 'e.g. 2 tbsp olive oil',
+	inventory_smart_placeholder: 'e.g. 500 ml olive oil',
 	inventory_smart_hint: 'Type amount, unit and name together — we split it.',
 	inventory_smart_searching: 'Searching…',
 	inventory_smart_no_matches: 'No matching ingredients',
@@ -263,7 +263,7 @@ const de: Record<MessageKey, string> = {
 
 	// Inventory smart input (ADR 0008)
 	inventory_smart_label: 'Schnell hinzufügen',
-	inventory_smart_placeholder: 'z. B. 2 EL Olivenöl',
+	inventory_smart_placeholder: 'z. B. 500 ml Olivenöl',
 	inventory_smart_hint: 'Menge, Einheit und Name zusammen eingeben — wir trennen es.',
 	inventory_smart_searching: 'Suche…',
 	inventory_smart_no_matches: 'Keine passenden Zutaten',
