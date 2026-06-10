@@ -42,7 +42,9 @@ Classic Prisma CLI (`prisma dev` from `@prisma/dev`) is a **development-only** t
 
 - `APP_ENV` documents the active profile (`production`, `dev`, `agent`)
 - agent helper: `scripts/agent-db.mjs` via `bun run db:agent`
-- dev Postgres: documented expectation; optional `docker-compose.yml` may be added later
+- dev Postgres: `docker-compose.yml` with `bun run db:docker`
+- production: VPS via `vps-infra` pattern — `docker-compose.prod.yml`, tag-triggered GitHub Actions, `prisma-next migrate` in post-deploy (see ADR 0009)
+- migrate-first is the path for all profiles (`bun run db:reset` for dev/agent; `migrate` at deploy for production)
 
 ## Open Change Points
 

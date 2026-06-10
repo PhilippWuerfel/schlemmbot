@@ -59,14 +59,7 @@ the same `DATABASE_URL`, so it follows the active profile. We do **not** share o
 Prisma Next runtime (handing it our pool via the `pg:`/`binding` option broke the runtime's marker
 read under Vite SSR — see `reference-prisma-next-pool-binding-pitfall`). Everything else uses the ORM.
 
-**Search infra (extension + GIN index) is provisioned by the seed.** The `pg_trgm` extension and
-the `gin_trgm_ops` indexes on `nameDe`/`nameEn` are created idempotently by `ensureTrigramSearch()`,
-called by the ingredient seed (which runs in every profile) and the model tests — because PSL can't
-express an operator-class index and this repo's solo-dev workflow is `db update` (which doesn't
-manage extensions). Moving this provisioning into a formal Prisma Next migration is the production
-path, parked on the `prisma-migrations-and-deploy` branch until the MVP deploy (see that branch's
-plan doc). `db update` for solo dev → `migration plan`/`migrate` for production is Prisma Next's own
-prescribed staging.
+**Search infra (extension + GIN index) is provisioned by the migration, with the seed as idempotent fallback.** The `pg_trgm` extension and the `gin_trgm_ops` indexes on `nameDe`/`nameEn` live in the baseline migration (`migrations/app/20260610T1523_baseline`). They ride the `null→contract` baseline edge because Prisma Next 0.13 rejects standalone same-hash migrations (`PN-MIG-5002`) without a `dataTransform`. `ensureTrigramSearch()` stays in `models/ingredient.ts` as the idempotent fallback — the seed calls it (harmless after migrate), and the tests call it directly in `beforeAll`. This resolves the earlier friction where `db update` saw the extension/index as drift. See ADR 0009.
 
 **Parser: hand-rolled bilingual TypeScript** (`src/lib/inventory/parse.ts`). German + English unit
 aliases, de-DE comma decimals (`1,5`), simple and unicode fractions, ranges (first number); a token
@@ -92,9 +85,9 @@ CC BY 4.0."
   `blsCode` and **prunes** codes no longer present, so a re-seed fully reflects the committed JSON.
 - A second connection pool exists alongside the ORM's. Justified and contained (one model); the
   alternative — degrading the feature to `ILIKE` — was explicitly rejected.
-- The extension/index live outside the contract, so `db update` sees them as drift and would offer
-  to drop them; the seed recreates them. This friction is resolved by the parked migration-system
-  adoption (which makes them tracked, replayable DDL) at the deploy gate.
+- The extension/index live in the baseline migration (ADR 0009), tracked as replayable DDL.
+  `ensureTrigramSearch()` remains the idempotent fallback for tests and any DB that reached
+  tables via a non-migrate path.
 
 ## Future extension point — canonicalizing `RecipeIngredient` (deferred)
 
