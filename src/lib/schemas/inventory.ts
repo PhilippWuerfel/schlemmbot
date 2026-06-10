@@ -9,7 +9,10 @@ import { z } from 'zod';
 export const inventoryItemInput = z.object({
 	name: z.string().min(1, 'Name is required'),
 	quantity: z.number().nonnegative().nullable().optional(),
-	unit: z.string().trim().min(1).nullable().optional()
+	unit: z.string().trim().min(1).nullable().optional(),
+	// Optional link to a canonical Ingredient (ADR 0008), set when the user picks
+	// an autocomplete suggestion. Nullable so free-text custom items still work.
+	ingredientId: z.string().min(1).nullable().optional()
 });
 
 export type InventoryItemInput = z.infer<typeof inventoryItemInput>;

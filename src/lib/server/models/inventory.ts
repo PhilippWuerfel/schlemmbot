@@ -22,7 +22,8 @@ export async function createForUser(
 		userId,
 		name: input.name,
 		quantity: input.quantity ?? null,
-		unit: input.unit ?? null
+		unit: input.unit ?? null,
+		ingredientId: input.ingredientId ?? null
 	});
 }
 
@@ -37,7 +38,8 @@ export async function updateForUser(
 		.update({
 			name: patch.name,
 			quantity: patch.quantity ?? null,
-			unit: patch.unit ?? null
+			unit: patch.unit ?? null,
+			ingredientId: patch.ingredientId ?? null
 		});
 	return row ?? null;
 }
