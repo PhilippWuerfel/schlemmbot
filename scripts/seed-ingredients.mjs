@@ -58,8 +58,8 @@ for (let start = 0; start < items.length; start += CHUNK) {
 }
 
 // Prune entries the current ingest no longer produces (e.g. after a filter
-// change), so a re-seed fully reflects the committed JSON. Inventory items that
-// referenced a pruned row keep working — the FK is ON DELETE SET NULL.
+// change), so a re-seed fully reflects the committed JSON. Ingredient is pure
+// reference data with no relation into user tables, so pruning is unconstrained.
 const codes = items.map((it) => it.blsCode);
 const pruned = await pool.query('DELETE FROM ingredient WHERE "blsCode" <> ALL($1::text[])', [codes]);
 

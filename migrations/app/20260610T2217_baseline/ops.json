@@ -117,7 +117,7 @@
     "execute": [
       {
         "description": "create table \"inventoryItem\"",
-        "sql": "CREATE TABLE \"public\".\"inventoryItem\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"ingredientId\" text,\n  \"name\" text NOT NULL,\n  \"quantity\" float8,\n  \"unit\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"inventoryItem\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"quantity\" float8,\n  \"unit\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
       }
     ],
     "postcheck": [
@@ -640,38 +640,6 @@
     ]
   },
   {
-    "id": "index.inventoryItem.inventoryItem_ingredientId_idx",
-    "label": "Create index \"inventoryItem_ingredientId_idx\" on \"inventoryItem\"",
-    "operationClass": "additive",
-    "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "index",
-        "name": "inventoryItem_ingredientId_idx",
-        "table": "inventoryItem"
-      }
-    },
-    "precheck": [
-      {
-        "description": "ensure index \"inventoryItem_ingredientId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"inventoryItem_ingredientId_idx\"') IS NULL"
-      }
-    ],
-    "execute": [
-      {
-        "description": "create index \"inventoryItem_ingredientId_idx\"",
-        "sql": "CREATE INDEX \"inventoryItem_ingredientId_idx\" ON \"public\".\"inventoryItem\" (\"ingredientId\")"
-      }
-    ],
-    "postcheck": [
-      {
-        "description": "verify index \"inventoryItem_ingredientId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"inventoryItem_ingredientId_idx\"') IS NOT NULL"
-      }
-    ]
-  },
-  {
     "id": "index.message.message_conversationId_idx",
     "label": "Create index \"message_conversationId_idx\" on \"message\"",
     "operationClass": "additive",
@@ -988,38 +956,6 @@
       {
         "description": "verify FK \"inventoryItem_userId_fkey\" exists",
         "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'inventoryItem_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"inventoryItem\"')\n)"
-      }
-    ]
-  },
-  {
-    "id": "foreignKey.inventoryItem.inventoryItem_ingredientId_fkey",
-    "label": "Add foreign key \"inventoryItem_ingredientId_fkey\" on \"inventoryItem\"",
-    "operationClass": "additive",
-    "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "foreignKey",
-        "name": "inventoryItem_ingredientId_fkey",
-        "table": "inventoryItem"
-      }
-    },
-    "precheck": [
-      {
-        "description": "ensure FK \"inventoryItem_ingredientId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'inventoryItem_ingredientId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"inventoryItem\"')\n)"
-      }
-    ],
-    "execute": [
-      {
-        "description": "add FK \"inventoryItem_ingredientId_fkey\"",
-        "sql": "ALTER TABLE \"public\".\"inventoryItem\"\nADD CONSTRAINT \"inventoryItem_ingredientId_fkey\"\nFOREIGN KEY (\"ingredientId\")\nREFERENCES \"public\".\"ingredient\" (\"id\")\nON DELETE SET NULL"
-      }
-    ],
-    "postcheck": [
-      {
-        "description": "verify FK \"inventoryItem_ingredientId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'inventoryItem_ingredientId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"inventoryItem\"')\n)"
       }
     ]
   },

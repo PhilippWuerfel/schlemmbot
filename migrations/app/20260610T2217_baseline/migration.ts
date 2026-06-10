@@ -17,7 +17,7 @@ export default class M extends Migration {
   override describe() {
     return {
       from: null,
-      to: 'sha256:d74f45ca5e341e43f5438ee462c106cdb50fabf1267c99e54c333c0c4350f7c0',
+      to: 'sha256:f360f32e4d763975d2a8c5731d68ca769329ec4142071105dad712253c6af0aa',
     };
   }
 
@@ -75,7 +75,6 @@ export default class M extends Migration {
         columns: [
           col('createdAt', 'timestamptz', { notNull: true, default: fn('now()') }),
           col('id', 'text', { notNull: true }),
-          col('ingredientId', 'text'),
           col('name', 'text', { notNull: true }),
           col('quantity', 'float8'),
           col('unit', 'text'),
@@ -196,7 +195,6 @@ export default class M extends Migration {
       createIndex('public', 'conversation', 'conversation_recipeId_idx', ['recipeId']),
       createIndex('public', 'conversation', 'conversation_userId_idx', ['userId']),
       createIndex('public', 'inventoryItem', 'inventoryItem_userId_idx', ['userId']),
-      createIndex('public', 'inventoryItem', 'inventoryItem_ingredientId_idx', ['ingredientId']),
       createIndex('public', 'message', 'message_conversationId_idx', ['conversationId']),
       createIndex('public', 'recipe', 'recipe_userId_idx', ['userId']),
       createIndex('public', 'recipeIngredient', 'recipeIngredient_recipeId_idx', ['recipeId']),
@@ -226,12 +224,6 @@ export default class M extends Migration {
         columns: ['userId'],
         references: { schema: 'public', table: 'user', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'inventoryItem', {
-        name: 'inventoryItem_ingredientId_fkey',
-        columns: ['ingredientId'],
-        references: { schema: 'public', table: 'ingredient', columns: ['id'] },
-        onDelete: 'setNull',
       }),
       addForeignKey('public', 'message', {
         name: 'message_conversationId_fkey',

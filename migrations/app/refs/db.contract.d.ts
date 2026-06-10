@@ -31,7 +31,7 @@ import type {
 } from '@prisma-next/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'sha256:d74f45ca5e341e43f5438ee462c106cdb50fabf1267c99e54c333c0c4350f7c0'>;
+  StorageHashBase<'sha256:f360f32e4d763975d2a8c5731d68ca769329ec4142071105dad712253c6af0aa'>;
 export type ExecutionHash =
   ExecutionHashBase<'sha256:17345b57d218a7b0957780d5342423596cc4225357fca521948a1c8bc3e99daf'>;
 export type ProfileHash =
@@ -82,7 +82,6 @@ export type FieldOutputTypes = {
     readonly name: CodecTypes['pg/text@1']['output'];
     readonly quantity: CodecTypes['pg/float8@1']['output'] | null;
     readonly unit: CodecTypes['pg/text@1']['output'] | null;
-    readonly ingredientId: CodecTypes['pg/text@1']['output'] | null;
     readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
     readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
   };
@@ -190,7 +189,6 @@ export type FieldInputTypes = {
     readonly name: CodecTypes['pg/text@1']['input'];
     readonly quantity: CodecTypes['pg/float8@1']['input'] | null;
     readonly unit: CodecTypes['pg/text@1']['input'] | null;
-    readonly ingredientId: CodecTypes['pg/text@1']['input'] | null;
     readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
     readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
   };
@@ -505,11 +503,6 @@ type ContractBase = Omit<
                     readonly codecId: 'pg/text@1';
                     readonly nullable: true;
                   };
-                  readonly ingredientId: {
-                    readonly nativeType: 'text';
-                    readonly codecId: 'pg/text@1';
-                    readonly nullable: true;
-                  };
                   readonly createdAt: {
                     readonly nativeType: 'timestamptz';
                     readonly codecId: 'pg/timestamptz@1';
@@ -524,10 +517,7 @@ type ContractBase = Omit<
                 };
                 primaryKey: { readonly columns: readonly ['id'] };
                 uniques: readonly [];
-                indexes: readonly [
-                  { readonly columns: readonly ['userId'] },
-                  { readonly columns: readonly ['ingredientId'] },
-                ];
+                indexes: readonly [{ readonly columns: readonly ['userId'] }];
                 foreignKeys: readonly [
                   {
                     readonly source: {
@@ -538,20 +528,6 @@ type ContractBase = Omit<
                     readonly target: {
                       readonly namespaceId: 'public' & NamespaceId;
                       readonly tableName: 'user';
-                      readonly columns: readonly ['id'];
-                    };
-                    readonly constraint: true;
-                    readonly index: true;
-                  },
-                  {
-                    readonly source: {
-                      readonly namespaceId: 'public' & NamespaceId;
-                      readonly tableName: 'inventoryItem';
-                      readonly columns: readonly ['ingredientId'];
-                    };
-                    readonly target: {
-                      readonly namespaceId: 'public' & NamespaceId;
-                      readonly tableName: 'ingredient';
                       readonly columns: readonly ['id'];
                     };
                     readonly constraint: true;
@@ -1147,19 +1123,7 @@ type ContractBase = Omit<
             readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
           };
         };
-        readonly relations: {
-          readonly inventoryItems: {
-            readonly to: {
-              readonly namespace: 'public' & NamespaceId;
-              readonly model: 'InventoryItem';
-            };
-            readonly cardinality: '1:N';
-            readonly on: {
-              readonly localFields: readonly ['id'];
-              readonly targetFields: readonly ['ingredientId'];
-            };
-          };
-        };
+        readonly relations: Record<string, never>;
         readonly storage: {
           readonly table: 'ingredient';
           readonly namespaceId: 'public';
@@ -1196,10 +1160,6 @@ type ContractBase = Omit<
             readonly nullable: true;
             readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
           };
-          readonly ingredientId: {
-            readonly nullable: true;
-            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-          };
           readonly createdAt: {
             readonly nullable: false;
             readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
@@ -1210,17 +1170,6 @@ type ContractBase = Omit<
           };
         };
         readonly relations: {
-          readonly ingredient: {
-            readonly to: {
-              readonly namespace: 'public' & NamespaceId;
-              readonly model: 'Ingredient';
-            };
-            readonly cardinality: 'N:1';
-            readonly on: {
-              readonly localFields: readonly ['ingredientId'];
-              readonly targetFields: readonly ['id'];
-            };
-          };
           readonly user: {
             readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
             readonly cardinality: 'N:1';
@@ -1239,7 +1188,6 @@ type ContractBase = Omit<
             readonly name: { readonly column: 'name' };
             readonly quantity: { readonly column: 'quantity' };
             readonly unit: { readonly column: 'unit' };
-            readonly ingredientId: { readonly column: 'ingredientId' };
             readonly createdAt: { readonly column: 'createdAt' };
             readonly updatedAt: { readonly column: 'updatedAt' };
           };
@@ -1902,19 +1850,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
               };
             };
-            readonly relations: {
-              readonly inventoryItems: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'InventoryItem';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['ingredientId'];
-                };
-              };
-            };
+            readonly relations: Record<string, never>;
             readonly storage: {
               readonly table: 'ingredient';
               readonly namespaceId: 'public';
@@ -1951,10 +1887,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly ingredientId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
@@ -1965,17 +1897,6 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly ingredient: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Ingredient';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['ingredientId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -1994,7 +1915,6 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly quantity: { readonly column: 'quantity' };
                 readonly unit: { readonly column: 'unit' };
-                readonly ingredientId: { readonly column: 'ingredientId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };

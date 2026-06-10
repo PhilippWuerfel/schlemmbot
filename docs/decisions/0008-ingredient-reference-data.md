@@ -37,12 +37,18 @@ accepted for MVP; raw-first + prefix ranking keeps common staples on top.
 
 **Store: a global `Ingredient` table owned by no user.** This is the **one** table that is not
 user-scoped, and `searchIngredients` is the **one** read that is intentionally not owner-scoped
-(it is still session-gated). `InventoryItem` gains a nullable `ingredientId` FK
-(`onDelete: SetNull`) linking a pantry item to its canonical ingredient; nullable so free-text
-custom items still work. **`ingredientId IS NULL` rows are retained on purpose** as the
-foundation-coverage signal — they answer "what do users type that BLS doesn't cover?" (and, via a
-`LEFT JOIN`, "which BLS entries does nobody pick?"). This is the same coverage measurement the
-Epicure gate in [`0006-ai-cooking-companion.md`](./0006-ai-cooking-companion.md) prescribes.
+(it is still session-gated). It is **pure reference data with no relation into user-owned tables** —
+`InventoryItem` stores only its own `name`/`quantity`/`unit`. The autocomplete is input assistance:
+picking a suggestion fills the canonical localized name so what users type aligns with BLS spelling,
+but no per-item link is persisted.
+
+Coverage — "what do users type that BLS doesn't cover?" — is measured **on demand** by a name-diff
+query (the autocomplete's own `searchForTerm`, or a normalized name comparison) over the distinct
+inventory names, not by a stored foreign key. This reads coverage for **every** item including
+hand-typed ones, where a stored-link signal would only see items the user happened to pick from the
+dropdown. It is the same coverage measurement the Epicure gate in
+[`0006-ai-cooking-companion.md`](./0006-ai-cooking-companion.md) prescribes, deferred until a
+consuming feature needs it.
 
 **Search: `pg_trgm` trigram search — no `ILIKE`-only fallback.** Typo-tolerant fuzzy autocomplete
 is the feature; chosen on merit, not on what the dev runtime supports. `searchForTerm(term, locale,
@@ -59,7 +65,7 @@ the same `DATABASE_URL`, so it follows the active profile. We do **not** share o
 Prisma Next runtime (handing it our pool via the `pg:`/`binding` option broke the runtime's marker
 read under Vite SSR — see `reference-prisma-next-pool-binding-pitfall`). Everything else uses the ORM.
 
-**Search infra (extension + GIN index) is provisioned by the migration, with the seed as idempotent fallback.** The `pg_trgm` extension and the `gin_trgm_ops` indexes on `nameDe`/`nameEn` live in the baseline migration (`migrations/app/20260610T1523_baseline`). They ride the `null→contract` baseline edge because Prisma Next 0.13 rejects standalone same-hash migrations (`PN-MIG-5002`) without a `dataTransform`. `ensureTrigramSearch()` stays in `models/ingredient.ts` as the idempotent fallback — the seed calls it (harmless after migrate), and the tests call it directly in `beforeAll`. This resolves the earlier friction where `db update` saw the extension/index as drift. See ADR 0009.
+**Search infra (extension + GIN index) is provisioned by the migration, with the seed as idempotent fallback.** The `pg_trgm` extension and the `gin_trgm_ops` indexes on `nameDe`/`nameEn` live in the baseline migration (`migrations/app/20260610T2217_baseline`). They ride the `null→contract` baseline edge because Prisma Next 0.13 rejects standalone same-hash migrations (`PN-MIG-5002`) without a `dataTransform`. `ensureTrigramSearch()` stays in `models/ingredient.ts` as the idempotent fallback — the seed calls it (harmless after migrate), and the tests call it directly in `beforeAll`. This resolves the earlier friction where `db update` saw the extension/index as drift. See ADR 0009.
 
 **Parser: hand-rolled bilingual TypeScript** (`src/lib/inventory/parse.ts`). German + English unit
 aliases, de-DE comma decimals (`1,5`), simple and unicode fractions, ranges (first number); a token
@@ -70,9 +76,9 @@ don't handle German units or comma decimals and can't canonicalize against our t
 debounced (~150 ms) `searchIngredients` dropdown. The dropdown is a hand-rolled accessible combobox
 (`role=combobox/listbox/option`, `aria-activedescendant`, arrow/enter/escape) styled with shadcn
 tokens — chosen over shadcn `Command`+`Popover` to avoid a registry dependency and keep it
-self-contained. Picking a suggestion fills the canonical localized name and records `ingredientId`,
-keeping the parsed quantity/unit. The inventory **add** card uses it; the **edit** sheet keeps the
-explicit three fields (editing there clears `ingredientId` — a manual edit is a free-text item).
+self-contained. Picking a suggestion fills the canonical localized name, keeping the parsed
+quantity/unit; nothing is linked or stored beyond the resulting `name`/`quantity`/`unit`. The
+inventory **add** card uses it; the **edit** sheet keeps the explicit three fields.
 
 **Attribution (CC BY 4.0).** A credit line lives in `tools/bls-ingest/README.md` and a subtle in-app
 note on the User tab: "Ingredient data: Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut,
@@ -89,15 +95,17 @@ CC BY 4.0."
   `ensureTrigramSearch()` remains the idempotent fallback for tests and any DB that reached
   tables via a non-migrate path.
 
-## Future extension point — canonicalizing `RecipeIngredient` (deferred)
+## Future extension point — canonicalizing pantry + recipe ingredients (deferred)
 
-This plan links **`InventoryItem`** to the canonical `Ingredient` but leaves **`RecipeIngredient`**
-free-text — a deliberate asymmetry. Adopting it would add a nullable `RecipeIngredient.ingredientId`
-and a resolution step running each generated name through this same `searchForTerm`. The moment both
-resolve to the same canonical nodes, a per-user bipartite ingredient↔recipe graph falls out of the
-existing tables in plain SQL (no graph DB), unlocking pantry set-cover and "what can I cook now."
-**Deferred** until a consuming feature lands, and pool-vs-recipe-name coverage must be measured first
-(LLM names are messier than picked items) — exactly as the Epicure gate prescribes.
+Both **`InventoryItem`** and **`RecipeIngredient`** stay free-text for now; neither stores a
+canonical `Ingredient` link. A consuming feature (nutrition, pantry set-cover, "what can I cook
+now") would add a resolution step running each name through this same `searchForTerm` — persisted as
+a nullable `ingredientId` on whichever table needs it, or resolved on read. The moment both resolve
+to the same canonical nodes, a per-user bipartite ingredient↔recipe graph falls out of the existing
+tables in plain SQL (no graph DB). **Deferred** until such a feature lands — the canonical identity
+is reconstructable on demand from the names + `searchForTerm`, so persisting it earns its keep only
+when something reads it (LLM-generated recipe names are messier than picked pantry items, so
+pool-vs-recipe-name coverage must be measured first) — exactly as the Epicure gate prescribes.
 
 ## Alternatives considered
 

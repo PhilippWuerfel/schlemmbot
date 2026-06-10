@@ -19,10 +19,13 @@ but **not** owner-scoped (there's no "your" ingredients).
 model (think `django.contrib.contenttypes` or a `Country` table you `loaddata` from a fixture). Nobody
 owns `Country`; you don't filter it by user. `Ingredient` is that.
 
-**The link back to owned data.** `InventoryItem.ingredientId` is a nullable `ForeignKey(Ingredient,
-on_delete=SET_NULL)`. Nullable on purpose: a free-text item ("grandma's special mix") has no canonical
-match, and that's fine. We even **keep** the `NULL` rows deliberately — they're the signal for "what do
-people type that our catalog doesn't cover yet?"
+**No stored link back to owned data.** `InventoryItem` has **no** `ForeignKey(Ingredient)`. The
+catalog is pure reference data; the autocomplete just fills the canonical name into the text field
+(spelling help), and the pantry row stores plain `name`/`quantity`/`unit`. Coverage — "what do people
+type that our catalog doesn't cover yet?" — is a later name-diff query over the inventory names, not a
+stored FK. (In Django terms: don't add the `ForeignKey` until a view actually `select_related()`s it;
+until then a management-command report comparing names is simpler *and* sees hand-typed items too,
+which a stored link would miss.)
 
 ## The BLS data is a fixture, and `tools/` is `manage.py`
 
@@ -91,16 +94,19 @@ moving parts, nothing to fetch, and it taught the combobox a11y pattern directly
 dropdown is `position: absolute`, so a parent card's `overflow-hidden` clips it — the add card needs
 `overflow-visible`.
 
-**The payoff.** Picking a suggestion rewrites the field to the canonical name (keeping your qty/unit) and
-records `ingredientId`. Submit writes name/quantity/unit **plus** that FK — so the pantry item is now a
-node that future features (pantry coverage, "what can I cook") can join on.
+**The payoff.** Picking a suggestion rewrites the field to the canonical name (keeping your qty/unit), so
+the saved pantry item uses BLS spelling. Submit writes just name/quantity/unit — no link is stored. The
+canonical identity is reconstructable later from the name via `searchForTerm`, so we don't persist it
+until a feature (pantry coverage, "what can I cook") actually reads it.
 
 ## Open questions worth discussing
 
 - **Name verbosity.** Canonical names keep BLS form (`Rote Rübe/Rote Bete, roh`). Should we add a light
   display-cleanup (strip `, roh`, take the first synonym), or keep raw names faithful?
-- **Editing clears the link.** Editing a pantry item in the 3-field sheet drops `ingredientId` (treated as
-  free-text). Is "edit = unlink" the right semantic, or should it re-resolve against the catalog?
-- **The index lives outside the contract.** Today the `pg_trgm` index is seed-provisioned, which `db update`
-  sees as drift. The production fix (formal migrations) is parked on `prisma-migrations-and-deploy` — a good
-  thing to walk through when we do the deploy.
+- **When (if ever) to persist a canonical link.** Today nothing stores `ingredientId`; coverage is a
+  name-diff query. If a feature needs per-item canonical identity, is a stored FK worth its upkeep, or is
+  resolving names on read (via `searchForTerm`) enough?
+- **The index lives outside the PSL contract.** PSL can't express a `gin_trgm_ops` operator-class index, so
+  the `pg_trgm` extension + GIN indexes are hand-written `rawSql` ops on the baseline migration (replayable,
+  applied on every `db:reset`/deploy), with `ensureTrigramSearch()` as the idempotent fallback for tests and
+  any DB reached via a non-migrate path. See ADR 0008 + `docs/learning/prisma-next-migrations.md`.

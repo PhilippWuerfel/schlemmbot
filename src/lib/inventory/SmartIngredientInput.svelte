@@ -12,7 +12,6 @@
 		name: string;
 		quantity: number | null;
 		unit: string | null;
-		ingredientId: string | null;
 	};
 
 	type Props = { submitLabel: string; onsubmit: (values: SubmitValues) => Promise<void> };
@@ -26,9 +25,10 @@
 	let open = $state(false);
 	let activeIndex = $state(-1);
 	let searching = $state(false);
-	// The canonical Ingredient id, set only by picking a suggestion and cleared on
-	// any manual edit — so it reflects a real pick, never a stale guess.
-	let pickedId = $state<string | null>(null);
+	// True only once a completed search for the current term returned zero rows —
+	// not during the debounce window, and never right after a pick. Drives the
+	// "no matches" hint without it flashing while the user is still typing.
+	let noMatches = $state(false);
 	let error = $state<string | null>(null);
 	let saving = $state(false);
 
@@ -48,7 +48,8 @@
 
 	function onInput(value: string) {
 		text = value;
-		pickedId = null;
+		// The text changed, so any prior "no matches" verdict is stale.
+		noMatches = false;
 		const term = parse(value).name.trim();
 		clearTimeout(debounce);
 		if (term.length < 2) {
@@ -66,10 +67,12 @@
 		try {
 			suggestions = await searchIngredients({ term, locale, limit: 8 });
 			open = suggestions.length > 0;
+			noMatches = suggestions.length === 0;
 			activeIndex = -1;
 		} catch {
 			suggestions = [];
 			open = false;
+			noMatches = false;
 		} finally {
 			searching = false;
 		}
@@ -78,10 +81,12 @@
 	function select(s: Suggestion) {
 		const p = parse(text);
 		const qty = p.quantity != null ? formatQuantity(p.quantity) : '';
+		// Selecting just fills the canonical localized name (spelling / normalization
+		// help), keeping the parsed quantity + unit. Nothing is linked or stored.
 		text = [qty, p.unit, nameOf(s)].filter(Boolean).join(' ');
-		pickedId = s.id;
 		suggestions = [];
 		open = false;
+		noMatches = false;
 		activeIndex = -1;
 	}
 
@@ -111,11 +116,11 @@
 		}
 		saving = true;
 		try {
-			await onsubmit({ name: p.name, quantity: p.quantity, unit: p.unit, ingredientId: pickedId });
+			await onsubmit({ name: p.name, quantity: p.quantity, unit: p.unit });
 			text = '';
 			suggestions = [];
 			open = false;
-			pickedId = null;
+			noMatches = false;
 		} catch {
 			error = t('common_could_not_save');
 		} finally {
@@ -156,7 +161,7 @@
 						id="smart-opt-{i}"
 						role="option"
 						aria-selected={i === activeIndex}
-						class="flex cursor-pointer items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm {i ===
+						class="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm {i ===
 						activeIndex
 							? 'bg-accent text-accent-foreground'
 							: ''}"
@@ -189,7 +194,7 @@
 
 	{#if searching}
 		<p class="text-muted-foreground text-sm">{t('inventory_smart_searching')}</p>
-	{:else if open === false && parse(text).name.trim().length >= 2 && suggestions.length === 0}
+	{:else if noMatches}
 		<p class="text-muted-foreground text-sm">{t('inventory_smart_no_matches')}</p>
 	{/if}
 
