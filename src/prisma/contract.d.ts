@@ -31,7 +31,7 @@ import type {
 } from '@prisma-next/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'sha256:9347c13c9efe33b10ac88af27d0322065b740918bc19ed911281f41cb95aa137'>;
+  StorageHashBase<'sha256:4685e607c18fee09e20f4f6e1f80371a0ce12848cf8545c6289a89edf5349962'>;
 export type ExecutionHash =
   ExecutionHashBase<'sha256:17345b57d218a7b0957780d5342423596cc4225357fca521948a1c8bc3e99daf'>;
 export type ProfileHash =
@@ -67,12 +67,22 @@ export type FieldOutputTypes = {
     readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
     readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
   };
+  readonly Ingredient: {
+    readonly id: CodecTypes['pg/text@1']['output'];
+    readonly blsCode: CodecTypes['pg/text@1']['output'];
+    readonly nameDe: CodecTypes['pg/text@1']['output'];
+    readonly nameEn: CodecTypes['pg/text@1']['output'];
+    readonly isRaw: CodecTypes['pg/bool@1']['output'];
+    readonly blsGroup: CodecTypes['pg/text@1']['output'] | null;
+    readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
+  };
   readonly InventoryItem: {
     readonly id: CodecTypes['pg/text@1']['output'];
     readonly userId: CodecTypes['pg/text@1']['output'];
     readonly name: CodecTypes['pg/text@1']['output'];
     readonly quantity: CodecTypes['pg/float8@1']['output'] | null;
     readonly unit: CodecTypes['pg/text@1']['output'] | null;
+    readonly ingredientId: CodecTypes['pg/text@1']['output'] | null;
     readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
     readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
   };
@@ -165,12 +175,22 @@ export type FieldInputTypes = {
     readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
     readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
   };
+  readonly Ingredient: {
+    readonly id: CodecTypes['pg/text@1']['input'];
+    readonly blsCode: CodecTypes['pg/text@1']['input'];
+    readonly nameDe: CodecTypes['pg/text@1']['input'];
+    readonly nameEn: CodecTypes['pg/text@1']['input'];
+    readonly isRaw: CodecTypes['pg/bool@1']['input'];
+    readonly blsGroup: CodecTypes['pg/text@1']['input'] | null;
+    readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
+  };
   readonly InventoryItem: {
     readonly id: CodecTypes['pg/text@1']['input'];
     readonly userId: CodecTypes['pg/text@1']['input'];
     readonly name: CodecTypes['pg/text@1']['input'];
     readonly quantity: CodecTypes['pg/float8@1']['input'] | null;
     readonly unit: CodecTypes['pg/text@1']['input'] | null;
+    readonly ingredientId: CodecTypes['pg/text@1']['input'] | null;
     readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
     readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
   };
@@ -408,6 +428,50 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly ingredient: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly blsCode: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly nameDe: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly nameEn: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly isRaw: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                };
+                readonly blsGroup: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['blsCode'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly inventoryItem: {
               columns: {
                 readonly id: {
@@ -435,6 +499,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly ingredientId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz@1';
@@ -449,7 +518,10 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [{ readonly columns: readonly ['userId'] }];
+              indexes: readonly [
+                { readonly columns: readonly ['userId'] },
+                { readonly columns: readonly ['ingredientId'] },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
@@ -460,6 +532,20 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly constraint: true;
+                  readonly index: true;
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'inventoryItem';
+                    readonly columns: readonly ['ingredientId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ingredient';
                     readonly columns: readonly ['id'];
                   };
                   readonly constraint: true;
@@ -1020,6 +1106,63 @@ type ContractBase = Omit<
           };
         };
       };
+      readonly Ingredient: {
+        readonly fields: {
+          readonly id: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
+          readonly blsCode: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
+          readonly nameDe: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
+          readonly nameEn: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
+          readonly isRaw: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+          };
+          readonly blsGroup: {
+            readonly nullable: true;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
+          readonly createdAt: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+          };
+        };
+        readonly relations: {
+          readonly inventoryItems: {
+            readonly to: {
+              readonly namespace: 'public' & NamespaceId;
+              readonly model: 'InventoryItem';
+            };
+            readonly cardinality: '1:N';
+            readonly on: {
+              readonly localFields: readonly ['id'];
+              readonly targetFields: readonly ['ingredientId'];
+            };
+          };
+        };
+        readonly storage: {
+          readonly table: 'ingredient';
+          readonly fields: {
+            readonly id: { readonly column: 'id' };
+            readonly blsCode: { readonly column: 'blsCode' };
+            readonly nameDe: { readonly column: 'nameDe' };
+            readonly nameEn: { readonly column: 'nameEn' };
+            readonly isRaw: { readonly column: 'isRaw' };
+            readonly blsGroup: { readonly column: 'blsGroup' };
+            readonly createdAt: { readonly column: 'createdAt' };
+          };
+        };
+      };
       readonly InventoryItem: {
         readonly fields: {
           readonly id: {
@@ -1042,6 +1185,10 @@ type ContractBase = Omit<
             readonly nullable: true;
             readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
           };
+          readonly ingredientId: {
+            readonly nullable: true;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
           readonly createdAt: {
             readonly nullable: false;
             readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
@@ -1052,6 +1199,17 @@ type ContractBase = Omit<
           };
         };
         readonly relations: {
+          readonly ingredient: {
+            readonly to: {
+              readonly namespace: 'public' & NamespaceId;
+              readonly model: 'Ingredient';
+            };
+            readonly cardinality: 'N:1';
+            readonly on: {
+              readonly localFields: readonly ['ingredientId'];
+              readonly targetFields: readonly ['id'];
+            };
+          };
           readonly user: {
             readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
             readonly cardinality: 'N:1';
@@ -1069,6 +1227,7 @@ type ContractBase = Omit<
             readonly name: { readonly column: 'name' };
             readonly quantity: { readonly column: 'quantity' };
             readonly unit: { readonly column: 'unit' };
+            readonly ingredientId: { readonly column: 'ingredientId' };
             readonly createdAt: { readonly column: 'createdAt' };
             readonly updatedAt: { readonly column: 'updatedAt' };
           };
@@ -1525,6 +1684,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'InventoryItem';
     };
+    readonly ingredient: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Ingredient';
+    };
     readonly user: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly account: { readonly namespace: 'public' & NamespaceId; readonly model: 'Account' };
@@ -1687,6 +1850,63 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Ingredient: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly blsCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nameDe: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nameEn: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isRaw: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly blsGroup: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+            };
+            readonly relations: {
+              readonly inventoryItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'InventoryItem';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ingredientId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ingredient';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly blsCode: { readonly column: 'blsCode' };
+                readonly nameDe: { readonly column: 'nameDe' };
+                readonly nameEn: { readonly column: 'nameEn' };
+                readonly isRaw: { readonly column: 'isRaw' };
+                readonly blsGroup: { readonly column: 'blsGroup' };
+                readonly createdAt: { readonly column: 'createdAt' };
+              };
+            };
+          };
           readonly InventoryItem: {
             readonly fields: {
               readonly id: {
@@ -1709,6 +1929,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly ingredientId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
@@ -1719,6 +1943,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly ingredient: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Ingredient';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['ingredientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -1736,6 +1971,7 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly quantity: { readonly column: 'quantity' };
                 readonly unit: { readonly column: 'unit' };
+                readonly ingredientId: { readonly column: 'ingredientId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };

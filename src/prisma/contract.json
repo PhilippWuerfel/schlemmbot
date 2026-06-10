@@ -12,6 +12,10 @@
       "model": "Conversation",
       "namespace": "public"
     },
+    "ingredient": {
+      "model": "Ingredient",
+      "namespace": "public"
+    },
     "inventoryItem": {
       "model": "InventoryItem",
       "namespace": "public"
@@ -311,6 +315,102 @@
               "table": "conversation"
             }
           },
+          "Ingredient": {
+            "fields": {
+              "blsCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "blsGroup": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isRaw": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "nameDe": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nameEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "inventoryItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ingredientId"
+                  ]
+                },
+                "to": {
+                  "model": "InventoryItem",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "blsCode": {
+                  "column": "blsCode"
+                },
+                "blsGroup": {
+                  "column": "blsGroup"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isRaw": {
+                  "column": "isRaw"
+                },
+                "nameDe": {
+                  "column": "nameDe"
+                },
+                "nameEn": {
+                  "column": "nameEn"
+                }
+              },
+              "table": "ingredient"
+            }
+          },
           "InventoryItem": {
             "fields": {
               "createdAt": {
@@ -322,6 +422,13 @@
               },
               "id": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ingredientId": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -364,6 +471,21 @@
               }
             },
             "relations": {
+              "ingredient": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "ingredientId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Ingredient",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "on": {
@@ -387,6 +509,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "ingredientId": {
+                  "column": "ingredientId"
                 },
                 "name": {
                   "column": "name"
@@ -1357,6 +1482,63 @@
               }
             ]
           },
+          "ingredient": {
+            "columns": {
+              "blsCode": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "blsGroup": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": true
+              },
+              "createdAt": {
+                "codecId": "pg/timestamptz@1",
+                "default": {
+                  "expression": "now()",
+                  "kind": "function"
+                },
+                "nativeType": "timestamptz",
+                "nullable": false
+              },
+              "id": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "isRaw": {
+                "codecId": "pg/bool@1",
+                "nativeType": "bool",
+                "nullable": false
+              },
+              "nameDe": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "nameEn": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              }
+            },
+            "foreignKeys": [],
+            "indexes": [],
+            "primaryKey": {
+              "columns": [
+                "id"
+              ]
+            },
+            "uniques": [
+              {
+                "columns": [
+                  "blsCode"
+                ]
+              }
+            ]
+          },
           "inventoryItem": {
             "columns": {
               "createdAt": {
@@ -1372,6 +1554,11 @@
                 "codecId": "pg/text@1",
                 "nativeType": "text",
                 "nullable": false
+              },
+              "ingredientId": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": true
               },
               "name": {
                 "codecId": "pg/text@1",
@@ -1418,12 +1605,36 @@
                   "namespaceId": "public",
                   "tableName": "user"
                 }
+              },
+              {
+                "constraint": true,
+                "index": true,
+                "onDelete": "setNull",
+                "source": {
+                  "columns": [
+                    "ingredientId"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "inventoryItem"
+                },
+                "target": {
+                  "columns": [
+                    "id"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "ingredient"
+                }
               }
             ],
             "indexes": [
               {
                 "columns": [
                   "userId"
+                ]
+              },
+              {
+                "columns": [
+                  "ingredientId"
                 ]
               }
             ],
@@ -1962,7 +2173,7 @@
         }
       }
     },
-    "storageHash": "sha256:9347c13c9efe33b10ac88af27d0322065b740918bc19ed911281f41cb95aa137"
+    "storageHash": "sha256:4685e607c18fee09e20f4f6e1f80371a0ce12848cf8545c6289a89edf5349962"
   },
   "execution": {
     "executionHash": "sha256:17345b57d218a7b0957780d5342423596cc4225357fca521948a1c8bc3e99daf",
