@@ -15,7 +15,9 @@ export type TranslateParams = Record<string, string | number>;
  */
 export function translate(locale: Locale, key: MessageKey, params?: TranslateParams): string {
 	const template = messages[locale][key];
-	if (!params) return template;
+	// Skip the regex scan for the common case: no params, or a static template with
+	// no `{placeholder}` to fill.
+	if (!params || !template.includes('{')) return template;
 	return template.replace(/\{(\w+)\}/g, (match, name: string) =>
 		name in params ? String(params[name]) : match
 	);

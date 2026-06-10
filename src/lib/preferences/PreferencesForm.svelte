@@ -67,7 +67,8 @@
 			allergies
 		});
 		if (!parsed.success) {
-			error = parsed.error.issues[0]?.message ?? t('common_invalid_input');
+			// Show the localized message, not the raw (English-only) Zod issue text.
+			error = t('common_invalid_input');
 			return;
 		}
 		saving = true;

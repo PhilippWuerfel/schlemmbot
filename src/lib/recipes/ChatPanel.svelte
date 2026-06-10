@@ -4,16 +4,15 @@
 	import { Loader2, Send } from '@lucide/svelte';
 	import { CHAT_MESSAGE_MAX } from '$lib/schemas/chat';
 	import { useI18n } from '$lib/i18n/context.svelte';
+	import { readNdjson, errorMessage } from '$lib/ndjson';
 	import type { ChatMessageDto } from '$lib/recipes/types';
 
 	let {
 		recipeId,
-		initialMessages,
-		onPropose
+		initialMessages
 	}: {
 		recipeId: string;
 		initialMessages: ChatMessageDto[];
-		onPropose: (changeSummary: string) => void;
 	} = $props();
 
 	const { t } = useI18n();
@@ -41,46 +40,22 @@
 				body: JSON.stringify({ message })
 			});
 			if (!res.ok || !res.body) {
-				let m = t('chat_error');
-				try {
-					const data = await res.json();
-					if (data?.message) m = data.message;
-				} catch {
-					/* keep default */
-				}
-				throw new Error(m);
+				throw new Error((await errorMessage(res)) ?? t('chat_error'));
 			}
 
-			const reader = res.body.getReader();
-			const decoder = new TextDecoder();
-			let buffer = '';
-			let done = false;
-			let proposed: string | null = null;
-			while (!done) {
-				const chunk = await reader.read();
-				done = chunk.done;
-				buffer += decoder.decode(chunk.value, { stream: !done });
-				let nl: number;
-				while ((nl = buffer.indexOf('\n')) !== -1) {
-					const line = buffer.slice(0, nl).trim();
-					buffer = buffer.slice(nl + 1);
-					if (!line) continue;
-					const event = JSON.parse(line);
-					if (event.type === 'text') {
-						streamingText += event.delta;
-					} else if (event.type === 'propose') {
-						proposed = event.changeSummary;
-					} else if (event.type === 'done') {
-						const text =
-							streamingText || (proposed ? t('chat_suggested_edit', { summary: proposed }) : '');
-						if (text) {
-							messages = [...messages, { id: `local-a-${messages.length}`, role: 'assistant', content: text }];
-						}
-						streamingText = '';
-						if (proposed) onPropose(proposed);
-					} else if (event.type === 'error') {
-						throw new Error(event.message || t('chat_error_failed'));
+			for await (const event of readNdjson(res.body)) {
+				if (event.type === 'text') {
+					streamingText += event.delta;
+				} else if (event.type === 'done') {
+					if (streamingText) {
+						messages = [
+							...messages,
+							{ id: `local-a-${messages.length}`, role: 'assistant', content: streamingText }
+						];
 					}
+					streamingText = '';
+				} else if (event.type === 'error') {
+					throw new Error(event.message || t('chat_error_failed'));
 				}
 			}
 		} catch (e) {

@@ -9,12 +9,14 @@ import { LOCALES } from '$lib/i18n/locales';
 export const DIETARY_OPTIONS = ['omnivore', 'vegetarian', 'vegan'] as const;
 export const TIME_BUDGET_OPTIONS = ['quick', 'normal', 'extended'] as const;
 
+// Note: `language` is deliberately NOT part of this input. It is owned solely by
+// `setLanguageForUser` (driven by the User-tab toggle); routing it through the
+// preferences form would let a save with no language field wipe the stored choice.
 export const preferencesInput = z.object({
 	dietary: z.enum(DIETARY_OPTIONS).nullable().optional(),
 	allergies: z.array(z.string().min(1)).default([]),
 	householdSize: z.number().int().min(1).max(12).nullable().optional(),
-	timeBudget: z.enum(TIME_BUDGET_OPTIONS).nullable().optional(),
-	language: z.enum(LOCALES).nullable().optional()
+	timeBudget: z.enum(TIME_BUDGET_OPTIONS).nullable().optional()
 });
 
 export type PreferencesInput = z.infer<typeof preferencesInput>;

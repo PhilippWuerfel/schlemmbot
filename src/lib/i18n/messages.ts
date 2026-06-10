@@ -45,8 +45,6 @@ const en = {
 	recipe_steps: 'Steps',
 	recipe_no_steps: 'No steps listed.',
 	recipe_ask: 'Ask about this recipe',
-	recipe_preparing_edit: 'Preparing a suggested edit…',
-	recipe_propose_error: 'Could not prepare a suggested edit. Please try again.',
 
 	// Cook
 	cook_title: 'Cook',
@@ -133,7 +131,6 @@ const en = {
 	chat_placeholder: 'e.g. how do I make this vegan?',
 	chat_message_label: 'Message',
 	chat_send: 'Send',
-	chat_suggested_edit: 'Suggested an edit: {summary}',
 	chat_error: 'Chat is temporarily unavailable. Please try again.',
 	chat_error_failed: 'Chat failed. Please try again.',
 
@@ -156,18 +153,6 @@ const en = {
 	edit_remove_step: 'Remove step',
 	edit_add_step: 'Add step',
 	edit_check_fields: 'Please check the recipe fields.',
-
-	// Recipe proposal review
-	proposal_heading: 'Suggested edit — review and confirm',
-	proposal_minor: 'Minor tweaks — review the fields below.',
-	proposal_change_title: 'Title: “{from}” → “{to}”',
-	proposal_change_summary: 'Summary updated',
-	proposal_change_servings: 'Servings: {from} → {to}',
-	proposal_change_prep: 'Prep: {from} → {to} min',
-	proposal_change_ingredients: 'Ingredients: {from} → {to}',
-	proposal_change_steps: 'Steps: {from} → {to}',
-	proposal_update: 'Update this recipe',
-	proposal_save_copy: 'Save as a copy',
 
 	// Auth
 	login_title: 'Login',
@@ -224,8 +209,6 @@ const de: Record<MessageKey, string> = {
 	recipe_steps: 'Schritte',
 	recipe_no_steps: 'Keine Schritte angegeben.',
 	recipe_ask: 'Frag zu diesem Rezept',
-	recipe_preparing_edit: 'Änderungsvorschlag wird vorbereitet…',
-	recipe_propose_error: 'Vorschlag konnte nicht erstellt werden. Bitte erneut versuchen.',
 
 	// Cook
 	cook_title: 'Kochen',
@@ -312,7 +295,6 @@ const de: Record<MessageKey, string> = {
 	chat_placeholder: 'z. B. wie mache ich das vegan?',
 	chat_message_label: 'Nachricht',
 	chat_send: 'Senden',
-	chat_suggested_edit: 'Änderung vorgeschlagen: {summary}',
 	chat_error: 'Der Chat ist vorübergehend nicht verfügbar. Bitte erneut versuchen.',
 	chat_error_failed: 'Chat fehlgeschlagen. Bitte erneut versuchen.',
 
@@ -335,18 +317,6 @@ const de: Record<MessageKey, string> = {
 	edit_remove_step: 'Schritt entfernen',
 	edit_add_step: 'Schritt hinzufügen',
 	edit_check_fields: 'Bitte überprüfe die Rezeptfelder.',
-
-	// Recipe proposal review
-	proposal_heading: 'Änderungsvorschlag — prüfen und bestätigen',
-	proposal_minor: 'Kleine Anpassungen — prüfe die Felder unten.',
-	proposal_change_title: 'Titel: „{from}“ → „{to}“',
-	proposal_change_summary: 'Zusammenfassung aktualisiert',
-	proposal_change_servings: 'Portionen: {from} → {to}',
-	proposal_change_prep: 'Zubereitung: {from} → {to} Min.',
-	proposal_change_ingredients: 'Zutaten: {from} → {to}',
-	proposal_change_steps: 'Schritte: {from} → {to}',
-	proposal_update: 'Dieses Rezept aktualisieren',
-	proposal_save_copy: 'Als Kopie speichern',
 
 	// Auth
 	login_title: 'Anmelden',

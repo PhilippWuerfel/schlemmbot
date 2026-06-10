@@ -165,29 +165,4 @@ describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 		const ings = await db.orm.RecipeIngredient.where((i: any) => i.recipeId.eq(created.id)).all();
 		expect(ings).toHaveLength(0);
 	});
-
-	test('createRecipeForUser creates an independent, owner-scoped recipe', async () => {
-		const a = 'test-airecipe-copy-a';
-		const b = 'test-airecipe-copy-b';
-		await ensureUser(a);
-		await ensureUser(b);
-
-		const created = await recipe.createRecipeForUser(a, {
-			title: 'Vegan lentil bowl',
-			summary: null,
-			servings: 4,
-			prepMinutes: null,
-			ingredients: [{ name: 'lentils', amount: 200, unit: 'g', position: 0 }],
-			steps: ['Rinse', 'Simmer']
-		});
-
-		expect(created.title).toBe('Vegan lentil bowl');
-		const detail = await recipe.getRecipeForUser(a, created.id);
-		expect(detail?.summary).toBeNull();
-		expect(detail?.ingredients.map((i) => i.name)).toEqual(['lentils']);
-		expect(detail?.steps).toEqual(['Rinse', 'Simmer']);
-
-		// A copy is plain and owner-scoped — invisible to other users.
-		expect(await recipe.getRecipeForUser(b, created.id)).toBeNull();
-	});
 });

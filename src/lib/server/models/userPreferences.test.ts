@@ -75,22 +75,28 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		expect(count.length).toBe(1);
 	});
 
-	test('language round-trips through upsert/get and degrades a bad value to null', async () => {
+	test('upsertForUser preserves a language set via the toggle (never wipes it)', async () => {
 		const id = await owner('language');
 
-		// Persisted and read back as the chosen locale.
+		// The user picks German via the toggle — the sole language writer.
+		await prefs.setLanguageForUser(id, 'de');
+
+		// Saving the preferences form (which never carries language) must NOT clear it.
 		const saved = await prefs.upsertForUser(id, {
-			allergies: [],
-			language: 'de'
+			dietary: 'vegan',
+			allergies: ['peanuts'],
+			householdSize: 2,
+			timeBudget: 'quick'
 		});
 		expect(saved.language).toBe('de');
 		expect((await prefs.getForUser(id))?.language).toBe('de');
 
-		// Omitting language clears it (null), like the other optional fields.
-		const cleared = await prefs.upsertForUser(id, { allergies: [] });
-		expect(cleared.language).toBeNull();
+		// A fresh row (no prior language) is created with a null language.
+		const fresh = await owner('language-fresh');
+		const created = await prefs.upsertForUser(fresh, { allergies: [] });
+		expect(created.language).toBeNull();
 
-		// A wrong-shape value in the column degrades to null, not a throw.
+		// A wrong-shape value in the column degrades to null on read, not a throw.
 		await db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).update({
 			language: 'fr' as any
 		});

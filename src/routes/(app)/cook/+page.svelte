@@ -7,6 +7,7 @@
 	import StreamingRecipeCard from '$lib/components/recipes/StreamingRecipeCard.svelte';
 	import { Loader2, Sparkles } from '@lucide/svelte';
 	import { useI18n } from '$lib/i18n/context.svelte';
+	import { readNdjson, errorMessage } from '$lib/ndjson';
 	import type { MessageKey } from '$lib/i18n/messages';
 	import type { CookIntent } from '$lib/schemas/cook';
 	import type { RecipeDraftPartial, RecipeListItem } from '$lib/recipes/types';
@@ -43,39 +44,18 @@
 				body: JSON.stringify({ intent, prompt: prompt.trim() || undefined })
 			});
 			if (!res.ok || !res.body) {
-				let message = t('cook_error');
-				try {
-					const data = await res.json();
-					if (data?.message) message = data.message;
-				} catch {
-					/* non-JSON error body — keep the default message */
-				}
-				throw new Error(message);
+				throw new Error((await errorMessage(res)) ?? t('cook_error'));
 			}
 
-			const reader = res.body.getReader();
-			const decoder = new TextDecoder();
-			let buffer = '';
-			let done = false;
-			while (!done) {
-				const chunk = await reader.read();
-				done = chunk.done;
-				buffer += decoder.decode(chunk.value, { stream: !done });
-				let newline: number;
-				while ((newline = buffer.indexOf('\n')) !== -1) {
-					const line = buffer.slice(0, newline).trim();
-					buffer = buffer.slice(newline + 1);
-					if (!line) continue;
-					const event = JSON.parse(line);
-					if (event.type === 'partial') {
-						streaming = event.recipes ?? [];
-					} else if (event.type === 'done') {
-						results = event.recipes;
-						isMock = event.mock;
-						streaming = [];
-					} else if (event.type === 'error') {
-						throw new Error(event.message || t('cook_error_failed'));
-					}
+			for await (const event of readNdjson(res.body)) {
+				if (event.type === 'partial') {
+					streaming = event.recipes ?? [];
+				} else if (event.type === 'done') {
+					results = event.recipes;
+					isMock = event.mock;
+					streaming = [];
+				} else if (event.type === 'error') {
+					throw new Error(event.message || t('cook_error_failed'));
 				}
 			}
 		} catch (e) {

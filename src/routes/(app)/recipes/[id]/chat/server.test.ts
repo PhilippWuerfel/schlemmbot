@@ -135,33 +135,10 @@ describe.skipIf(!hasDb)('chat endpoint — owner scope + persistence', () => {
 		expect(events.some((e) => e.type === 'text')).toBe(true);
 		const done = events.at(-1);
 		expect(done.type).toBe('done');
-		expect(done.mock).toBe(true);
-		expect(done.proposal).toBeNull();
 
 		const messages = await convo.getMessagesForRecipe(u, recipeId);
 		expect(messages.map((m) => m.role)).toEqual(['user', 'assistant']);
 		expect(messages[0].content).toBe('How long does it keep?');
 		expect(messages[1].content.length).toBeGreaterThan(0);
-	});
-
-	test('an edit-intent turn emits a proposal and persists it', async () => {
-		const u = 'test-chat-propose';
-		const recipeId = await userWithRecipe(u);
-		setLocals({ id: u });
-
-		const res = await (POST as any)({
-			request: makeRequest({ message: 'make it vegan please' }),
-			params: { id: recipeId },
-			locals
-		});
-		const events = await drain(res);
-
-		const proposeEvent = events.find((e) => e.type === 'propose');
-		expect(proposeEvent?.changeSummary).toContain('vegan');
-		expect(events.at(-1).proposal).toContain('vegan');
-
-		const messages = await convo.getMessagesForRecipe(u, recipeId);
-		expect(messages[0].content).toBe('make it vegan please');
-		expect(messages.some((m) => m.role === 'assistant')).toBe(true);
 	});
 });

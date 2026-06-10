@@ -6,6 +6,12 @@
 [`0006-ai-cooking-companion.md`](../decisions/0006-ai-cooking-companion.md). Learning notes go to
 [`../learning/cooking-companion.md`](../learning/cooking-companion.md).
 
+> **Superseded note (2026-06-09):** Phase 5 (chat-driven edit — the `proposeRecipeEdit` tool,
+> `proposeEdit` command, `RecipeProposalReview` diff, and "Save as a copy") was implemented and
+> later **removed** for simplicity. The chat now suggests changes in prose; recipes are changed
+> only via the manual edit form. This doc is kept as a historical record — see ADR 0006's
+> 2026-06-09 revision and the learning doc for the current state.
+
 **Date:** 2026-06-08
 
 **Goal:** evolve the AI cooking companion from "click Generate, wait, get three cards" into a

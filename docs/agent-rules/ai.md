@@ -11,12 +11,12 @@ All model access lives behind `src/lib/server/ai/` (server-only — never import
 `.svelte` or client module). The split:
 
 - `provider.ts` — **the only file that names a vendor.** Exports two models — `recipeModel`
-  (`AI_RECIPE_MODEL`, generation/edits) and `chatModel` (`AI_CHAT_MODEL`, the cheaper chat model)
+  (`AI_RECIPE_MODEL`, generation) and `chatModel` (`AI_CHAT_MODEL`, the cheaper chat model)
   — plus `hasApiKey`.
 - `client.ts` — the provider-neutral generation entry point: `streamRecipes` (`streamText` +
   `Output.object` + Zod); mock fallback.
-- `chat.ts` — the per-recipe chat (`streamText` + the `proposeRecipeEdit` proposal-only tool) and
-  its byte-stable, cacheable recipe-context prefix; mock canned stream.
+- `chat.ts` — the per-recipe chat (`streamText`) and its byte-stable, cacheable recipe-context
+  prefix; mock canned stream.
 - `schema.ts` — the Zod schema: single source of truth for structured output *and* validation.
 - `prompt.ts` — composable prompt **snippets**: static SYSTEM snippets (`buildSystem()`,
   frozen prefix + PHD grounding) and per-request USER snippets (`buildUser(ctx)`). Add/remove
@@ -26,9 +26,8 @@ All model access lives behind `src/lib/server/ai/` (server-only — never import
 - `mock.ts` — offline drafts (and the progressive mock stream) for agent mode.
 
 Streaming AI is reached through dedicated `+server.ts` endpoints (`cook/generate`,
-`recipes/[id]/chat`), not remote functions. Non-streaming AI + mutations stay on remote-function
-commands (`recipe.remote.ts`: `updateRecipe` / `deleteRecipe` / `createRecipe` / `proposeEdit`) —
-see the server-boundary rule.
+`recipes/[id]/chat`), not remote functions. Non-streaming mutations stay on remote-function
+commands (`recipe.remote.ts`: `updateRecipe` / `deleteRecipe`) — see the server-boundary rule.
 
 ## Rules
 
@@ -49,9 +48,9 @@ see the server-boundary rule.
   models → AI service → owner-scoped write. Map a provider failure to a clean `503`; do not leak
   provider internals. Non-streaming mutations stay on remote functions; only streaming needs an
   endpoint.
-- **Never auto-mutate from the model.** Chat-proposed recipe edits are validated against the
-  recipe schema and require explicit user confirmation before any write; the chat tool is
-  proposal-only (no `execute`).
+- **Never auto-mutate from the model.** The chat only answers and suggests changes in prose;
+  recipe writes happen only through the manual edit form (validated, owner-scoped commands). The
+  chat has no edit tool.
 - **Bound chat cost.** The chat runs the cheaper `chatModel` with `maxOutputTokens`, a windowed
   history (only the last N turns sent), Zod input caps, and a byte-stable cacheable recipe prefix.
 - **Keep the system prefix byte-stable.** `buildSystem()` must not interpolate anything
@@ -63,6 +62,6 @@ see the server-boundary rule.
 - **Prompt language is locale-driven, never hardcoded.** The "Respond in {language}" line comes
   from `AI_LANGUAGE_NAME[locale]` (`src/lib/i18n/locales.ts`); there is no fixed `LANGUAGE`
   constant. Endpoints resolve `locale = prefs?.language ?? locals.locale` (saved preference wins,
-  request locale is the fallback) and thread it into `GenerateContext` / `buildChatSystem` /
-  `buildEditSystem`. See ADR 0007.
+  request locale is the fallback) and thread it into `GenerateContext` / `buildChatSystem`.
+  See ADR 0007.
 - **Tooling:** `bun` / `bunx` only. Add SDKs with `bun add`.

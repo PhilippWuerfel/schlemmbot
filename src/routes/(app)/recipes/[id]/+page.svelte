@@ -7,12 +7,10 @@
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { ArrowLeft, Clock, MessageSquare, Pencil, Trash2, Users } from '@lucide/svelte';
 	import { formatQuantity } from '$lib/format';
-	import { deleteRecipe, proposeEdit, updateRecipe } from '$lib/remote-functions/recipe.remote';
+	import { deleteRecipe, updateRecipe } from '$lib/remote-functions/recipe.remote';
 	import RecipeEditForm from '$lib/recipes/RecipeEditForm.svelte';
-	import RecipeProposalReview from '$lib/recipes/RecipeProposalReview.svelte';
 	import ChatPanel from '$lib/recipes/ChatPanel.svelte';
 	import { useI18n } from '$lib/i18n/context.svelte';
-	import type { RecipeEditInput } from '$lib/schemas/recipe';
 	import type { RecipeEditAction } from '$lib/recipes/types';
 
 	let { data }: PageProps = $props();
@@ -23,37 +21,15 @@
 	let deleting = $state(false);
 	let deleteError = $state<string | null>(null);
 
-	// Chat-driven edit: the assistant calls proposeRecipeEdit (a one-line summary); we
-	// ask the stronger model to build the full structured proposal, then show it for
-	// review/confirm. `proposal` holds the proposed recipe while the review is open.
-	let proposing = $state(false);
-	let proposeError = $state<string | null>(null);
-	let proposal = $state<RecipeEditInput | null>(null);
-
-	async function handlePropose(changeSummary: string) {
-		proposeError = null;
-		proposing = true;
-		try {
-			const result = await proposeEdit({ id: recipe.id, changeSummary });
-			proposal = result.recipe;
-		} catch {
-			proposeError = t('recipe_propose_error');
-		} finally {
-			proposing = false;
-		}
-	}
-
 	// Manual edit: a single "Save changes" action that updates in place.
-	const editActions: RecipeEditAction[] = [
-		{
-			label: t('common_save_changes'),
-			run: async (input) => {
-				await updateRecipe({ id: recipe.id, draft: input });
-				editing = false;
-				await invalidateAll();
-			}
+	const editAction: RecipeEditAction = {
+		label: t('common_save_changes'),
+		run: async (input) => {
+			await updateRecipe({ id: recipe.id, draft: input });
+			editing = false;
+			await invalidateAll();
 		}
-	];
+	};
 
 	async function handleDelete() {
 		deleting = true;
@@ -65,11 +41,6 @@
 			deleteError = t('recipe_delete_error');
 			deleting = false;
 		}
-	}
-
-	async function onProposalApplied() {
-		proposal = null;
-		await invalidateAll(); // re-run the page load so the detail reflects the edit
 	}
 </script>
 
@@ -83,14 +54,7 @@
 	</a>
 
 	{#if editing}
-		<RecipeEditForm {recipe} actions={editActions} onCancel={() => (editing = false)} />
-	{:else if proposal}
-		<RecipeProposalReview
-			current={recipe}
-			proposed={proposal}
-			onApplied={onProposalApplied}
-			onCancel={() => (proposal = null)}
-		/>
+		<RecipeEditForm {recipe} action={editAction} onCancel={() => (editing = false)} />
 	{:else}
 		<header class="flex flex-col gap-3">
 			<div class="flex items-start justify-between gap-3">
@@ -198,13 +162,7 @@
 				<MessageSquare class="size-5" aria-hidden="true" />
 				{t('recipe_ask')}
 			</h2>
-			{#if proposing}
-				<p class="text-sm text-muted-foreground">{t('recipe_preparing_edit')}</p>
-			{/if}
-			{#if proposeError}
-				<p class="text-sm text-destructive" role="alert">{proposeError}</p>
-			{/if}
-			<ChatPanel recipeId={recipe.id} initialMessages={data.messages} onPropose={handlePropose} />
+			<ChatPanel recipeId={recipe.id} initialMessages={data.messages} />
 		</section>
 	{/if}
 </article>

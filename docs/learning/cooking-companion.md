@@ -99,11 +99,13 @@ letting the 500 bubble.
 
 ---
 
-# Streaming, chat, recipe management & editing
+# Streaming, chat & recipe management
 
 Companion notes for [`../plans/2026-06-08-streaming-chat-recipe-management.md`](../plans/2026-06-08-streaming-chat-recipe-management.md),
-built in five reviewable phases: foundation (model split + ADR) → streaming generation → recipe
-management → persisted chat → chat-driven edits. The reasoning behind each is below.
+built in reviewable phases: foundation (model split + ADR) → streaming generation → recipe
+management → persisted chat. A chat-driven edit ("propose") flow was also built, then removed
+on 2026-06-09 — see "Why we dropped conversational editing" below. The reasoning behind each is
+below.
 
 ## Why streaming needs a different transport
 
@@ -142,11 +144,11 @@ wants to be cheap. So `provider.ts` exports two env-configured models — `recip
 `AI_MODEL` is renamed `AI_RECIPE_MODEL`. *Django analogy:* like pointing two Celery task types at
 different worker queues — same broker, different cost/throughput profiles per workload.
 
-## Recipe management — edit, delete, copy
+## Recipe management — edit, delete
 
 **Why.** Auto-saved recipes were read-only, so the catalog filled with drafts you couldn't fix or
 remove. Editing and deleting are ordinary **mutations**, so they stay remote-function `command`s
-(`updateRecipe`, `deleteRecipe`, `createRecipe`) — only *streaming* needs an endpoint. Each is
+(`updateRecipe`, `deleteRecipe`) — only *streaming* needs an endpoint. Each is
 owner-scoped in the model and a non-owned id surfaces as a clean `404`. *Django analogy:* the
 update/delete views are plain DRF actions; only the token-streaming ones became SSE endpoints.
 
@@ -163,8 +165,8 @@ update/delete views are plain DRF actions; only the token-streaming ones became 
   `reference-prisma-next-delete-single-row` memory.)
 - **Update replaces the whole ingredient set in a transaction** (Prisma-Next has no nested upsert),
   so a partial edit can't leave stale children. `RecipeEditForm` is a controlled form taking an
-  *actions* array, so the manual edit ("Save changes") and the proposal review ("Update" / "Save as
-  a copy") reuse one component.
+  *actions* array — decoupling the form from what its buttons do. The manual edit passes a single
+  "Save changes" action; the array shape keeps the form reusable for future confirm actions.
 
 ## Persisted chat — bounded by design
 
@@ -180,48 +182,46 @@ cascade-deletes with the user *and* the recipe. *Django analogy:* a `Conversatio
   from generation — role + recipe context first (identical every turn → cacheable later), the
   volatile conversation after. A per-user spend cap / usage log is deferred until spend is real.
 
-## Editing by conversation — model-routed, human-confirmed
+## Why we dropped conversational editing
 
-**Why.** We want one chat box where "Can I swap butter for oil?" gets an *answer* and "make it
-vegan" produces an *edit* — without the user flipping a mode switch. The model routes this via a
-**tool**: the chat (`streamText`) carries a proposal-only tool, `proposeRecipeEdit`, and the system
-prompt says *answer questions as text; call the tool only when the user wants to change the recipe.*
-Because the model has the whole conversation in context, the edit reflects everything discussed.
+**What it was.** An earlier iteration let the chat *edit* the recipe, not just answer about it. The
+cheap chat model carried a proposal-only `proposeRecipeEdit` tool; when the user said "make it
+vegan", the model fired the tool with a one-line summary, the client called a non-streaming
+`proposeEdit` command where the *stronger* model rewrote the whole recipe, and the result rendered
+as an editable diff the user confirmed (Update, or Save as a copy). The AI never auto-mutated —
+every change was human-confirmed.
 
-- **Two-step, by design.** The cheap chat model only *detects* the intent and emits a one-line
-  summary via the tool; the client then calls a **non-streaming `proposeEdit` remote command**
-  where the *stronger* `recipeModel` rewrites the full structured recipe (`generateText` + `Output`
-  + `recipeEditInput`) from the recipe + windowed conversation + summary. Cheap model routes, strong
-  model does the careful rewrite — best quality per token. It's a command (not an endpoint) because
-  it returns one object, not a stream; a provider failure maps to `503`, and the result is *not*
-  persisted — it's a proposal for review.
-- **The AI never auto-mutates.** The tool has no `execute` — it can only *propose*. The proposal
-  renders as an editable field-level diff; the user tweaks it and Confirms, choosing **Update this
-  recipe** or **Save as a copy**. *Django analogy:* a view that returns a *draft for confirmation*
-  (a `ModelForm` pre-filled with suggested values) instead of committing — the user submits it.
-- **No variant modelling (YAGNI).** A "copy" is just a plain, independent `Recipe`. We deliberately
-  skip `parentRecipeId` / version history; organising duplicates is manual rename/delete. We can add
-  grouping later *if* duplicate titles actually become painful.
+**Why we removed it (2026-06-09).** Good design on paper, but it was the most complex and least
+reliable path: two models, a second round-trip, a diff reconciler, and a review screen — and it
+overlapped with the manual edit form that already does the actual writing. So we cut it. The chat
+now answers a change request *in prose* ("to make it vegan, swap the butter for oil and the honey
+for maple syrup…") and the user applies those changes with the **Edit** button. Same outcome —
+hints from the model, a human-confirmed write — with far less machinery to maintain.
+
+- *Lesson:* a feature can be individually well-built and still not earn its keep. When a fancier
+  path duplicates what a simpler one already covers, the simpler one usually wins on
+  maintainability. Removing it was cheap precisely because the proposal was *ephemeral* — no
+  persisted state, so no migration and no data to clean up.
+- *Django analogy:* we deleted a custom "AI suggests a pre-filled `ModelForm` you confirm" view and
+  kept the plain edit `UpdateView`. The model still *advises* (in chat); committing stays manual.
 
 ## Testing & end-to-end verification
 
 **Why this shape.** There's no live API key in CI and no browser-test rig, so the strategy is:
 make every AI path have an **offline mock** (mock recipes, a staggered mock stream, a mock chat
-stream, a mock edit proposal), then test the *whole server stack* against a real database through
+stream), then test the *whole server stack* against a real database through
 that mock. That gives true end-to-end coverage — endpoint/command → model → DB — without network or
 cost, and the same mocks let the UI run offline.
 
 - **Backend E2E = integration tests through the server boundary.** Each feature has a test that
   drives the actual handler against the DB: the generate endpoint streams partials and persists the
   recipes (and a provider failure → `503`, nothing persisted); the chat endpoint streams and
-  persists both turns; `proposeEdit` returns a schema-valid proposal and 404s on a foreign recipe;
-  update/delete/create are owner-scoped; conversations + messages cascade with the user *and* the
-  recipe. DB-gated tests `skipIf(!DATABASE_URL)`.
+  persists both turns; update/delete are owner-scoped; conversations + messages cascade with the
+  user *and* the recipe. DB-gated tests `skipIf(!DATABASE_URL)`.
 - **UI E2E = a real browser pass.** With a mock-mode dev server (empty key → zero spend) the full
   flow was driven in a headless browser: log in → generate (streaming demo cards) → open a recipe →
-  ask a question (streamed reply) → "make it vegan" → review the diff → Update → delete. Zero
-  console errors. *Django analogy:* model/view tests for the backend, plus a Selenium smoke pass for
-  the templates.
+  ask a question (streamed reply) → edit via the form → delete. Zero console errors. *Django
+  analogy:* model/view tests for the backend, plus a Selenium smoke pass for the templates.
 - **Two test-isolation lessons (bun `mock.module` leaks across files).**
   - `requireUser` imports `getRequestEvent` once; whichever test file loads it first binds that
     stub. So all `$app/server` stubs read one **shared global** for `locals`, not a per-file closure
