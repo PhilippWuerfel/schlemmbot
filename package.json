@@ -18,6 +18,7 @@
 		"db:agent": "bun scripts/agent-db.mjs",
 		"db:seed": "bun scripts/seed-recipes.mjs",
 		"db:seed:ingredients": "bun scripts/seed-ingredients.mjs",
+		"db:reset": "bun scripts/db-reset.mjs",
 		"db:migrate": "prisma-next migrate",
 		"db:verify": "prisma-next db verify",
 		"migration:plan": "prisma-next migration plan",

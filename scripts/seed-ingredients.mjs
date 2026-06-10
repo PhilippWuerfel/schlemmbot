@@ -27,6 +27,9 @@ const items = JSON.parse(readFileSync(jsonPath, 'utf8'));
 const pool = rawDb();
 
 // Extension + GIN trigram indexes first, so a fresh DB has working search.
+// The migration (migrations/app/20260610T1523_baseline) is now the source of
+// truth for pg_trgm; this call is the idempotent fallback for any DB that
+// reached tables via a non-migrate path (e.g. db update, old seeds).
 await ensureTrigramSearch();
 
 // Bulk upsert by blsCode in chunks (stays well under the 65535 bind-param cap).
