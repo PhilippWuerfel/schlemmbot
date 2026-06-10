@@ -1,18 +1,47 @@
 // Planetary health diet recipe catalog (demo scaffold)
 
 model Recipe {
-  id          String   @id
-  title       String
-  summary     String?
-  servings    Int      @default(2)
-  prepMinutes Int?
-  category    String?
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  steps       Json?
-  ingredients RecipeIngredient[]
-  createdAt   DateTime @default(now())
-  updatedAt   temporal.updatedAt()
+  id            String   @id
+  title         String
+  summary       String?
+  servings      Int      @default(2)
+  prepMinutes   Int?
+  category      String?
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  steps         Json?
+  ingredients   RecipeIngredient[]
+  conversations Conversation[]
+  createdAt     DateTime @default(now())
+  updatedAt     temporal.updatedAt()
+}
+
+// Per-recipe chat (ADR 0006). One conversation per (user, recipe); messages are an
+// ordered transcript. Cascades from BOTH the user and the recipe so deleting either
+// removes the chat (joins the account-deletion cascade, ADR 0005).
+model Conversation {
+  id        String    @id
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipeId  String
+  recipe    Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  messages  Message[]
+  createdAt DateTime  @default(now())
+  updatedAt temporal.updatedAt()
+
+  @@unique([userId, recipeId])
+  @@index([recipeId])
+}
+
+model Message {
+  id             String       @id
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  content        String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
 }
 
 model RecipeIngredient {
@@ -35,6 +64,7 @@ model UserPreferences {
   allergies     Json?
   householdSize Int?
   timeBudget    String?
+  language      String?
   createdAt     DateTime @default(now())
   updatedAt     temporal.updatedAt()
 }
@@ -69,6 +99,7 @@ model User {
   // Explicit back-references: prisma-next@0.12 does not auto-derive them.
   recipes        Recipe[]
   inventoryItems InventoryItem[]
+  conversations  Conversation[]
 }
 
 model Session {

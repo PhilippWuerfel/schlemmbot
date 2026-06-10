@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { navItems } from './nav-items';
+	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
+
+	const { t } = useI18n();
 
 	const isActive = (href: string) =>
 		page.url.pathname === href || page.url.pathname.startsWith(href + '/');
@@ -24,7 +27,7 @@
 						: 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'}"
 				>
 					<item.icon class="size-5 shrink-0" aria-hidden="true" />
-					<span class="min-w-0 truncate">{item.label}</span>
+					<span class="min-w-0 truncate">{t(item.labelKey)}</span>
 				</a>
 			{/each}
 		</nav>
@@ -49,7 +52,7 @@
 					: 'text-muted-foreground'}"
 			>
 				<item.icon class="size-5 shrink-0" aria-hidden="true" />
-				<span>{item.label}</span>
+				<span>{t(item.labelKey)}</span>
 			</a>
 		{/each}
 	</nav>

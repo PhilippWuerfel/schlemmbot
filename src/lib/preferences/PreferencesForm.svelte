@@ -11,9 +11,26 @@
 		TIME_BUDGET_OPTIONS
 	} from '$lib/schemas/preferences';
 	import { savePreferences } from '$lib/remote-functions/preferences.remote';
-	import type { PreferencesDto } from './types';
+	import { useI18n } from '$lib/i18n/context.svelte';
+	import type { MessageKey } from '$lib/i18n/messages';
+	import type { Dietary, TimeBudget, PreferencesDto } from './types';
 
 	let { preferences }: { preferences: PreferencesDto | null } = $props();
+
+	const { t } = useI18n();
+
+	// Translate the enum-like option values for display; the stored value stays the
+	// English key (it's a DB enum, not user-facing text).
+	const DIETARY_LABEL: Record<Dietary, MessageKey> = {
+		omnivore: 'dietary_omnivore',
+		vegetarian: 'dietary_vegetarian',
+		vegan: 'dietary_vegan'
+	};
+	const TIME_BUDGET_LABEL: Record<TimeBudget, MessageKey> = {
+		quick: 'time_budget_quick',
+		normal: 'time_budget_normal',
+		extended: 'time_budget_extended'
+	};
 
 	// svelte-ignore state_referenced_locally
 	let dietary = $state(preferences?.dietary ?? '');
@@ -50,7 +67,8 @@
 			allergies
 		});
 		if (!parsed.success) {
-			error = parsed.error.issues[0]?.message ?? 'Invalid input';
+			// Show the localized message, not the raw (English-only) Zod issue text.
+			error = t('common_invalid_input');
 			return;
 		}
 		saving = true;
@@ -58,7 +76,7 @@
 			await savePreferences(parsed.data);
 			saved = true;
 		} catch {
-			error = 'Could not save. Please try again.';
+			error = t('common_could_not_save');
 		} finally {
 			saving = false;
 		}
@@ -67,35 +85,39 @@
 
 <form class="flex flex-col gap-4" onsubmit={handleSubmit}>
 	<div class="flex flex-col gap-1.5">
-		<Label for="dietary">Dietary preference</Label>
+		<Label for="dietary">{t('pref_dietary')}</Label>
 		<Select.Root type="single" bind:value={dietary}>
-			<Select.Trigger id="dietary" class="capitalize">{dietary || 'No preference'}</Select.Trigger>
-			<Select.Content>
-				<Select.Item value="">No preference</Select.Item>
-				{#each DIETARY_OPTIONS as option (option)}
-					<Select.Item value={option} class="capitalize">{option}</Select.Item>
-				{/each}
-			</Select.Content>
-		</Select.Root>
-	</div>
-
-	<div class="flex flex-col gap-1.5">
-		<Label for="timeBudget">Time budget</Label>
-		<Select.Root type="single" bind:value={timeBudget}>
-			<Select.Trigger id="timeBudget" class="capitalize"
-				>{timeBudget || 'No preference'}</Select.Trigger
+			<Select.Trigger id="dietary"
+				>{dietary ? t(DIETARY_LABEL[dietary as Dietary]) : t('pref_no_preference')}</Select.Trigger
 			>
 			<Select.Content>
-				<Select.Item value="">No preference</Select.Item>
-				{#each TIME_BUDGET_OPTIONS as option (option)}
-					<Select.Item value={option} class="capitalize">{option}</Select.Item>
+				<Select.Item value="">{t('pref_no_preference')}</Select.Item>
+				{#each DIETARY_OPTIONS as option (option)}
+					<Select.Item value={option}>{t(DIETARY_LABEL[option])}</Select.Item>
 				{/each}
 			</Select.Content>
 		</Select.Root>
 	</div>
 
 	<div class="flex flex-col gap-1.5">
-		<Label for="householdSize">Household size</Label>
+		<Label for="timeBudget">{t('pref_time_budget')}</Label>
+		<Select.Root type="single" bind:value={timeBudget}>
+			<Select.Trigger id="timeBudget"
+				>{timeBudget
+					? t(TIME_BUDGET_LABEL[timeBudget as TimeBudget])
+					: t('pref_no_preference')}</Select.Trigger
+			>
+			<Select.Content>
+				<Select.Item value="">{t('pref_no_preference')}</Select.Item>
+				{#each TIME_BUDGET_OPTIONS as option (option)}
+					<Select.Item value={option}>{t(TIME_BUDGET_LABEL[option])}</Select.Item>
+				{/each}
+			</Select.Content>
+		</Select.Root>
+	</div>
+
+	<div class="flex flex-col gap-1.5">
+		<Label for="householdSize">{t('pref_household')}</Label>
 		<Input
 			id="householdSize"
 			type="number"
@@ -109,12 +131,12 @@
 	</div>
 
 	<div class="flex flex-col gap-1.5">
-		<Label for="allergy">Allergies</Label>
+		<Label for="allergy">{t('pref_allergies')}</Label>
 		<div class="flex gap-2">
 			<Input
 				id="allergy"
 				bind:value={allergyDraft}
-				placeholder="e.g. peanuts"
+				placeholder={t('pref_allergy_placeholder')}
 				onkeydown={(e) => {
 					if (e.key === 'Enter') {
 						e.preventDefault();
@@ -122,7 +144,7 @@
 					}
 				}}
 			/>
-			<Button type="button" variant="outline" onclick={addAllergy}>Add</Button>
+			<Button type="button" variant="outline" onclick={addAllergy}>{t('pref_add')}</Button>
 		</div>
 		{#if allergies.length > 0}
 			<div class="flex flex-wrap gap-2 pt-1">
@@ -131,7 +153,7 @@
 						{allergy}
 						<button
 							type="button"
-							aria-label="Remove {allergy}"
+							aria-label={t('pref_remove_allergy', { allergy })}
 							onclick={() => removeAllergy(allergy)}
 							class="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 						>
@@ -147,9 +169,9 @@
 		<p class="text-sm text-destructive">{error}</p>
 	{/if}
 	{#if saved}
-		<p class="text-sm text-green-600">Preferences saved.</p>
+		<p class="text-sm text-green-600">{t('pref_saved')}</p>
 	{/if}
 	<Button type="submit" class="w-fit" disabled={saving}>
-		{saving ? 'Saving…' : 'Save preferences'}
+		{saving ? t('common_saving') : t('pref_save')}
 	</Button>
 </form>

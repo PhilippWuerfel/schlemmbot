@@ -6,12 +6,15 @@
 	import InventoryForm from '$lib/inventory/InventoryForm.svelte';
 	import type { InventoryItemDto } from '$lib/inventory/types';
 	import { formatQuantity } from '$lib/format';
+	import { useI18n } from '$lib/i18n/context.svelte';
 	import {
 		listInventory,
 		addInventoryItem,
 		updateInventoryItem,
 		deleteInventoryItem
 	} from '$lib/remote-functions/inventory.remote';
+
+	const { t } = useI18n();
 
 	const items = listInventory();
 
@@ -21,15 +24,15 @@
 </script>
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
-	<h1 class="text-2xl font-semibold">Inventory</h1>
+	<h1 class="text-2xl font-semibold">{t('inventory_title')}</h1>
 
 	<Card.Root>
 		<Card.Header>
-			<Card.Title>Add an item</Card.Title>
+			<Card.Title>{t('inventory_add_item')}</Card.Title>
 		</Card.Header>
 		<Card.Content>
 			<InventoryForm
-				submitLabel="Add item"
+				submitLabel={t('inventory_add_item_button')}
 				onsubmit={async (values) => {
 					await addInventoryItem(values);
 				}}
@@ -38,11 +41,11 @@
 	</Card.Root>
 
 	<section class="flex flex-col gap-2">
-		<h2 class="text-lg font-semibold">Your pantry</h2>
+		<h2 class="text-lg font-semibold">{t('inventory_your_pantry')}</h2>
 		{#if items.loading && !items.current}
-			<p class="text-muted-foreground">Loading…</p>
+			<p class="text-muted-foreground">{t('common_loading')}</p>
 		{:else if (items.current ?? []).length === 0}
-			<p class="text-muted-foreground">Nothing yet. Add your first item above.</p>
+			<p class="text-muted-foreground">{t('inventory_empty')}</p>
 		{:else}
 			<ul class="flex flex-col divide-y rounded-lg border">
 				{#each items.current ?? [] as item (item.id)}
@@ -56,7 +59,7 @@
 						<Button
 							variant="ghost"
 							size="icon"
-							aria-label="Edit {item.name}"
+							aria-label={t('inventory_edit_aria', { name: item.name })}
 							onclick={() => (editing = item)}
 						>
 							<Pencil class="size-4" />
@@ -64,7 +67,7 @@
 						<Button
 							variant="ghost"
 							size="icon"
-							aria-label="Delete {item.name}"
+							aria-label={t('inventory_delete_aria', { name: item.name })}
 							onclick={() => deleteInventoryItem({ id: item.id })}
 						>
 							<Trash2 class="size-4" />
@@ -79,14 +82,14 @@
 <Sheet.Root open={editing != null} onOpenChange={(open) => (editing = open ? editing : null)}>
 	<Sheet.Content side="bottom" class="mx-auto max-w-3xl">
 		<Sheet.Header>
-			<Sheet.Title>Edit item</Sheet.Title>
+			<Sheet.Title>{t('inventory_edit_item')}</Sheet.Title>
 		</Sheet.Header>
 		<div class="px-4 pb-4">
 			{#if editing}
 				{#key editing.id}
 					<InventoryForm
 						item={editing}
-						submitLabel="Save changes"
+						submitLabel={t('common_save_changes')}
 						onsubmit={async (values) => {
 							await updateInventoryItem({ id: editing!.id, ...values });
 							editing = null;

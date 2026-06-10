@@ -75,6 +75,67 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		expect(count.length).toBe(1);
 	});
 
+	test('upsertForUser preserves a language set via the toggle (never wipes it)', async () => {
+		const id = await owner('language');
+
+		// The user picks German via the toggle — the sole language writer.
+		await prefs.setLanguageForUser(id, 'de');
+
+		// Saving the preferences form (which never carries language) must NOT clear it.
+		const saved = await prefs.upsertForUser(id, {
+			dietary: 'vegan',
+			allergies: ['peanuts'],
+			householdSize: 2,
+			timeBudget: 'quick'
+		});
+		expect(saved.language).toBe('de');
+		expect((await prefs.getForUser(id))?.language).toBe('de');
+
+		// A fresh row (no prior language) is created with a null language.
+		const fresh = await owner('language-fresh');
+		const created = await prefs.upsertForUser(fresh, { allergies: [] });
+		expect(created.language).toBeNull();
+
+		// A wrong-shape value in the column degrades to null on read, not a throw.
+		await db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).update({
+			language: 'fr' as any
+		});
+		expect((await prefs.getForUser(id))?.language).toBeNull();
+	});
+
+	test('setLanguageForUser updates only language, preserving the other fields', async () => {
+		const id = await owner('set-language');
+
+		// Seed a full set of preferences via the form path.
+		await prefs.upsertForUser(id, {
+			dietary: 'vegan',
+			allergies: ['peanuts'],
+			householdSize: 3,
+			timeBudget: 'quick'
+		});
+
+		// The toggle path writes only language — the rest must survive untouched.
+		await prefs.setLanguageForUser(id, 'de');
+
+		const read = await prefs.getForUser(id);
+		expect(read?.language).toBe('de');
+		expect(read?.dietary).toBe('vegan');
+		expect(read?.allergies).toEqual(['peanuts']);
+		expect(read?.householdSize).toBe(3);
+		expect(read?.timeBudget).toBe('quick');
+	});
+
+	test('setLanguageForUser creates a minimal row when the user has none yet', async () => {
+		const id = await owner('set-language-fresh');
+
+		await prefs.setLanguageForUser(id, 'de');
+
+		const read = await prefs.getForUser(id);
+		expect(read?.language).toBe('de');
+		expect(read?.dietary).toBeNull();
+		expect(read?.allergies).toEqual([]);
+	});
+
 	test('upsertForUser is scoped to userId — one user cannot overwrite another', async () => {
 		const a = await owner('scope-a');
 		const b = await owner('scope-b');

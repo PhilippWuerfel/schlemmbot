@@ -1,7 +1,9 @@
 import type { PreferencesDto } from '$lib/preferences/types';
+import type { Locale } from '$lib/i18n/locales';
 import {
 	allergiesSchema,
 	dietaryValue,
+	languageValue,
 	timeBudgetValue,
 	type PreferencesInput
 } from '$lib/schemas/preferences';
@@ -12,12 +14,14 @@ function toDto(row: {
 	allergies: unknown;
 	householdSize: number | null;
 	timeBudget: string | null;
+	language: string | null;
 }): PreferencesDto {
 	return {
 		dietary: dietaryValue.parse(row.dietary),
 		allergies: allergiesSchema.parse(row.allergies ?? []),
 		householdSize: row.householdSize,
-		timeBudget: timeBudgetValue.parse(row.timeBudget)
+		timeBudget: timeBudgetValue.parse(row.timeBudget),
+		language: languageValue.parse(row.language)
 	};
 }
 
@@ -34,6 +38,9 @@ export async function upsertForUser(
 	userId: string,
 	input: PreferencesInput
 ): Promise<PreferencesDto> {
+	// `language` is intentionally absent: it's owned by `setLanguageForUser`. Updating
+	// only these fields leaves an existing language choice intact (the preferences form
+	// never carries language, so writing it here would null it out).
 	const values = {
 		dietary: input.dietary ?? null,
 		allergies: input.allergies,
@@ -47,7 +54,29 @@ export async function upsertForUser(
 	const created = await db.orm.UserPreferences.create({
 		id: crypto.randomUUID(),
 		userId,
-		...values
+		...values,
+		language: null // a brand-new row has no language yet; the toggle sets it later
 	});
 	return toDto(created);
+}
+
+// Update ONLY the language column, leaving the other preferences untouched. The
+// language toggle lives apart from the preferences form, so it must not go through
+// `upsertForUser` (which rewrites every field from its input and would wipe
+// dietary/allergies/etc.). Creates a minimal row if the user has none yet.
+export async function setLanguageForUser(userId: string, language: Locale): Promise<void> {
+	const updated = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).update({
+		language
+	});
+	if (updated) return;
+
+	await db.orm.UserPreferences.create({
+		id: crypto.randomUUID(),
+		userId,
+		dietary: null,
+		allergies: [],
+		householdSize: null,
+		timeBudget: null,
+		language
+	});
 }

@@ -2,9 +2,12 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Clock, Users } from '@lucide/svelte';
+	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { RecipeListItem } from '$lib/recipes/types';
 
 	let { recipe }: { recipe: RecipeListItem } = $props();
+
+	const { t } = useI18n();
 </script>
 
 <a
@@ -29,7 +32,7 @@
 			{#if recipe.prepMinutes}
 				<span class="flex items-center gap-1">
 					<Clock class="size-4" aria-hidden="true" />
-					{recipe.prepMinutes} min
+					{t('common_minutes', { count: recipe.prepMinutes })}
 				</span>
 			{/if}
 		</Card.Footer>

@@ -1,33 +1,65 @@
 /// <reference types="bun" />
-// The detail load 404s when the owner-scoped model returns null (foreign or
-// missing id), so it can never leak another user's recipe.
+// The detail load 404s when the owner-scoped model returns null (foreign or missing
+// id), so it can never leak another user's recipe. DB-gated and using the REAL model
+// — a previous version stubbed `$lib/server/models/recipe` via mock.module, but that
+// leaks across the whole `bun test` run and overrode the alias for other endpoints
+// (e.g. the chat endpoint's owner-scope check). Real model + relative db import here.
 
-import { describe, test, expect, mock } from 'bun:test';
+import { describe, test, expect, afterAll } from 'bun:test';
+import type { RecipeDraft } from '../../../../lib/server/ai/schema';
 
-let recipeResult: unknown = null;
-mock.module('$lib/server/models/recipe', () => ({
-	getRecipeForUser: async () => recipeResult
-}));
-
+const hasDb = Boolean(process.env['DATABASE_URL']);
+const { db } = hasDb ? await import('../../../../prisma/db') : { db: null as never };
+const recipe = hasDb ? await import('../../../../lib/server/models/recipe') : (null as never);
 const { load } = await import('./+page.server.ts');
 
-const event = (id: string) =>
-	({ locals: { user: { id: 'user-1' } }, params: { id } }) as any;
+const draft: RecipeDraft = {
+	title: 'Stew',
+	summary: 'A simple stew.',
+	servings: 2,
+	prepMinutes: 20,
+	ingredients: [{ name: 'onion', amount: 1, unit: null }],
+	steps: ['Chop', 'Simmer']
+};
 
-describe('recipe detail guard', () => {
-	test('throws 404 when the recipe is not found / not owned', async () => {
-		recipeResult = null;
+const event = (userId: string, id: string) =>
+	({ locals: { user: { id: userId } }, params: { id } }) as any;
+
+describe.skipIf(!hasDb)('recipe detail guard', () => {
+	const u = 'test-detail-guard';
+	afterAll(async () => {
+		await db.orm.User.where((x: any) => x.id.eq(u)).delete();
+	});
+
+	async function ensureUser() {
+		const existing = await db.orm.User.where((x: any) => x.id.eq(u)).first();
+		if (existing) return;
+		const now = new Date();
+		await db.orm.User.create({
+			id: u,
+			name: u,
+			email: `${u}@test.local`,
+			emailVerified: false,
+			createdAt: now,
+			updatedAt: now
+		});
+	}
+
+	test('throws 404 when the recipe is missing / not owned', async () => {
+		await ensureUser();
 		try {
-			await load(event('someone-elses-recipe'));
+			await load(event(u, 'no-such-recipe-id'));
 			throw new Error('expected a 404 to be thrown');
 		} catch (e: any) {
 			expect(e.status).toBe(404);
 		}
 	});
 
-	test('returns the recipe when found for this user', async () => {
-		recipeResult = { id: 'recipe-1', title: 'Stew', ingredients: [], steps: [] };
-		const result: any = await load(event('recipe-1'));
-		expect(result.recipe.id).toBe('recipe-1');
+	test('returns the recipe and its (empty) transcript for the owner', async () => {
+		await ensureUser();
+		const [created] = await recipe.createAiRecipesForUser(u, [draft]);
+		const result: any = await load(event(u, created.id));
+		expect(result.recipe.id).toBe(created.id);
+		expect(result.messages).toEqual([]);
 	});
 });

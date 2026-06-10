@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LOCALES } from '$lib/i18n/locales';
 
 /**
  * Allowed values for the enum-like preference fields. Kept as `String` columns
@@ -8,6 +9,9 @@ import { z } from 'zod';
 export const DIETARY_OPTIONS = ['omnivore', 'vegetarian', 'vegan'] as const;
 export const TIME_BUDGET_OPTIONS = ['quick', 'normal', 'extended'] as const;
 
+// Note: `language` is deliberately NOT part of this input. It is owned solely by
+// `setLanguageForUser` (driven by the User-tab toggle); routing it through the
+// preferences form would let a save with no language field wipe the stored choice.
 export const preferencesInput = z.object({
 	dietary: z.enum(DIETARY_OPTIONS).nullable().optional(),
 	allergies: z.array(z.string().min(1)).default([]),
@@ -26,3 +30,4 @@ export const allergiesSchema = z.array(z.string()).catch([]);
 // (e.g. legacy/seed data) degrades to null rather than being mistyped.
 export const dietaryValue = z.enum(DIETARY_OPTIONS).nullable().catch(null);
 export const timeBudgetValue = z.enum(TIME_BUDGET_OPTIONS).nullable().catch(null);
+export const languageValue = z.enum(LOCALES).nullable().catch(null);

@@ -5,27 +5,30 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
+	import { useI18n } from '$lib/i18n/context.svelte';
 
 	let { form }: { form: ActionData } = $props();
+
+	const { t } = useI18n();
 
 	let accountDeleted = $derived(page.url.searchParams.get('deleted') === '1');
 </script>
 
-<h1>Login</h1>
+<h1>{t('login_title')}</h1>
 {#if accountDeleted}
-	<p style="color: green">Your account has been deleted.</p>
+	<p style="color: green">{t('login_account_deleted')}</p>
 {/if}
 <form method="post" use:enhance>
 	<Label>
-		Email
+		{t('login_email')}
 		<Input type="email" name="email" />
 	</Label>
 	<Label>
-		Password
+		{t('login_password')}
 		<Input type="password" name="password" />
 	</Label>
-	
-	<Button type="submit">Login</Button>
+
+	<Button type="submit">{t('login_submit')}</Button>
 </form>
 {#if form?.error}
 <p style="color: red">{form.error}</p>

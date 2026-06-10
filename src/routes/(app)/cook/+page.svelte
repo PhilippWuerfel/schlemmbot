@@ -1,18 +1,174 @@
 <script lang="ts">
-	import { ChefHat } from '@lucide/svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Badge } from '$lib/components/ui/badge';
+	import * as Card from '$lib/components/ui/card';
+	import RecipeCard from '$lib/components/recipes/RecipeCard.svelte';
+	import StreamingRecipeCard from '$lib/components/recipes/StreamingRecipeCard.svelte';
+	import { Loader2, Sparkles } from '@lucide/svelte';
+	import { useI18n } from '$lib/i18n/context.svelte';
+	import { readNdjson, errorMessage } from '$lib/ndjson';
+	import type { MessageKey } from '$lib/i18n/messages';
+	import type { CookIntent } from '$lib/schemas/cook';
+	import type { RecipeDraftPartial, RecipeListItem } from '$lib/recipes/types';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const { t } = useI18n();
+
+	const INTENTS: { value: CookIntent; labelKey: MessageKey }[] = [
+		{ value: 'use_inventory', labelKey: 'cook_intent_use_inventory' },
+		{ value: 'budget', labelKey: 'cook_intent_budget' },
+		{ value: 'explore', labelKey: 'cook_intent_explore' }
+	];
+
+	let intent = $state<CookIntent>('use_inventory');
+	let prompt = $state('');
+	let loading = $state(false);
+	let results = $state<RecipeListItem[]>([]);
+	let streaming = $state<RecipeDraftPartial[]>([]);
+	let isMock = $state(false);
+	let errorMsg = $state<string | null>(null);
+
+	// Stream from the generate endpoint: read newline-delimited JSON events, render
+	// partial drafts as they fill in, then swap to the persisted recipes on "done".
+	async function generate() {
+		loading = true;
+		errorMsg = null;
+		streaming = [];
+		try {
+			const res = await fetch('/cook/generate', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ intent, prompt: prompt.trim() || undefined })
+			});
+			if (!res.ok || !res.body) {
+				throw new Error((await errorMessage(res)) ?? t('cook_error'));
+			}
+
+			for await (const event of readNdjson(res.body)) {
+				if (event.type === 'partial') {
+					streaming = event.recipes ?? [];
+				} else if (event.type === 'done') {
+					results = event.recipes;
+					isMock = event.mock;
+					streaming = [];
+				} else if (event.type === 'error') {
+					throw new Error(event.message || t('cook_error_failed'));
+				}
+			}
+		} catch (e) {
+			// Keep any previously shown results; surface a clean inline message.
+			errorMsg = (e instanceof Error && e.message) || t('cook_error');
+		} finally {
+			loading = false;
+			streaming = [];
+		}
+	}
 </script>
 
-<div class="mx-auto flex max-w-xl flex-col items-center gap-4 py-12 text-center">
-	<div class="flex size-16 items-center justify-center rounded-full bg-accent">
-		<ChefHat class="size-8" aria-hidden="true" />
-	</div>
-	<h1 class="text-2xl font-semibold">Cook</h1>
-	<p class="text-muted-foreground">
-		Soon, schlemmbot will turn what's in your inventory into recipes — tailored to the season,
-		your time budget, and what you feel like eating. Your AI cooking companion is on the way.
-	</p>
-	<p class="text-sm text-muted-foreground">
-		For now, browse <a class="underline underline-offset-4" href="/recipes">Recipes</a> or stock
-		your <a class="underline underline-offset-4" href="/inventory">Inventory</a>.
-	</p>
+<div class="mx-auto flex max-w-5xl flex-col gap-6">
+	<h1 class="text-2xl font-semibold">{t('cook_title')}</h1>
+
+	<section class="flex flex-col gap-3">
+		<p class="font-medium">{t('cook_mood')}</p>
+		<div class="flex flex-wrap gap-2">
+			{#each INTENTS as opt (opt.value)}
+				<Button
+					variant={intent === opt.value ? 'default' : 'outline'}
+					size="sm"
+					aria-pressed={intent === opt.value}
+					onclick={() => (intent = opt.value)}
+				>
+					{t(opt.labelKey)}
+				</Button>
+			{/each}
+		</div>
+
+		<div class="flex flex-col gap-2 sm:flex-row">
+			<Input
+				bind:value={prompt}
+				maxlength={500}
+				placeholder={t('cook_prompt_placeholder')}
+				aria-label={t('cook_prompt_label')}
+				class="sm:flex-1"
+				onkeydown={(e) => {
+					if (e.key === 'Enter' && !loading) generate();
+				}}
+			/>
+			<Button onclick={generate} disabled={loading} class="sm:w-40">
+				{#if loading}
+					<Loader2 class="size-4 animate-spin" aria-hidden="true" />
+					{t('cook_generating')}
+				{:else}
+					<Sparkles class="size-4" aria-hidden="true" />
+					{t('cook_generate')}
+				{/if}
+			</Button>
+		</div>
+
+		{#if data.inventoryCount === 0}
+			<p class="text-sm text-muted-foreground">
+				{t('cook_inventory_hint_pre')}
+				<a class="underline underline-offset-4" href="/inventory">{t('nav_inventory')}</a>
+				{t('cook_inventory_hint_post')}
+			</p>
+		{/if}
+		{#if !data.hasPreferences}
+			<p class="text-sm text-muted-foreground">
+				{t('cook_prefs_hint_pre')}
+				<a class="underline underline-offset-4" href="/user">{t('cook_prefs_hint_link')}</a>
+				{t('cook_prefs_hint_post')}
+			</p>
+		{/if}
+	</section>
+
+	{#if errorMsg}
+		<p
+			role="alert"
+			class="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+		>
+			{errorMsg}
+		</p>
+	{/if}
+
+	{#if loading && streaming.length > 0}
+		<section class="flex flex-col gap-3" aria-live="polite">
+			<h2 class="text-lg font-semibold">{t('cook_generating_recipes')}</h2>
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each streaming as recipe, i (i)}
+					<li class="min-w-0">
+						<StreamingRecipeCard {recipe} />
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{:else if loading && results.length === 0}
+		<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+			{#each [0, 1, 2] as i (i)}
+				<li class="min-w-0">
+					<div class="h-40 animate-pulse rounded-xl border bg-muted/50"></div>
+				</li>
+			{/each}
+		</ul>
+		<p class="text-sm text-muted-foreground">{t('cook_generating_count', { count: 3 })}</p>
+	{:else if results.length > 0}
+		<section class="flex flex-col gap-3">
+			<div class="flex items-center gap-2">
+				<h2 class="text-lg font-semibold">{t('cook_your_recipes')}</h2>
+				{#if isMock}
+					<Badge variant="secondary">{t('cook_demo_badge')}</Badge>
+				{/if}
+			</div>
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each results as recipe (recipe.id)}
+					<li class="min-w-0">
+						<RecipeCard {recipe} />
+					</li>
+				{/each}
+			</ul>
+			<p class="text-sm text-muted-foreground">{t('cook_saved_hint')}</p>
+		</section>
+	{/if}
 </div>

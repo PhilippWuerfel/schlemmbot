@@ -82,6 +82,19 @@ There is no separate `AuthPort` abstraction: keep Better Auth usage in `src/lib/
 
 Client-side session display (signed-in nav, etc.) is UI-only and must not gate protected reads or writes.
 
+## Localization
+
+The app switches wholesale between English and German. All copy lives in a **typed message
+catalog** (`src/lib/i18n/messages.ts`, `satisfies Record<Locale, Record<MessageKey, string>>`) — a
+missing translation is a compile error, not a runtime miss. No i18n library, no locale-prefixed
+URLs. The active locale is resolved **once per request** in `hooks.server.ts` (a valid `locale`
+cookie wins, else `Accept-Language`) with **no DB query**, stored on `event.locals.locale`, and
+injected into `<html lang>`. The **cookie is authoritative for SSR**; the **DB**
+(`UserPreferences.language`) is the durable, cross-device record; the User-tab toggle and login
+are the two cookie ⇄ DB reconciliation points. Components translate via `useI18n()`'s `t()`
+(registered in Svelte **context**, never a module global, to stay SSR-safe under concurrency);
+server code uses `translate(locale, key)`. AI output follows the same locale. See ADR 0007.
+
 ## Runtime Profiles
 
 ### Production

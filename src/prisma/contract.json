@@ -8,8 +8,16 @@
       "model": "Account",
       "namespace": "public"
     },
+    "conversation": {
+      "model": "Conversation",
+      "namespace": "public"
+    },
     "inventoryItem": {
       "model": "InventoryItem",
+      "namespace": "public"
+    },
+    "message": {
+      "model": "Message",
       "namespace": "public"
     },
     "recipe": {
@@ -197,6 +205,112 @@
               "table": "account"
             }
           },
+          "Conversation": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recipeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "conversationId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "recipe": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "recipeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Recipe",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "recipeId": {
+                  "column": "recipeId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "table": "conversation"
+            }
+          },
           "InventoryItem": {
             "fields": {
               "createdAt": {
@@ -293,6 +407,82 @@
               "table": "inventoryItem"
             }
           },
+          "Message": {
+            "fields": {
+              "content": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "role": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "conversation": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "conversationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "content": {
+                  "column": "content"
+                },
+                "conversationId": {
+                  "column": "conversationId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "role": {
+                  "column": "role"
+                }
+              },
+              "table": "message"
+            }
+          },
           "Recipe": {
             "fields": {
               "category": {
@@ -367,6 +557,21 @@
               }
             },
             "relations": {
+              "conversations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "recipeId"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              },
               "ingredients": {
                 "cardinality": "1:N",
                 "on": {
@@ -679,6 +884,21 @@
               }
             },
             "relations": {
+              "conversations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              },
               "inventoryItems": {
                 "cardinality": "1:N",
                 "on": {
@@ -774,6 +994,13 @@
                   "kind": "scalar"
                 }
               },
+              "language": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "timeBudget": {
                 "nullable": true,
                 "type": {
@@ -829,6 +1056,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "language": {
+                  "column": "language"
                 },
                 "timeBudget": {
                   "column": "timeBudget"
@@ -1034,6 +1264,99 @@
             },
             "uniques": []
           },
+          "conversation": {
+            "columns": {
+              "createdAt": {
+                "codecId": "pg/timestamptz@1",
+                "default": {
+                  "expression": "now()",
+                  "kind": "function"
+                },
+                "nativeType": "timestamptz",
+                "nullable": false
+              },
+              "id": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "recipeId": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "updatedAt": {
+                "codecId": "pg/timestamptz@1",
+                "nativeType": "timestamptz",
+                "nullable": false
+              },
+              "userId": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              }
+            },
+            "foreignKeys": [
+              {
+                "constraint": true,
+                "index": true,
+                "onDelete": "cascade",
+                "source": {
+                  "columns": [
+                    "userId"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "conversation"
+                },
+                "target": {
+                  "columns": [
+                    "id"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "user"
+                }
+              },
+              {
+                "constraint": true,
+                "index": true,
+                "onDelete": "cascade",
+                "source": {
+                  "columns": [
+                    "recipeId"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "conversation"
+                },
+                "target": {
+                  "columns": [
+                    "id"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "recipe"
+                }
+              }
+            ],
+            "indexes": [
+              {
+                "columns": [
+                  "recipeId"
+                ]
+              }
+            ],
+            "primaryKey": {
+              "columns": [
+                "id"
+              ]
+            },
+            "uniques": [
+              {
+                "columns": [
+                  "userId",
+                  "recipeId"
+                ]
+              }
+            ]
+          },
           "inventoryItem": {
             "columns": {
               "createdAt": {
@@ -1101,6 +1424,73 @@
               {
                 "columns": [
                   "userId"
+                ]
+              }
+            ],
+            "primaryKey": {
+              "columns": [
+                "id"
+              ]
+            },
+            "uniques": []
+          },
+          "message": {
+            "columns": {
+              "content": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "conversationId": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "createdAt": {
+                "codecId": "pg/timestamptz@1",
+                "default": {
+                  "expression": "now()",
+                  "kind": "function"
+                },
+                "nativeType": "timestamptz",
+                "nullable": false
+              },
+              "id": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              },
+              "role": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": false
+              }
+            },
+            "foreignKeys": [
+              {
+                "constraint": true,
+                "index": true,
+                "onDelete": "cascade",
+                "source": {
+                  "columns": [
+                    "conversationId"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "message"
+                },
+                "target": {
+                  "columns": [
+                    "id"
+                  ],
+                  "namespaceId": "public",
+                  "tableName": "conversation"
+                }
+              }
+            ],
+            "indexes": [
+              {
+                "columns": [
+                  "conversationId"
                 ]
               }
             ],
@@ -1457,6 +1847,11 @@
                 "nativeType": "text",
                 "nullable": false
               },
+              "language": {
+                "codecId": "pg/text@1",
+                "nativeType": "text",
+                "nullable": true
+              },
               "timeBudget": {
                 "codecId": "pg/text@1",
                 "nativeType": "text",
@@ -1567,12 +1962,26 @@
         }
       }
     },
-    "storageHash": "sha256:189f69cd4467701518966c71834ace74dc58c0618247c00519b5cd8280537ec6"
+    "storageHash": "sha256:9347c13c9efe33b10ac88af27d0322065b740918bc19ed911281f41cb95aa137"
   },
   "execution": {
-    "executionHash": "sha256:dae02f8b88875ac1a827f15dc33296d60119a8971ab460cb7adf3243622f8e31",
+    "executionHash": "sha256:17345b57d218a7b0957780d5342423596cc4225357fca521948a1c8bc3e99daf",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "updatedAt",
+            "table": "conversation"
+          }
+        },
         {
           "onCreate": {
             "id": "timestampNow",

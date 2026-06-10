@@ -4,16 +4,12 @@ This roadmap is directional context, not a delivery commitment.
 
 ## Current Priority
 
-- cooking companion: AI recipe generation based on:
-    - planetary-health-diet knowledge
-    - user intent (inventory/seasonal/budget/explore)
-    - internal system prompt combined with actual user prompt
+
 
 
 ## Near-Term
-- localization setup
 - inventory/ingredient management: simple ingredient parser (one text on which we extract Name, Quantity, Unit from), simple autocomplete based on typical ingredients, search
-- conversation on recipe detail view through hybrid interaction: portion scaling, AI substitution, freetext questions, conversation history per recipe
+- quantity scaling: increase/decrease ingredient quantity based on number of servings
 - CI/CD on VPS (6 vCore, 8 GB RAM, 240 GB SSD) through github actions inspired by the `vps-infra` repo
 
 ## Deferred
@@ -36,3 +32,11 @@ This roadmap is directional context, not a delivery commitment.
     4. User (settings such as pw or email change, preferences, log out)
 - user preferences (dietary, allergies, household size, time budget)
 - recipe catalog and detail views
+- cooking companion: AI recipe generation (planetary-health-diet grounding, intent +
+  inventory + preferences, provider-agnostic via the Vercel AI SDK, offline mock fallback)
+  — see ADR 0006
+- recipe deletion / management: auto-saved AI recipes accumulate read-only; a minimal
+  owner-scoped delete (RecipeIngredient cascade already in place) closes that gap
+- conversation on recipe detail view through hybrid interaction: portion scaling, AI substitution, freetext questions, conversation history per recipe
+- localization (English + German): typed message catalog, cookie/DB/Accept-Language locale
+  resolution with SSR `<html lang>`, User-tab toggle, and locale-driven AI output — see ADR 0007
