@@ -44,9 +44,6 @@
 </script>
 
 <Card.Root>
-	<Card.Header>
-		<Card.Title>{t('login_title')}</Card.Title>
-	</Card.Header>
 	<Card.Content>
 		<form
 			method="post"

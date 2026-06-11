@@ -167,7 +167,8 @@ const en = {
 	edit_check_fields: 'Please check the recipe fields.',
 
 	// Auth
-	landing_tagline: 'Your AI cooking companion — turn what you have into recipes worth making.',
+	landing_tagline: 'Your AI cooking companion — turns your fridge into recipes inspired by the planetary health diet.',
+	auth_slogan: 'Your AI cooking companion for planetary health diet',
 	login_title: 'Login',
 	login_email: 'Email',
 	login_password: 'Password',
@@ -354,7 +355,8 @@ const de: Record<MessageKey, string> = {
 	edit_check_fields: 'Bitte überprüfe die Rezeptfelder.',
 
 	// Auth
-	landing_tagline: 'Dein KI-Kochbegleiter — mach aus dem, was du hast, Rezepte, die sich lohnen.',
+	landing_tagline: 'Dein KI-Kochbegleiter — macht aus deinem Kühlschrank Leckeres inspiriert von Planetary Health Diet.',
+	auth_slogan: 'Dein KI-Kochbegleiter für die Planetary Health Diet',
 	login_title: 'Anmelden',
 	login_email: 'E-Mail',
 	login_password: 'Passwort',
