@@ -4,13 +4,13 @@ This roadmap is directional context, not a delivery commitment.
 
 ## Current Priority
 
-
+- Lega stuff: About, Imprint, Privacy
 
 
 ## Near-Term
-- quantity scaling: increase/decrease ingredient quantity based on number of servings
-- CI/CD on VPS (6 vCore, 8 GB RAM, 240 GB SSD) through github actions inspired by the `vps-infra` repo
+- quantity scaling: increase/decrease ingredient quantity for recipes based on number of servings
 - DB backup strategy: a shared `vps-infra` template (scheduled dump + retention), inherited per-project like the deploy scripts — not built in this repo
+- auth flow: redirectTo deep-link return, passkeys, email verification / password reset, OAuth providers (optional), rate limiting.
 
 ## Deferred
 
@@ -43,3 +43,4 @@ This roadmap is directional context, not a delivery commitment.
 - inventory/ingredient management: one smart text field (bilingual parser → name/quantity/unit
   with live preview) + typo-tolerant autocomplete over a global BLS 4.0 reference table
   (`pg_trgm`), linking pantry items to canonical ingredients — see ADR 0008
+- CI/CD on VPS (6 vCore, 8 GB RAM, 240 GB SSD) through github actions inspired by the `vps-infra` repo
