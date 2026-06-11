@@ -4,7 +4,6 @@ set -euo pipefail
 DEPLOY_DIR="/opt/apps/schlemmbot"
 COMPOSE_FILE="docker-compose.prod.yml"
 COMPOSE_ENV_FILE=".envs/.compose.prod"
-APP_SERVICE="app"
 LOG_FILE="/tmp/post-deploy-schlemmbot.log"
 
 log() {
@@ -32,21 +31,9 @@ set +a
 
 log "Starting post-deploy for tag: $TAG_NAME"
 
-log "Running database migrations..."
-if ! docker compose --env-file "$COMPOSE_ENV_FILE" -f "$COMPOSE_FILE" \
-        exec -T "$APP_SERVICE" bunx prisma-next migrate; then
-    log "ERROR: Prisma Next migrations failed"
-    exit 1
-fi
-log "Migrations complete"
-
-log "Seeding ingredients..."
-if ! docker compose --env-file "$COMPOSE_ENV_FILE" -f "$COMPOSE_FILE" \
-        exec -T "$APP_SERVICE" bun run db:seed:ingredients; then
-    log "ERROR: Ingredient seed failed"
-    exit 1
-fi
-log "Ingredients seeded"
+# Migrate and seed are NOT run here. The `migrate` and `seed` one-shot services
+# run to completion before `app` starts (ADR 0009), so by the time we reach
+# post-deploy the schema is current and reference data is seeded.
 
 log "Verifying https://${APP_DOMAIN}/healthz ..."
 if curl -fsS "https://${APP_DOMAIN}/healthz" >/dev/null; then
