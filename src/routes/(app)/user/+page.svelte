@@ -2,7 +2,6 @@
 	import type { PageProps } from './$types';
 	import { enhance } from '$app/forms';
 	import * as Card from '$lib/components/ui/card';
-	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import { Separator } from '$lib/components/ui/separator';
@@ -210,7 +209,7 @@
 			>
 				<div class="flex flex-col gap-1.5">
 					<Label for="deletePassword">{t('user_confirm_password')}</Label>
-					<Input id="deletePassword" name="password" type="password" required />
+					<PasswordInput id="deletePassword" name="password" required />
 				</div>
 				{#if form?.deleteError}
 					<p class="text-sm text-destructive">{form.deleteError}</p>
