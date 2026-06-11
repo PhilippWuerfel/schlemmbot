@@ -172,9 +172,14 @@ const en = {
 	login_password: 'Password',
 	login_submit: 'Login',
 	login_account_deleted: 'Your account has been deleted.',
+	login_no_account: 'No account yet?',
 	register_title: 'Register',
 	register_name: 'Name',
 	register_submit: 'Register',
+	register_confirm_password: 'Confirm password',
+	register_have_account: 'Already have an account?',
+	auth_show_password: 'Show password',
+	auth_hide_password: 'Hide password',
 
 	// Server-side form-action messages
 	auth_credentials_required: 'Valid Email and password are required.',
@@ -348,9 +353,14 @@ const de: Record<MessageKey, string> = {
 	login_password: 'Passwort',
 	login_submit: 'Anmelden',
 	login_account_deleted: 'Dein Konto wurde gelöscht.',
+	login_no_account: 'Noch kein Konto?',
 	register_title: 'Registrieren',
 	register_name: 'Name',
 	register_submit: 'Registrieren',
+	register_confirm_password: 'Passwort bestätigen',
+	register_have_account: 'Bereits ein Konto?',
+	auth_show_password: 'Passwort anzeigen',
+	auth_hide_password: 'Passwort verbergen',
 
 	// Server-side form-action messages
 	auth_credentials_required: 'Gültige E-Mail und Passwort sind erforderlich.',
