@@ -22,3 +22,30 @@ export const deleteAccountInput = z.object({
 });
 
 export type DeleteAccountInput = z.infer<typeof deleteAccountInput>;
+
+/**
+ * Login/register validators. Unlike the schemas above, their messages are i18n
+ * *keys*, not English prose: the client maps them with `t()` for inline feedback
+ * and the server with `translate()`. One schema is the single source of truth for
+ * the rules, localized in both places.
+ */
+export const loginInput = z.object({
+	email: z.email('auth_email_invalid'),
+	password: z.string().min(1, 'auth_password_required')
+});
+
+export type LoginInput = z.infer<typeof loginInput>;
+
+export const registerInput = z
+	.object({
+		name: z.string().min(1, 'auth_name_required'),
+		email: z.email('auth_email_invalid'),
+		password: z.string().min(8, 'auth_password_too_short'),
+		confirmPassword: z.string()
+	})
+	.refine((d) => d.password === d.confirmPassword, {
+		message: 'auth_passwords_no_match',
+		path: ['confirmPassword']
+	});
+
+export type RegisterInput = z.infer<typeof registerInput>;

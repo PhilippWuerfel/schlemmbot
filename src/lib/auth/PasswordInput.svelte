@@ -2,30 +2,23 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Eye, EyeOff } from '@lucide/svelte';
 	import { useI18n } from '$lib/i18n/context.svelte';
+	import type { HTMLInputAttributes } from 'svelte/elements';
 
 	// A password field with a show/hide toggle. Shared by login + register (two
-	// fields), so it lives in $lib per ui-composition.md. Forwards the attributes
-	// the forms need; the rest stay on the native input.
+	// fields), so it lives in $lib per ui-composition.md. `value` is bindable and
+	// every other native attribute (id, name, required, minlength, onblur…) flows
+	// through to the underlying Input via rest props.
 	let {
-		id,
-		name,
-		required = false,
-		minlength
-	}: { id: string; name: string; required?: boolean; minlength?: number } = $props();
+		value = $bindable(''),
+		...rest
+	}: { value?: string } & Omit<HTMLInputAttributes, 'type' | 'files'> = $props();
 
 	const { t } = useI18n();
 	let revealed = $state(false);
 </script>
 
 <div class="relative">
-	<Input
-		{id}
-		{name}
-		{required}
-		{minlength}
-		type={revealed ? 'text' : 'password'}
-		class="pr-10"
-	/>
+	<Input bind:value type={revealed ? 'text' : 'password'} class="pr-10" {...rest} />
 	<button
 		type="button"
 		onclick={() => (revealed = !revealed)}

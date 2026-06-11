@@ -7,6 +7,8 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import PasswordInput from '$lib/auth/PasswordInput.svelte';
+	import { loginInput } from '$lib/schemas/account';
+	import type { MessageKey } from '$lib/i18n/messages';
 	import { useI18n } from '$lib/i18n/context.svelte';
 
 	let { form }: { form: ActionData } = $props();
@@ -14,6 +16,31 @@
 	const { t } = useI18n();
 
 	let accountDeleted = $derived(page.url.searchParams.get('deleted') === '1');
+
+	// Inline validation mirrors the server schema (one source of truth). We compute
+	// errors on blur/submit — not in an $effect — so messages appear only after a
+	// field is touched, and the server stays the authoritative gate.
+	let email = $state('');
+	let password = $state('');
+	let touched = $state<Record<string, boolean>>({});
+	let errors = $state<Record<string, string>>({});
+
+	function compute() {
+		const result = loginInput.safeParse({ email, password });
+		const next: Record<string, string> = {};
+		if (!result.success) {
+			for (const issue of result.error.issues) {
+				const field = String(issue.path[0] ?? '');
+				if (!next[field]) next[field] = t(issue.message as MessageKey);
+			}
+		}
+		errors = next;
+	}
+
+	function blur(field: string) {
+		touched[field] = true;
+		compute();
+	}
 </script>
 
 <Card.Root>
@@ -21,17 +48,47 @@
 		<Card.Title>{t('login_title')}</Card.Title>
 	</Card.Header>
 	<Card.Content>
-		<form method="post" use:enhance class="flex flex-col gap-4">
+		<form
+			method="post"
+			use:enhance={({ cancel }) => {
+				touched = { email: true, password: true };
+				compute();
+				if (Object.keys(errors).length) cancel();
+				return async ({ update }) => update();
+			}}
+			class="flex flex-col gap-4"
+		>
 			{#if accountDeleted}
 				<p class="text-sm text-green-600">{t('login_account_deleted')}</p>
 			{/if}
 			<div class="flex flex-col gap-1.5">
 				<Label for="email">{t('login_email')}</Label>
-				<Input id="email" name="email" type="email" inputmode="email" autocomplete="email" required />
+				<Input
+					id="email"
+					name="email"
+					type="email"
+					inputmode="email"
+					autocomplete="email"
+					required
+					bind:value={email}
+					onblur={() => blur('email')}
+				/>
+				{#if touched.email && errors.email}
+					<p class="text-sm text-destructive">{errors.email}</p>
+				{/if}
 			</div>
 			<div class="flex flex-col gap-1.5">
 				<Label for="password">{t('login_password')}</Label>
-				<PasswordInput id="password" name="password" required />
+				<PasswordInput
+					id="password"
+					name="password"
+					required
+					bind:value={password}
+					onblur={() => blur('password')}
+				/>
+				{#if touched.password && errors.password}
+					<p class="text-sm text-destructive">{errors.password}</p>
+				{/if}
 			</div>
 			{#if form?.error}
 				<p class="text-sm text-destructive">{form.error}</p>

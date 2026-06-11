@@ -180,6 +180,11 @@ const en = {
 	register_have_account: 'Already have an account?',
 	auth_show_password: 'Show password',
 	auth_hide_password: 'Hide password',
+	auth_email_invalid: 'Enter a valid email address.',
+	auth_password_required: 'Password is required.',
+	auth_password_too_short: 'Password must be at least 8 characters.',
+	auth_passwords_no_match: 'Passwords do not match.',
+	auth_name_required: 'Name is required.',
 
 	// Server-side form-action messages
 	auth_credentials_required: 'Valid Email and password are required.',
@@ -361,6 +366,11 @@ const de: Record<MessageKey, string> = {
 	register_have_account: 'Bereits ein Konto?',
 	auth_show_password: 'Passwort anzeigen',
 	auth_hide_password: 'Passwort verbergen',
+	auth_email_invalid: 'Gib eine gültige E-Mail-Adresse ein.',
+	auth_password_required: 'Passwort ist erforderlich.',
+	auth_password_too_short: 'Passwort muss mindestens 8 Zeichen lang sein.',
+	auth_passwords_no_match: 'Passwörter stimmen nicht überein.',
+	auth_name_required: 'Name ist erforderlich.',
 
 	// Server-side form-action messages
 	auth_credentials_required: 'Gültige E-Mail und Passwort sind erforderlich.',
