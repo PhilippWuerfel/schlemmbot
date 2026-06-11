@@ -50,13 +50,13 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '6. Nutzerinhalte',
 				body: [
-					'Rezepte, Vorratseinträge und Rezept-Chat-Nachrichten werden in unserer Postgres-Datenbank gespeichert und mit dem Konto gelöscht.'
+					'Rezepte, Vorratseinträge und Rezept-Chat-Nachrichten werden in unserer Datenbank gespeichert und mit dem Konto gelöscht.'
 				]
 			},
 			{
 				heading: '7. KI-Rezepterstellung (Anthropic / Claude)',
 				body: [
-					'Wenn die Rezepterstellung oder der Chat genutzt wird, übermitteln wir Vorratsdaten, Ernährungsvorlieben, Allergien, Prompts und Gesprächsinhalte an Anthropic (ein US-Auftragsverarbeiter). Mit Anthropic besteht ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO; für die Übermittlung in die USA gelten die EU-Standardvertragsklauseln.',
+					'Wenn die Rezepterstellung oder der Chat genutzt wird, übermitteln wir Vorratsdaten, Ernährungsvorlieben, Allergien, Prompts und Gesprächsinhalte an Anthropic, einen Dienstleister mit Sitz in den USA, der die Daten in unserem Auftrag verarbeitet (Auftragsverarbeitung nach Art. 28 DSGVO). Die Verarbeitung richtet sich nach den Datenschutzbestimmungen von Anthropic; für die Übermittlung in die USA stützt sich Anthropic auf die EU-Standardvertragsklauseln.',
 					'Es findet keine automatisierte Entscheidungsfindung mit rechtlicher Wirkung oder ähnlich erheblicher Beeinträchtigung im Sinne von Art. 22 DSGVO statt; die Rezeptvorschläge sind unverbindliche Empfehlungen.',
 					['Anthropic-Datenschutzerklärung: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
 				]
@@ -77,7 +77,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '10. Hosting',
 				body: [
-					'Die App läuft auf einem von uns selbst verwalteten Server (Docker/Postgres), der bei der IONOS SE (Elgendorfer Straße 57, 56410 Montabaur) in einem Rechenzentrum in Deutschland gehostet wird. IONOS stellt die Infrastruktur bereit und verarbeitet personenbezogene Daten ausschließlich in unserem Auftrag; es besteht ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an sicherem und zuverlässigem Betrieb).',
+					'Die App läuft auf einem von uns selbst verwalteten Server, der bei der IONOS SE (Elgendorfer Straße 57, 56410 Montabaur) in einem Rechenzentrum in Deutschland gehostet wird. IONOS stellt die Infrastruktur bereit und verarbeitet personenbezogene Daten ausschließlich in unserem Auftrag als Auftragsverarbeiter nach Art. 28 DSGVO. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an sicherem und zuverlässigem Betrieb).',
 					['Weitere Informationen: ', { text: 'ionos.de', href: 'https://www.ionos.de/' }]
 				]
 			},
@@ -148,13 +148,13 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '6. User content',
 				body: [
-					'Recipes, inventory items, and recipe-chat messages are stored in our Postgres database and deleted with the account.'
+					'Recipes, inventory items, and recipe-chat messages are stored in our database and deleted with the account.'
 				]
 			},
 			{
 				heading: '7. AI recipe generation (Anthropic / Claude)',
 				body: [
-					'When recipe generation or chat is used, we transmit inventory, dietary preferences, allergies, prompts, and conversation content to Anthropic (a US-based processor). A data processing agreement under Art. 28 GDPR is in place with Anthropic; the EU standard contractual clauses apply to the transfer to the USA.',
+					'When recipe generation or chat is used, we transmit inventory, dietary preferences, allergies, prompts, and conversation content to Anthropic, a service provider based in the USA that processes the data on our behalf (processing under Art. 28 GDPR). The processing is governed by Anthropic’s data processing terms; for the transfer to the USA, Anthropic relies on the EU standard contractual clauses.',
 					'There is no automated decision-making producing legal effects or similarly significant effects within the meaning of Art. 22 GDPR; recipe suggestions are non-binding recommendations.',
 					['Anthropic privacy policy: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
 				]
@@ -175,7 +175,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '10. Hosting',
 				body: [
-					'The app runs on a server we manage ourselves (Docker/Postgres), hosted by IONOS SE (Elgendorfer Straße 57, 56410 Montabaur, Germany) in a data centre in Germany. IONOS provides the infrastructure and processes personal data exclusively on our behalf; a data processing agreement under Art. 28 GDPR is in place. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in secure and reliable operation).',
+					'The app runs on a server we manage ourselves, hosted by IONOS SE (Elgendorfer Straße 57, 56410 Montabaur, Germany) in a data centre in Germany. IONOS provides the infrastructure and processes personal data exclusively on our behalf as a processor within the meaning of Art. 28 GDPR. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in secure and reliable operation).',
 					['More information: ', { text: 'ionos.de', href: 'https://www.ionos.de/' }]
 				]
 			},

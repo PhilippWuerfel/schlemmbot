@@ -175,7 +175,7 @@ Verified against `src/prisma/contract.prisma`, `src/lib/server/auth/index.ts`,
    (~1 year, language preference); both technically necessary → no consent banner;
    **no analytics/tracking**.
 8. **No emails** — the app sends no verification/marketing/reset emails.
-9. **Hosting** — self-hosted server (Docker/Postgres) in the EU.
+9. **Hosting** — self-hosted server (Docker/Postgres), hosted at IONOS (Germany).
 10. **Your rights** — access, rectification, erasure, portability, objection,
     complaint to a supervisory authority; note **self-service account deletion**
     on the User page cascades all personal data.
