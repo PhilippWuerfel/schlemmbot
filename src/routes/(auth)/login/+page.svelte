@@ -83,6 +83,7 @@
 				<PasswordInput
 					id="password"
 					name="password"
+					autocomplete="current-password"
 					required
 					bind:value={password}
 					onblur={() => blur('password')}

@@ -93,6 +93,7 @@
 				<PasswordInput
 					id="password"
 					name="password"
+					autocomplete="new-password"
 					required
 					minlength={8}
 					bind:value={password}
@@ -107,6 +108,7 @@
 				<PasswordInput
 					id="confirmPassword"
 					name="confirmPassword"
+					autocomplete="new-password"
 					required
 					minlength={8}
 					bind:value={confirmPassword}

@@ -141,6 +141,7 @@
 					<PasswordInput
 						id="currentPassword"
 						name="currentPassword"
+						autocomplete="current-password"
 						required
 						bind:value={currentPassword}
 						onblur={() => pwBlur('currentPassword')}
@@ -154,6 +155,7 @@
 					<PasswordInput
 						id="newPassword"
 						name="newPassword"
+						autocomplete="new-password"
 						required
 						minlength={8}
 						bind:value={newPassword}
@@ -168,6 +170,7 @@
 					<PasswordInput
 						id="confirmNewPassword"
 						name="confirmPassword"
+						autocomplete="new-password"
 						required
 						minlength={8}
 						bind:value={confirmPassword}
@@ -209,7 +212,7 @@
 			>
 				<div class="flex flex-col gap-1.5">
 					<Label for="deletePassword">{t('user_confirm_password')}</Label>
-					<PasswordInput id="deletePassword" name="password" required />
+					<PasswordInput id="deletePassword" name="password" autocomplete="current-password" required />
 				</div>
 				{#if form?.deleteError}
 					<p class="text-sm text-destructive">{form.deleteError}</p>
