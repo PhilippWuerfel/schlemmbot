@@ -50,8 +50,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				heading: '6. KI-Rezepterstellung (Anthropic / Claude)',
 				body: [
 					'Wenn die Rezepterstellung oder der Chat genutzt wird, \u00fcbermitteln wir Vorratsdaten, Ern\u00e4hrungsvorlieben, Allergien, Prompts und Gespr\u00e4chsinhalte an Anthropic (ein US-Auftragsverarbeiter). Es gelten die EU-Standardvertragsklauseln.',
-					['Anthropic-Datenschutzerkl\u00e4rung: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }],
-					['Ohne gesetzten ', { code: 'ANTHROPIC_API_KEY' }, ' l\u00e4uft die App offline und sendet keine Daten an Anthropic.']
+					['Anthropic-Datenschutzerkl\u00e4rung: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
 				]
 			},
 			{
@@ -124,8 +123,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				heading: '6. AI recipe generation (Anthropic / Claude)',
 				body: [
 					'When recipe generation or chat is used, we transmit inventory, dietary preferences, allergies, prompts, and conversation content to Anthropic (a US-based processor). EU standard contractual clauses apply.',
-					['Anthropic privacy policy: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }],
-					['Without an ', { code: 'ANTHROPIC_API_KEY' }, ' set, the app runs offline and sends nothing to Anthropic.']
+					['Anthropic privacy policy: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
 				]
 			},
 			{
