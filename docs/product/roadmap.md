@@ -8,9 +8,9 @@ This roadmap is directional context, not a delivery commitment.
 
 
 ## Near-Term
-- inventory/ingredient management: simple ingredient parser (one text on which we extract Name, Quantity, Unit from), simple autocomplete based on typical ingredients, search
 - quantity scaling: increase/decrease ingredient quantity based on number of servings
 - CI/CD on VPS (6 vCore, 8 GB RAM, 240 GB SSD) through github actions inspired by the `vps-infra` repo
+- DB backup strategy: a shared `vps-infra` template (scheduled dump + retention), inherited per-project like the deploy scripts — not built in this repo
 
 ## Deferred
 
@@ -40,3 +40,6 @@ This roadmap is directional context, not a delivery commitment.
 - conversation on recipe detail view through hybrid interaction: portion scaling, AI substitution, freetext questions, conversation history per recipe
 - localization (English + German): typed message catalog, cookie/DB/Accept-Language locale
   resolution with SSR `<html lang>`, User-tab toggle, and locale-driven AI output — see ADR 0007
+- inventory/ingredient management: one smart text field (bilingual parser → name/quantity/unit
+  with live preview) + typo-tolerant autocomplete over a global BLS 4.0 reference table
+  (`pg_trgm`), linking pantry items to canonical ingredients — see ADR 0008

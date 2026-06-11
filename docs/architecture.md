@@ -59,20 +59,26 @@ Server-only modules under `src/lib/server/`:
 ```txt
 src/lib/server/
   db.ts              # re-export Prisma Next client (src/prisma/db.ts)
+  raw-db.ts          # raw pg.Pool escape hatch — pg_trgm SQL only (ADR 0008)
   models/            # per-contract-model data access (ORM queries, owner filters)
     recipe.ts
     inventory.ts
     userPreferences.ts
+    ingredient.ts    # global reference data — searchForTerm (pg_trgm); NOT owner-scoped (ADR 0008)
   auth/              # Better Auth wiring (instance, adapter, passkey plugin) — see ADR 0004
 src/lib/remote-functions/   # typed client↔server CRUD (query/command) — see ADR 0005
   inventory.remote.ts
   preferences.remote.ts
+  ingredient.remote.ts      # searchIngredients — session-gated, global (no owner check)
+tools/               # NON-RUNTIME dev/ETL tooling (Python); commits artifacts the app reads
+  bls-ingest/        # BLS 4.0 xlsx → committed bilingual ingredient seed JSON (ADR 0008)
 ```
 
 - **Routes, actions, and remote functions** resolve the session, then call `models/*` — not `db.orm` directly in route files.
 - **`models/<name>.ts`** maps to a Prisma Next contract model (e.g. `Recipe` → `models/recipe.ts`). Keep list/get/create/update/delete and owner-scoped filters here.
 - **Remote functions** (`src/lib/remote-functions/*.remote.ts`) are thin: validate input (shared Zod schema) → resolve session → call `models/*`. Owner scoping stays in the model. Used for submit-and-stay CRUD (inventory, preferences); auth stays on form actions.
 - **Shared DTOs** for loaders and UI live in `src/lib/<feature>/types.ts` (e.g. `src/lib/recipes/types.ts`), not in model modules, so `.svelte` files never import server code.
+- **Reference data is the one exception to owner scoping.** The global `Ingredient` table (BLS 4.0) is owned by no user; `searchIngredients` is session-gated but **not** owner-scoped. Its fuzzy search uses `pg_trgm` via a raw `pg.Pool` (`raw-db.ts`) — Prisma Next has no raw-SQL lane — confined to `models/ingredient.ts`. See ADR 0008. The non-runtime ETL that produces its seed lives in `tools/` (never imported by the app).
 
 ## Authentication And Sessions
 

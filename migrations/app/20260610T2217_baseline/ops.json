@@ -1,0 +1,1174 @@
+[
+  {
+    "id": "table.account",
+    "label": "Create table \"account\"",
+    "summary": "Creates table \"account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"account\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"account\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"account\"",
+        "sql": "CREATE TABLE \"public\".\"account\" (\n  \"accessToken\" text,\n  \"accessTokenExpiresAt\" timestamptz,\n  \"accountId\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"idToken\" text,\n  \"password\" text,\n  \"providerId\" text NOT NULL,\n  \"refreshToken\" text,\n  \"refreshTokenExpiresAt\" timestamptz,\n  \"scope\" text,\n  \"updatedAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"account\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"account\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.conversation",
+    "label": "Create table \"conversation\"",
+    "summary": "Creates table \"conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"conversation\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"conversation\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"conversation\"",
+        "sql": "CREATE TABLE \"public\".\"conversation\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"recipeId\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"conversation\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"conversation\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.ingredient",
+    "label": "Create table \"ingredient\"",
+    "summary": "Creates table \"ingredient\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ingredient"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ingredient\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"ingredient\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ingredient\"",
+        "sql": "CREATE TABLE \"public\".\"ingredient\" (\n  \"blsCode\" text NOT NULL,\n  \"blsGroup\" text,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"isRaw\" bool NOT NULL,\n  \"nameDe\" text NOT NULL,\n  \"nameEn\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ingredient\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"ingredient\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.inventoryItem",
+    "label": "Create table \"inventoryItem\"",
+    "summary": "Creates table \"inventoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "inventoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"inventoryItem\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"inventoryItem\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"inventoryItem\"",
+        "sql": "CREATE TABLE \"public\".\"inventoryItem\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"quantity\" float8,\n  \"unit\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"inventoryItem\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"inventoryItem\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.message",
+    "label": "Create table \"message\"",
+    "summary": "Creates table \"message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"message\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"message\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"message\"",
+        "sql": "CREATE TABLE \"public\".\"message\" (\n  \"content\" text NOT NULL,\n  \"conversationId\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"role\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"message\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"message\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.recipe",
+    "label": "Create table \"recipe\"",
+    "summary": "Creates table \"recipe\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "recipe"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"recipe\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"recipe\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"recipe\"",
+        "sql": "CREATE TABLE \"public\".\"recipe\" (\n  \"category\" text,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"prepMinutes\" int4,\n  \"servings\" int4 NOT NULL DEFAULT 2,\n  \"steps\" jsonb,\n  \"summary\" text,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"recipe\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"recipe\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.recipeIngredient",
+    "label": "Create table \"recipeIngredient\"",
+    "summary": "Creates table \"recipeIngredient\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "recipeIngredient"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"recipeIngredient\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"recipeIngredient\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"recipeIngredient\"",
+        "sql": "CREATE TABLE \"public\".\"recipeIngredient\" (\n  \"amount\" float8,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"position\" int4 NOT NULL DEFAULT 0,\n  \"recipeId\" text NOT NULL,\n  \"unit\" text,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"recipeIngredient\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"recipeIngredient\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.session",
+    "label": "Create table \"session\"",
+    "summary": "Creates table \"session\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "session"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"session\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"session\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"session\"",
+        "sql": "CREATE TABLE \"public\".\"session\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"ipAddress\" text,\n  \"token\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"userAgent\" text,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"session\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"session\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.user",
+    "label": "Create table \"user\"",
+    "summary": "Creates table \"user\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"user\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user\"",
+        "sql": "CREATE TABLE \"public\".\"user\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"email\" text NOT NULL,\n  \"emailVerified\" bool NOT NULL,\n  \"id\" text NOT NULL,\n  \"image\" text,\n  \"name\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL DEFAULT (now()),\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"user\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.userPreferences",
+    "label": "Create table \"userPreferences\"",
+    "summary": "Creates table \"userPreferences\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "userPreferences"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"userPreferences\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"userPreferences\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"userPreferences\"",
+        "sql": "CREATE TABLE \"public\".\"userPreferences\" (\n  \"allergies\" jsonb,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"dietary\" text,\n  \"householdSize\" int4,\n  \"id\" text NOT NULL,\n  \"language\" text,\n  \"timeBudget\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"userPreferences\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"userPreferences\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "table.verification",
+    "label": "Create table \"verification\"",
+    "summary": "Creates table \"verification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "verification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"verification\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"verification\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"verification\"",
+        "sql": "CREATE TABLE \"public\".\"verification\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"identifier\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"value\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"verification\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"verification\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "unique.conversation.conversation_userId_recipeId_key",
+    "label": "Add unique constraint on \"conversation\" (userId, recipeId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "conversation_userId_recipeId_key",
+        "table": "conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"conversation_userId_recipeId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_userId_recipeId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"conversation_userId_recipeId_key\"",
+        "sql": "ALTER TABLE \"public\".\"conversation\" ADD CONSTRAINT \"conversation_userId_recipeId_key\" UNIQUE (\"userId\", \"recipeId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"conversation_userId_recipeId_key\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_userId_recipeId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "unique.ingredient.ingredient_blsCode_key",
+    "label": "Add unique constraint on \"ingredient\" (blsCode)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ingredient_blsCode_key",
+        "table": "ingredient"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ingredient_blsCode_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'ingredient_blsCode_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"ingredient\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ingredient_blsCode_key\"",
+        "sql": "ALTER TABLE \"public\".\"ingredient\" ADD CONSTRAINT \"ingredient_blsCode_key\" UNIQUE (\"blsCode\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ingredient_blsCode_key\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'ingredient_blsCode_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"ingredient\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "unique.session.session_token_key",
+    "label": "Add unique constraint on \"session\" (token)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "session_token_key",
+        "table": "session"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"session_token_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'session_token_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"session\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"session_token_key\"",
+        "sql": "ALTER TABLE \"public\".\"session\" ADD CONSTRAINT \"session_token_key\" UNIQUE (\"token\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"session_token_key\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'session_token_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"session\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "unique.user.user_email_key",
+    "label": "Add unique constraint on \"user\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "user_email_key",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"user_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'user_email_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"user\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"user_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"user\" ADD CONSTRAINT \"user_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"user_email_key\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'user_email_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"user\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "unique.userPreferences.userPreferences_userId_key",
+    "label": "Add unique constraint on \"userPreferences\" (userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "userPreferences_userId_key",
+        "table": "userPreferences"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"userPreferences_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'userPreferences_userId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"userPreferences\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"userPreferences_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"userPreferences\" ADD CONSTRAINT \"userPreferences_userId_key\" UNIQUE (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"userPreferences_userId_key\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'userPreferences_userId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"userPreferences\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "index.account.account_userId_idx",
+    "label": "Create index \"account_userId_idx\" on \"account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "account_userId_idx",
+        "table": "account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"account_userId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"account_userId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"account_userId_idx\"",
+        "sql": "CREATE INDEX \"account_userId_idx\" ON \"public\".\"account\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"account_userId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"account_userId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.conversation.conversation_recipeId_idx",
+    "label": "Create index \"conversation_recipeId_idx\" on \"conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "conversation_recipeId_idx",
+        "table": "conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"conversation_recipeId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"conversation_recipeId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"conversation_recipeId_idx\"",
+        "sql": "CREATE INDEX \"conversation_recipeId_idx\" ON \"public\".\"conversation\" (\"recipeId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"conversation_recipeId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"conversation_recipeId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.conversation.conversation_userId_idx",
+    "label": "Create index \"conversation_userId_idx\" on \"conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "conversation_userId_idx",
+        "table": "conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"conversation_userId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"conversation_userId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"conversation_userId_idx\"",
+        "sql": "CREATE INDEX \"conversation_userId_idx\" ON \"public\".\"conversation\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"conversation_userId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"conversation_userId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.inventoryItem.inventoryItem_userId_idx",
+    "label": "Create index \"inventoryItem_userId_idx\" on \"inventoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "inventoryItem_userId_idx",
+        "table": "inventoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"inventoryItem_userId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"inventoryItem_userId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"inventoryItem_userId_idx\"",
+        "sql": "CREATE INDEX \"inventoryItem_userId_idx\" ON \"public\".\"inventoryItem\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"inventoryItem_userId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"inventoryItem_userId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.message.message_conversationId_idx",
+    "label": "Create index \"message_conversationId_idx\" on \"message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "message_conversationId_idx",
+        "table": "message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"message_conversationId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"message_conversationId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"message_conversationId_idx\"",
+        "sql": "CREATE INDEX \"message_conversationId_idx\" ON \"public\".\"message\" (\"conversationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"message_conversationId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"message_conversationId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.recipe.recipe_userId_idx",
+    "label": "Create index \"recipe_userId_idx\" on \"recipe\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "recipe_userId_idx",
+        "table": "recipe"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"recipe_userId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"recipe_userId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"recipe_userId_idx\"",
+        "sql": "CREATE INDEX \"recipe_userId_idx\" ON \"public\".\"recipe\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"recipe_userId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"recipe_userId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.recipeIngredient.recipeIngredient_recipeId_idx",
+    "label": "Create index \"recipeIngredient_recipeId_idx\" on \"recipeIngredient\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "recipeIngredient_recipeId_idx",
+        "table": "recipeIngredient"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"recipeIngredient_recipeId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"recipeIngredient_recipeId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"recipeIngredient_recipeId_idx\"",
+        "sql": "CREATE INDEX \"recipeIngredient_recipeId_idx\" ON \"public\".\"recipeIngredient\" (\"recipeId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"recipeIngredient_recipeId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"recipeIngredient_recipeId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.session.session_userId_idx",
+    "label": "Create index \"session_userId_idx\" on \"session\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "session_userId_idx",
+        "table": "session"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"session_userId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"session_userId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"session_userId_idx\"",
+        "sql": "CREATE INDEX \"session_userId_idx\" ON \"public\".\"session\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"session_userId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"session_userId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.userPreferences.userPreferences_userId_idx",
+    "label": "Create index \"userPreferences_userId_idx\" on \"userPreferences\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "userPreferences_userId_idx",
+        "table": "userPreferences"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"userPreferences_userId_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"userPreferences_userId_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"userPreferences_userId_idx\"",
+        "sql": "CREATE INDEX \"userPreferences_userId_idx\" ON \"public\".\"userPreferences\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"userPreferences_userId_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"userPreferences_userId_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "index.verification.verification_identifier_idx",
+    "label": "Create index \"verification_identifier_idx\" on \"verification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "verification_identifier_idx",
+        "table": "verification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"verification_identifier_idx\" does not exist",
+        "sql": "SELECT to_regclass('\"public\".\"verification_identifier_idx\"') IS NULL"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"verification_identifier_idx\"",
+        "sql": "CREATE INDEX \"verification_identifier_idx\" ON \"public\".\"verification\" (\"identifier\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"verification_identifier_idx\" exists",
+        "sql": "SELECT to_regclass('\"public\".\"verification_identifier_idx\"') IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.account.account_userId_fkey",
+    "label": "Add foreign key \"account_userId_fkey\" on \"account\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "account_userId_fkey",
+        "table": "account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"account_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'account_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"account\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"account_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"account\"\nADD CONSTRAINT \"account_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"account_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'account_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"account\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.conversation.conversation_userId_fkey",
+    "label": "Add foreign key \"conversation_userId_fkey\" on \"conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "conversation_userId_fkey",
+        "table": "conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"conversation_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"conversation_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"conversation\"\nADD CONSTRAINT \"conversation_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"conversation_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.conversation.conversation_recipeId_fkey",
+    "label": "Add foreign key \"conversation_recipeId_fkey\" on \"conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "conversation_recipeId_fkey",
+        "table": "conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"conversation_recipeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"conversation_recipeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"conversation\"\nADD CONSTRAINT \"conversation_recipeId_fkey\"\nFOREIGN KEY (\"recipeId\")\nREFERENCES \"public\".\"recipe\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"conversation_recipeId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.inventoryItem.inventoryItem_userId_fkey",
+    "label": "Add foreign key \"inventoryItem_userId_fkey\" on \"inventoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "inventoryItem_userId_fkey",
+        "table": "inventoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"inventoryItem_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'inventoryItem_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"inventoryItem\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"inventoryItem_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"inventoryItem\"\nADD CONSTRAINT \"inventoryItem_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"inventoryItem_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'inventoryItem_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"inventoryItem\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.message.message_conversationId_fkey",
+    "label": "Add foreign key \"message_conversationId_fkey\" on \"message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "message_conversationId_fkey",
+        "table": "message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"message_conversationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'message_conversationId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"message\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"message_conversationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"message\"\nADD CONSTRAINT \"message_conversationId_fkey\"\nFOREIGN KEY (\"conversationId\")\nREFERENCES \"public\".\"conversation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"message_conversationId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'message_conversationId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"message\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.recipe.recipe_userId_fkey",
+    "label": "Add foreign key \"recipe_userId_fkey\" on \"recipe\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "recipe_userId_fkey",
+        "table": "recipe"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"recipe_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipe_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipe\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"recipe_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"recipe\"\nADD CONSTRAINT \"recipe_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"recipe_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipe_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipe\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.recipeIngredient.recipeIngredient_recipeId_fkey",
+    "label": "Add foreign key \"recipeIngredient_recipeId_fkey\" on \"recipeIngredient\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "recipeIngredient_recipeId_fkey",
+        "table": "recipeIngredient"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"recipeIngredient_recipeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipeIngredient_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipeIngredient\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"recipeIngredient_recipeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"recipeIngredient\"\nADD CONSTRAINT \"recipeIngredient_recipeId_fkey\"\nFOREIGN KEY (\"recipeId\")\nREFERENCES \"public\".\"recipe\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"recipeIngredient_recipeId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipeIngredient_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipeIngredient\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.session.session_userId_fkey",
+    "label": "Add foreign key \"session_userId_fkey\" on \"session\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "session_userId_fkey",
+        "table": "session"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"session_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'session_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"session\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"session_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"session\"\nADD CONSTRAINT \"session_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"session_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'session_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"session\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.userPreferences.userPreferences_userId_fkey",
+    "label": "Add foreign key \"userPreferences_userId_fkey\" on \"userPreferences\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "userPreferences_userId_fkey",
+        "table": "userPreferences"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"userPreferences_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'userPreferences_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"userPreferences\"')\n)"
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"userPreferences_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"userPreferences\"\nADD CONSTRAINT \"userPreferences_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"userPreferences_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'userPreferences_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"userPreferences\"')\n)"
+      }
+    ]
+  },
+  {
+    "id": "extension.pg_trgm",
+    "label": "Create extension \"pg_trgm\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create extension \"pg_trgm\"",
+        "sql": "CREATE EXTENSION IF NOT EXISTS \"pg_trgm\""
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "index.ingredient.ingredient_nameDe_trgm_idx",
+    "label": "Create GIN trigram index on ingredient.nameDe",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "schema": "public",
+      "table": "ingredient"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create GIN trigram index on ingredient.nameDe",
+        "sql": "CREATE INDEX IF NOT EXISTS \"ingredient_nameDe_trgm_idx\" ON ingredient USING gin (\"nameDe\" gin_trgm_ops)"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "index.ingredient.ingredient_nameEn_trgm_idx",
+    "label": "Create GIN trigram index on ingredient.nameEn",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "schema": "public",
+      "table": "ingredient"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create GIN trigram index on ingredient.nameEn",
+        "sql": "CREATE INDEX IF NOT EXISTS \"ingredient_nameEn_trgm_idx\" ON ingredient USING gin (\"nameEn\" gin_trgm_ops)"
+      }
+    ],
+    "postcheck": []
+  }
+]

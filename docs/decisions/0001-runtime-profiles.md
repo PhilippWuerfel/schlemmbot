@@ -19,7 +19,7 @@ Support three runtime profiles:
 | ------------ | ------------------------------------ | ------------------------------- |
 | `production` | Hosted Postgres                      | Platform / ops                  |
 | `dev`        | Postgres in Docker                   | Developer (outside the app)     |
-| ``agent`     | `prisma dev` (PGlite, wire protocol) | `bun run db:agent` per worktree |
+| `agent`      | `prisma dev` (PGlite, wire protocol) **by default**; a **dedicated** per-worktree Docker Postgres when a feature needs Postgres capabilities PGlite lacks (separate from the `dev` instance) | `bun run db:agent` per worktree |
 
 
 `DATABASE_URL` is the single switch the application uses. Prisma Next connects via the Postgres wire protocol in all profiles.
@@ -29,17 +29,27 @@ Classic Prisma CLI (`prisma dev` from `@prisma/dev`) is a **development-only** t
 ## Hard Principles
 
 - logical schema and owner-check behavior are identical across profiles
-- agent mode must not require Docker or external SaaS for core development
-- each git worktree may run its own `prisma dev` instance with a unique name
+- agent mode defaults to zero-setup PGlite; it uses a dedicated per-worktree Docker Postgres only
+  when a feature needs a Postgres capability PGlite lacks. Never write parity workarounds for PGlite
+  gaps — feature correctness outranks zero-setup convenience.
+- each git worktree runs its own isolated, uniquely named database (`prisma dev`, or a dedicated
+  Docker Postgres distinct from the `dev` instance).
+- a worktree's Docker Postgres is ephemeral: on teardown, stop the container **and** delete its
+  volume (removing the container alone leaves the volume and its data); no orphaned containers,
+  volumes, or ports outlive the worktree.
 
 ## Current Defaults
 
 - `APP_ENV` documents the active profile (`production`, `dev`, `agent`)
 - agent helper: `scripts/agent-db.mjs` via `bun run db:agent`
-- dev Postgres: documented expectation; optional `docker-compose.yml` may be added later
+- dev Postgres: `docker-compose.yml` with `bun run db:docker`
+- production: VPS via `vps-infra` pattern — `docker-compose.prod.yml`, tag-triggered GitHub Actions, `prisma-next migrate` in post-deploy (see ADR 0009)
+- migrate-first is the path for all profiles (`bun run db:reset` for dev/agent; `migrate` at deploy for production)
 
 ## Open Change Points
 
 - exact Docker compose layout for `dev`
+- agent Docker Postgres mechanism (unique naming, port allocation, teardown of container + volume) —
+  designed when a feature first requires it; not built yet
 - preview/staging profile naming if hosting adds a fourth environment
 

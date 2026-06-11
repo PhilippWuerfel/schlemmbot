@@ -31,6 +31,7 @@ Classic Prisma (`prisma` CLI and `@prisma/dev`) is retained as a **development-o
 - Prisma Next over Postgres in production and dev
 - Prisma Next over the `prisma dev` URL in agent mode
 - contract emitted via `bun run contract:emit` (also run on `postinstall` when the app exists)
+- `prisma-next` CLI runs `migrate` at deploy inside the prod image (ADR 0009); classic `prisma` remains dev-only
 
 ## Open Change Points
 

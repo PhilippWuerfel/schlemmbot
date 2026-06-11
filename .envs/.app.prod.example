@@ -1,0 +1,9 @@
+APP_ENV=production
+DATABASE_URL=postgresql://schlemmbot:CHANGEME@db:5432/schlemmbot
+BETTER_AUTH_SECRET=CHANGEME
+BETTER_AUTH_URL=https://schlemmbot.example.com
+
+# AI cooking companion (optional — mock fallback when unset)
+# ANTHROPIC_API_KEY=sk-ant-...
+# AI_RECIPE_MODEL=claude-sonnet-4-6
+# AI_CHAT_MODEL=claude-haiku-4-5

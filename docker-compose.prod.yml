@@ -1,0 +1,129 @@
+# Production stack.
+#
+# IMPORTANT: `docker compose --env-file .envs/.compose.prod -f docker-compose.prod.yml ...`
+# is mandatory at `up` time. The Traefik labels below contain ${APP_DOMAIN}
+# substitution. Compose resolves it only when --env-file is passed. Without it,
+# labels resolve to blanks and routing silently breaks.
+#
+# Runtime container env is loaded via env_file: directives, which is independent
+# from --env-file (compose-level vs container-level).
+
+name: schlemmbot
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    image: schlemmbot-app:latest
+    env_file:
+      - .envs/.app.prod
+      - .envs/.postgres.prod
+    depends_on:
+      db:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.schlemmbot-app.loadbalancer.server.port=3000
+      - traefik.http.routers.schlemmbot-app.rule=Host(`${APP_DOMAIN}`)
+      - traefik.http.routers.schlemmbot-app.entrypoints=web
+      # Redirect plain HTTP to HTTPS (verify the shared Traefik has no global
+      # redirect; this is harmless if it does).
+      - traefik.http.routers.schlemmbot-app.middlewares=schlemmbot-https-redirect
+      - traefik.http.middlewares.schlemmbot-https-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.schlemmbot-https-redirect.redirectscheme.permanent=true
+      - traefik.http.routers.schlemmbot-app-secure.rule=Host(`${APP_DOMAIN}`)
+      - traefik.http.routers.schlemmbot-app-secure.entrypoints=websecure
+      - traefik.http.routers.schlemmbot-app-secure.tls.certresolver=letsencrypt
+    networks:
+      - proxy
+      - default
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # Pre-app one-shots, ordered db -> migrate -> seed -> app (ADR 0009). A non-zero
+  # exit stops the chain, so app never starts and `up` fails loudly.
+  migrate:
+    build:
+      context: .
+      target: migrate
+    image: schlemmbot-migrate:latest
+    env_file:
+      - .envs/.app.prod
+      - .envs/.postgres.prod
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["bunx", "prisma-next", "migrate"]
+    restart: "no"
+    networks:
+      - default
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # Idempotent reference-data seed (BLS ingredients). Separate image with the seed
+  # deps the app image doesn't carry.
+  seed:
+    build:
+      context: .
+      target: seed
+    image: schlemmbot-seed:latest
+    env_file:
+      - .envs/.app.prod
+      - .envs/.postgres.prod
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["bun", "run", "db:seed:ingredients"]
+    restart: "no"
+    networks:
+      - default
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  db:
+    image: postgres:17-alpine
+    env_file:
+      - .envs/.postgres.prod
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  pgdata:

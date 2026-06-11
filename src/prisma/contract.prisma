@@ -82,6 +82,23 @@ model InventoryItem {
   @@index([userId])
 }
 
+// Global ingredient reference data (ADR 0008): the Bundeslebensmittelschlüssel
+// 4.0 base pool, seeded from tools/bls-ingest. Owned by NO user — the one table
+// that is not user-scoped. Names only; no nutrition/embeddings (MVP). Fuzzy
+// autocomplete runs on a pg_trgm GIN index over nameDe/nameEn provisioned by the
+// baseline migration. Pure reference data: no relation into user-owned tables.
+model Ingredient {
+  id        String   @id
+  blsCode   String   @unique
+  nameDe    String
+  nameEn    String
+  // no @default(false): prisma-next drops a false literal on emit (same as
+  // User.emailVerified). The seed always sets isRaw explicitly.
+  isRaw     Boolean
+  blsGroup  String?
+  createdAt DateTime @default(now())
+}
+
 // --- Better Auth (ADR 0004) ---
 // Transcribed from Better Auth's `getAuthTables({ emailAndPassword })` — do NOT
 // rename fields (the adapter maps 1:1). Better Auth owns createdAt/updatedAt, so

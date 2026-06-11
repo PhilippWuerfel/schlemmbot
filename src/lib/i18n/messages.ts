@@ -86,6 +86,17 @@ const en = {
 	form_unit: 'Unit',
 	form_quantity_nan: 'Quantity must be a number.',
 
+	// Inventory smart input (ADR 0008)
+	inventory_smart_label: 'Quick add',
+	inventory_smart_placeholder: 'e.g. 500 ml olive oil',
+	inventory_smart_hint: 'Type amount, unit and name together — we split it.',
+	inventory_smart_searching: 'Searching…',
+	inventory_smart_no_matches: 'No matching ingredients',
+
+	// Attribution (CC BY 4.0)
+	credits_ingredient_data:
+		'Ingredient data: Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut, CC BY 4.0.',
+
 	// Preferences form
 	pref_dietary: 'Dietary preference',
 	pref_no_preference: 'No preference',
@@ -249,6 +260,17 @@ const de: Record<MessageKey, string> = {
 	form_quantity: 'Menge',
 	form_unit: 'Einheit',
 	form_quantity_nan: 'Menge muss eine Zahl sein.',
+
+	// Inventory smart input (ADR 0008)
+	inventory_smart_label: 'Schnell hinzufügen',
+	inventory_smart_placeholder: 'z. B. 500 ml Olivenöl',
+	inventory_smart_hint: 'Menge, Einheit und Name zusammen eingeben — wir trennen es.',
+	inventory_smart_searching: 'Suche…',
+	inventory_smart_no_matches: 'Keine passenden Zutaten',
+
+	// Attribution (CC BY 4.0)
+	credits_ingredient_data:
+		'Zutatendaten: Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut, CC BY 4.0.',
 
 	// Preferences form
 	pref_dietary: 'Ernährungsweise',

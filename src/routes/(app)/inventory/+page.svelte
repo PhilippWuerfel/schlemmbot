@@ -4,6 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Pencil, Trash2 } from '@lucide/svelte';
 	import InventoryForm from '$lib/inventory/InventoryForm.svelte';
+	import SmartIngredientInput from '$lib/inventory/SmartIngredientInput.svelte';
 	import type { InventoryItemDto } from '$lib/inventory/types';
 	import { formatQuantity } from '$lib/format';
 	import { useI18n } from '$lib/i18n/context.svelte';
@@ -26,12 +27,13 @@
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
 	<h1 class="text-2xl font-semibold">{t('inventory_title')}</h1>
 
-	<Card.Root>
+	<!-- overflow-visible so the autocomplete dropdown isn't clipped by the card -->
+	<Card.Root class="overflow-visible">
 		<Card.Header>
 			<Card.Title>{t('inventory_add_item')}</Card.Title>
 		</Card.Header>
 		<Card.Content>
-			<InventoryForm
+			<SmartIngredientInput
 				submitLabel={t('inventory_add_item_button')}
 				onsubmit={async (values) => {
 					await addInventoryItem(values);

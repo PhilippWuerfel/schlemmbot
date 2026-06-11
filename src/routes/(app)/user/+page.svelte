@@ -157,4 +157,6 @@
 			</form>
 		</Card.Content>
 	</Card.Root>
+
+	<p class="text-muted-foreground text-center text-xs">{t('credits_ingredient_data')}</p>
 </div>
