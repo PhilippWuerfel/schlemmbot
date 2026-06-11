@@ -9,7 +9,7 @@ export interface PrivacyDoc {
 
 export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 	de: {
-		title: 'Datenschutzerkl\u00e4rung',
+		title: 'Datenschutzerklärung',
 		updated: 'Stand: Juni 2026',
 		sections: [
 			{
@@ -25,7 +25,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '2. Konto und Registrierung',
 				body: [
-					'Bei der Registrierung speichern wir: E-Mail-Adresse, Name und ein gehashtes Passwort (Better Auth). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserf\u00fcllung).'
+					'Bei der Registrierung speichern wir: E-Mail-Adresse, Name und ein gehashtes Passwort (Better Auth). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung).'
 				]
 			},
 			{
@@ -35,48 +35,73 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				]
 			},
 			{
-				heading: '4. Einstellungen einschlie\u00dflich Allergien',
+				heading: '4. Server-Logfiles',
 				body: [
-					'Wir speichern Ern\u00e4hrungsvorlieben, Allergien (Art. 9 Gesundheitsdaten), Haushaltsgr\u00f6\u00dfe, Zeitbudget und Spracheinstellung. Rechtsgrundlage: Art. 9 Abs. 2 lit. a DSGVO (ausdr\u00fcckliche Einwilligung) sowie Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden verwendet, um Rezeptvorschl\u00e4ge zu personalisieren.'
+					'Beim Aufruf der App werden automatisch Zugriffsdaten in Server-Logfiles gespeichert: IP-Adresse, Datum und Uhrzeit des Zugriffs, die aufgerufene Ressource, die übertragene Datenmenge sowie User-Agent (Browser und Betriebssystem). Diese Daten dienen dem sicheren und stabilen Betrieb sowie der Erkennung und Abwehr von Angriffen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse). Die Logfiles werden gelöscht, sobald sie für diese Zwecke nicht mehr erforderlich sind, spätestens nach 14 Tagen.'
 				]
 			},
 			{
-				heading: '5. Nutzerinhalte',
+				heading: '5. Einstellungen einschließlich Allergien',
 				body: [
-					'Rezepte, Vorratseintr\u00e4ge und Rezept-Chat-Nachrichten werden in unserer Postgres-Datenbank gespeichert und mit dem Konto gel\u00f6scht.'
+					'Wir speichern Ernährungsvorlieben, Allergien (Art. 9 Gesundheitsdaten), Haushaltsgröße, Zeitbudget und Spracheinstellung. Rechtsgrundlage: Art. 9 Abs. 2 lit. a DSGVO (ausdrückliche Einwilligung) sowie Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden verwendet, um Rezeptvorschläge zu personalisieren.',
+					'Die Angabe dieser Daten – einschließlich der Allergien – ist freiwillig und optional. Ohne sie ist die App nutzbar; die Rezeptvorschläge sind dann jedoch weniger personalisiert. Angaben können jederzeit in den Einstellungen geändert oder gelöscht werden.'
 				]
 			},
 			{
-				heading: '6. KI-Rezepterstellung (Anthropic / Claude)',
+				heading: '6. Nutzerinhalte',
 				body: [
-					'Wenn die Rezepterstellung oder der Chat genutzt wird, \u00fcbermitteln wir Vorratsdaten, Ern\u00e4hrungsvorlieben, Allergien, Prompts und Gespr\u00e4chsinhalte an Anthropic (ein US-Auftragsverarbeiter). Es gelten die EU-Standardvertragsklauseln.',
-					['Anthropic-Datenschutzerkl\u00e4rung: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
+					'Rezepte, Vorratseinträge und Rezept-Chat-Nachrichten werden in unserer Postgres-Datenbank gespeichert und mit dem Konto gelöscht.'
 				]
 			},
 			{
-				heading: '7. Cookies und Speicherung',
+				heading: '7. KI-Rezepterstellung (Anthropic / Claude)',
 				body: [
-					['Wir verwenden zwei technisch notwendige Cookies: ein Session-Cookie (Better Auth, Authentifizierung) und ein ', { code: 'locale' }, '-Cookie (ca. 1 Jahr, Spracheinstellung). Beide sind f\u00fcr den Betrieb der App erforderlich, daher ist kein Consent-Banner n\u00f6tig.'],
+					'Wenn die Rezepterstellung oder der Chat genutzt wird, übermitteln wir Vorratsdaten, Ernährungsvorlieben, Allergien, Prompts und Gesprächsinhalte an Anthropic (ein US-Auftragsverarbeiter). Mit Anthropic besteht ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO; für die Übermittlung in die USA gelten die EU-Standardvertragsklauseln.',
+					'Es findet keine automatisierte Entscheidungsfindung mit rechtlicher Wirkung oder ähnlich erheblicher Beeinträchtigung im Sinne von Art. 22 DSGVO statt; die Rezeptvorschläge sind unverbindliche Empfehlungen.',
+					['Anthropic-Datenschutzerklärung: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
+				]
+			},
+			{
+				heading: '8. Cookies und Speicherung',
+				body: [
+					['Wir verwenden zwei technisch notwendige Cookies: ein Session-Cookie (Better Auth, Authentifizierung) und ein ', { code: 'locale' }, '-Cookie (ca. 1 Jahr, Spracheinstellung). Beide sind für den Betrieb der App erforderlich, daher ist kein Consent-Banner nötig.'],
 					'Es findet kein Tracking und keine Analyse statt.'
 				]
 			},
 			{
-				heading: '8. Keine E-Mails',
+				heading: '9. Keine E-Mails',
 				body: [
-					'Die App versendet keine Verifizierungs-, Marketing- oder Passwort-Zur\u00fccksetzen-E-Mails.'
+					'Die App versendet keine Verifizierungs-, Marketing- oder Passwort-Zurücksetzen-E-Mails.'
 				]
 			},
 			{
-				heading: '9. Hosting',
+				heading: '10. Hosting',
 				body: [
-					'Die App wird auf einem selbst betriebenen Server (Docker/Postgres) innerhalb der EU gehostet.'
+					'Die App läuft auf einem von uns selbst verwalteten Server (Docker/Postgres), der bei der IONOS SE (Elgendorfer Straße 57, 56410 Montabaur) in einem Rechenzentrum in Deutschland gehostet wird. IONOS stellt die Infrastruktur bereit und verarbeitet personenbezogene Daten ausschließlich in unserem Auftrag; es besteht ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an sicherem und zuverlässigem Betrieb).',
+					['Weitere Informationen: ', { text: 'ionos.de', href: 'https://www.ionos.de/' }]
 				]
 			},
 			{
-				heading: '10. Ihre Rechte',
+				heading: '11. Speicherdauer',
 				body: [
-					'Sie haben das Recht auf Auskunft, Berichtigung, L\u00f6schung, Daten\u00fcbertragbarkeit, Widerspruch und Beschwerde bei einer Aufsichtsbeh\u00f6rde.',
-					'Die Selbstbedienungskonto-L\u00f6schung auf der Profil-Seite l\u00f6scht s\u00e4mtliche personenbezogenen Daten per Kaskade.'
+					'Wir speichern personenbezogene Daten nur so lange, wie es für die genannten Zwecke erforderlich ist:',
+					{
+						list: [
+							'Konto- und Profildaten einschließlich Einstellungen und Allergien: bis zur Löschung des Kontos.',
+							'Nutzerinhalte (Rezepte, Vorrat, Chat-Nachrichten): bis zur Löschung durch dich, spätestens bis zur Löschung des Kontos.',
+							'Sitzungsdaten (IP-Adresse, User-Agent): bis zum Ablauf oder zur Beendigung der Sitzung.',
+							'Server-Logfiles: spätestens nach 14 Tagen.'
+						]
+					},
+					'Bei Löschung des Kontos werden alle zugehörigen personenbezogenen Daten per Kaskade gelöscht.'
+				]
+			},
+			{
+				heading: '12. Ihre Rechte',
+				body: [
+					'Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Aufsichtsbehörde.',
+					'Soweit die Verarbeitung auf Ihrer Einwilligung beruht (insbesondere bei Gesundheitsdaten wie Allergien, Art. 9 Abs. 2 lit. a DSGVO), können Sie diese jederzeit mit Wirkung für die Zukunft widerrufen. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt davon unberührt. Den Widerruf können Sie z. B. durch Löschen der betreffenden Angaben in den Einstellungen oder durch Löschen Ihres Kontos ausüben.',
+					'Die Selbstbedienungskonto-Löschung auf der Profil-Seite löscht sämtliche personenbezogenen Daten per Kaskade.'
 				]
 			}
 		]
@@ -108,47 +133,72 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				]
 			},
 			{
-				heading: '4. Preferences including allergies',
+				heading: '4. Server log files',
 				body: [
-					'We store dietary preferences, allergies (Art. 9 health data), household size, time budget, and language setting. Legal basis: Art. 9(2)(a) GDPR (explicit consent) and Art. 6(1)(b) GDPR. The data is used to personalise recipe suggestions.'
+					'When the app is accessed, the server automatically stores access data in server log files: IP address, date and time of access, the requested resource, the amount of data transferred, and the user agent (browser and operating system). This data serves the secure and stable operation of the service and the detection and prevention of attacks. Legal basis: Art. 6(1)(f) GDPR (legitimate interest). Log files are deleted once they are no longer needed for these purposes, at the latest after 14 days.'
 				]
 			},
 			{
-				heading: '5. User content',
+				heading: '5. Preferences including allergies',
+				body: [
+					'We store dietary preferences, allergies (Art. 9 health data), household size, time budget, and language setting. Legal basis: Art. 9(2)(a) GDPR (explicit consent) and Art. 6(1)(b) GDPR. The data is used to personalise recipe suggestions.',
+					'Providing this data — including allergies — is voluntary and optional. The app works without it; recipe suggestions are then simply less personalised. You can change or delete these entries at any time in your settings.'
+				]
+			},
+			{
+				heading: '6. User content',
 				body: [
 					'Recipes, inventory items, and recipe-chat messages are stored in our Postgres database and deleted with the account.'
 				]
 			},
 			{
-				heading: '6. AI recipe generation (Anthropic / Claude)',
+				heading: '7. AI recipe generation (Anthropic / Claude)',
 				body: [
-					'When recipe generation or chat is used, we transmit inventory, dietary preferences, allergies, prompts, and conversation content to Anthropic (a US-based processor). EU standard contractual clauses apply.',
+					'When recipe generation or chat is used, we transmit inventory, dietary preferences, allergies, prompts, and conversation content to Anthropic (a US-based processor). A data processing agreement under Art. 28 GDPR is in place with Anthropic; the EU standard contractual clauses apply to the transfer to the USA.',
+					'There is no automated decision-making producing legal effects or similarly significant effects within the meaning of Art. 22 GDPR; recipe suggestions are non-binding recommendations.',
 					['Anthropic privacy policy: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
 				]
 			},
 			{
-				heading: '7. Cookies and storage',
+				heading: '8. Cookies and storage',
 				body: [
 					['We use two technically necessary cookies: a session cookie (Better Auth, authentication) and a ', { code: 'locale' }, ' cookie (~1 year, language preference). Both are required for the app to function, so no consent banner is needed.'],
 					'There is no tracking or analytics.'
 				]
 			},
 			{
-				heading: '8. No emails',
+				heading: '9. No emails',
 				body: [
 					'The app sends no verification, marketing, or password-reset emails.'
 				]
 			},
 			{
-				heading: '9. Hosting',
+				heading: '10. Hosting',
 				body: [
-					'The app is hosted on a self-operated server (Docker/Postgres) within the EU.'
+					'The app runs on a server we manage ourselves (Docker/Postgres), hosted by IONOS SE (Elgendorfer Straße 57, 56410 Montabaur, Germany) in a data centre in Germany. IONOS provides the infrastructure and processes personal data exclusively on our behalf; a data processing agreement under Art. 28 GDPR is in place. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in secure and reliable operation).',
+					['More information: ', { text: 'ionos.de', href: 'https://www.ionos.de/' }]
 				]
 			},
 			{
-				heading: '10. Your rights',
+				heading: '11. Storage period',
 				body: [
-					'You have the right to access, rectification, erasure, data portability, objection, and to lodge a complaint with a supervisory authority.',
+					'We store personal data only for as long as necessary for the stated purposes:',
+					{
+						list: [
+							'Account and profile data including settings and allergies: until the account is deleted.',
+							'User content (recipes, inventory, chat messages): until you delete it, at the latest until the account is deleted.',
+							'Session data (IP address, user agent): until the session expires or ends.',
+							'Server log files: at the latest after 14 days.'
+						]
+					},
+					'When the account is deleted, all associated personal data is deleted by cascade.'
+				]
+			},
+			{
+				heading: '12. Your rights',
+				body: [
+					'You have the right to access, rectification, erasure, restriction of processing, data portability, and objection, as well as the right to lodge a complaint with a supervisory authority.',
+					'Where processing is based on your consent (in particular for health data such as allergies, Art. 9(2)(a) GDPR), you can withdraw it at any time with effect for the future. The lawfulness of processing carried out before the withdrawal remains unaffected. You can exercise the withdrawal, for example, by deleting the relevant entries in your settings or by deleting your account.',
 					'Self-service account deletion on the User page cascades all personal data.'
 				]
 			}
