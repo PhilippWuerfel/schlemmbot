@@ -3,8 +3,8 @@
 ## Status
 
 Accepted (2026-06-10). Amended (2026-06-11): migrate/seed moved from post-deploy to pre-app
-one-shots; image split into runtime/migrate/seed; readiness `/healthz`; non-root + redirect +
-log rotation; floating tags with per-deploy pulls. Implements the plan
+one-shots; image split into runtime/migrate/seed; readiness `/healthz`; non-root + log rotation;
+floating tags with per-deploy pulls. Implements the plan
 [`../plans/2026-06-10-migration-hardening-and-vps-deploy.md`](../plans/2026-06-10-migration-hardening-and-vps-deploy.md).
 Builds on the runtime profiles from [`0001-runtime-profiles.md`](./0001-runtime-profiles.md),
 the ORM choice from [`0003-prisma-next-orm.md`](./0003-prisma-next-orm.md),
@@ -46,10 +46,12 @@ inputs.
 container HEALTHCHECK and `deploy.sh` gate fail on an unreachable/unmigrated DB instead of reporting
 healthy.
 
-**Hardening.** Containers run as the non-root `bun` user. HTTP redirects to HTTPS on the `web`
-router. `json-file` log rotation (10m × 3) on `app`/`db`. Base images use floating tags (not
-digest-pinned); `deploy.sh` does `build --pull` + `pull --ignore-buildable` each deploy to pick up
-security patches, falling back to cache on failure.
+**Hardening.** Containers run as the non-root `bun` user. `json-file` log rotation (10m × 3) on
+`app`/`db`. Base images use floating tags (not digest-pinned); `deploy.sh` does `build --pull` +
+`pull --ignore-buildable` each deploy to pick up security patches, falling back to cache on failure.
+HTTP→HTTPS redirect is handled globally by the shared `vps-infra` Traefik (`web`→`websecure`
+entrypoint redirect), so the app only declares its `web`/`websecure` routers — no per-app middleware
+(matches PHD and the `dozzle` reference).
 
 **`pg_trgm` in the baseline migration.** The extension and GIN trigram indexes ride the
 `null→contract` baseline edge because Prisma Next 0.13 rejects standalone same-hash migrations

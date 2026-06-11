@@ -44,11 +44,19 @@ sudo chown root:root /opt/deployment-scripts/schlemmbot/*.sh
 sudo chmod 755 /opt/deployment-scripts/schlemmbot/*.sh
 ```
 
-Add the sudoers entry for `github-actions` to run `deploy.sh` and `post-deploy.sh` as root:
+The VPS-wide wildcard sudoers from `VPS_SETUP_GUIDE.md` §10.3
+(`/opt/deployment-scripts/*/…`) already covers schlemmbot — **no per-project entry needed**. Only
+if you skipped the wildcard, add:
 
 ```
 github-actions ALL=(root) NOPASSWD: /opt/deployment-scripts/schlemmbot/deploy.sh *, /opt/deployment-scripts/schlemmbot/post-deploy.sh *
 ```
+
+`pre-deploy.sh` is intentionally absent from sudoers. The script file is `root`-owned but mode `755`
+(world-executable), so `github-actions` can run it **directly, without `sudo`** — the process then
+runs *as* `github-actions`, doing only `git` work in `/opt/apps/schlemmbot` (which `github-actions`
+owns) and no Docker, so it needs no root. `deploy.sh`/`post-deploy.sh` are the same `755` root files
+but talk to the Docker socket, which is why *they* need `sudo`.
 
 ## 5. GitHub secrets
 
