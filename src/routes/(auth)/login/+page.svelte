@@ -50,6 +50,7 @@
 	<Card.Content>
 		<form
 			method="post"
+			novalidate
 			use:enhance={({ cancel }) => {
 				touched = { email: true, password: true };
 				compute();
