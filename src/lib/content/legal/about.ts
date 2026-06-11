@@ -1,8 +1,9 @@
 import type { Locale } from '$lib/i18n/locales';
+import type { Section } from './types';
 
 export interface AboutDoc {
 	title: string;
-	sections: { heading: string; body: string[] }[];
+	sections: Section[];
 	contactLine: string;
 }
 

@@ -1,8 +1,10 @@
 import { operator } from './operator';
+import type { Section } from './types';
 
 export interface ImprintDoc {
 	title: string;
-	sections: { heading: string; body: string[] }[];
+	sections: Section[];
+	note: string;
 }
 
 export const imprint: { de: ImprintDoc; en: ImprintDoc } = {
@@ -44,7 +46,8 @@ export const imprint: { de: ImprintDoc; en: ImprintDoc } = {
 					'Die durch den Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielf\u00e4ltigung, Bearbeitung, Verbreitung und jede Art der Verwertung au\u00dferhalb der Grenzen des Urheberrechtes bed\u00fcrfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.'
 				]
 			}
-		]
+		],
+		note: 'Dieses Impressum gilt für das private Projekt "SCHLEMMERai" von Philipp Würfel.'
 	},
 	en: {
 		title: 'Imprint (Impressum)',
@@ -84,6 +87,7 @@ export const imprint: { de: ImprintDoc; en: ImprintDoc } = {
 					'The content and works created by the site operator on these pages are subject to German copyright law. Reproduction, editing, distribution, or any form of commercialisation beyond the limits of copyright law requires the written consent of the respective author or creator.'
 				]
 			}
-		]
+		],
+		note: 'This imprint applies to the private project "SCHLEMMERai" by Philipp Würfel.'
 	}
 };
