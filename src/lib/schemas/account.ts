@@ -2,13 +2,21 @@ import { z } from 'zod';
 
 /**
  * Input validator for the change-password form action — one schema as the
- * source of truth for the field rules, matching the inventory/preferences
- * pattern. The 8-char minimum mirrors the `minlength` on the form input.
+ * source of truth for the field rules. Messages are i18n keys (like login/
+ * register), so the client localizes them with `t()` and the server with
+ * `translate()`. The 8-char minimum mirrors the `minlength` on the form input;
+ * the confirm field guards against a typo silently changing the password.
  */
-export const changePasswordInput = z.object({
-	currentPassword: z.string().min(1, 'Current password is required.'),
-	newPassword: z.string().min(8, 'New password must be at least 8 characters.')
-});
+export const changePasswordInput = z
+	.object({
+		currentPassword: z.string().min(1, 'auth_password_required'),
+		newPassword: z.string().min(8, 'auth_password_too_short'),
+		confirmPassword: z.string()
+	})
+	.refine((d) => d.newPassword === d.confirmPassword, {
+		message: 'auth_passwords_no_match',
+		path: ['confirmPassword']
+	});
 
 export type ChangePasswordInput = z.infer<typeof changePasswordInput>;
 
