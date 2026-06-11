@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { BRAND } from '$lib/brand';
 	import { useI18n } from '$lib/i18n/context.svelte';
+	import Footer from '$lib/components/Footer.svelte';
 	import type { Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -16,4 +17,5 @@
 	<div class="w-full max-w-sm">
 		{@render children()}
 	</div>
+	<Footer />
 </div>

@@ -244,5 +244,16 @@
 		</Card.Content>
 	</Card.Root>
 
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>{t('user_legal')}</Card.Title>
+		</Card.Header>
+		<Card.Content class="flex flex-col gap-2">
+			<a href="/about" class="text-sm text-muted-foreground hover:text-foreground">{t('footer_about')}</a>
+			<a href="/imprint" class="text-sm text-muted-foreground hover:text-foreground">{t('footer_imprint')}</a>
+			<a href="/privacy" class="text-sm text-muted-foreground hover:text-foreground">{t('footer_privacy')}</a>
+		</Card.Content>
+	</Card.Root>
+
 	<p class="text-muted-foreground text-center text-xs">{t('credits_ingredient_data')}</p>
 </div>

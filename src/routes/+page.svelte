@@ -2,6 +2,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { BRAND } from '$lib/brand';
 	import { useI18n } from '$lib/i18n/context.svelte';
+	import Footer from '$lib/components/Footer.svelte';
 
 	const { t } = useI18n();
 </script>
@@ -15,4 +16,5 @@
 		<Button href="/login" class="h-11 w-full">{t('login_title')}</Button>
 		<Button href="/register" variant="secondary" class="h-11 w-full">{t('register_title')}</Button>
 	</div>
+	<Footer />
 </main>
