@@ -105,7 +105,5 @@ git tag v0.1.1-rollback v0.1.0
 git push origin v0.1.1-rollback
 ```
 
-DB migrations are **forward-only**. For destructive schema changes:
-1. Back up the database before deploy (`docker compose exec db pg_dump ...`)
-2. Use keep/backfill/drop patterns across two migrations
-3. If a migration fails, restore from backup
+DB migrations are **forward-only**. Make destructive schema changes with keep/backfill/drop
+patterns across two migrations.

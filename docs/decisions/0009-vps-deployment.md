@@ -65,7 +65,7 @@ silently breaks (PHD's documented trap).
 - Production deploy is: push a `v*` tag → GitHub Actions SSHes three scripts → app is live.
 - `migrate` and `seed` run as pre-app one-shots; `app` only starts once they succeed. No
   runtime-apply. `migrate`/`seed` containers show `Exited (0)` on a healthy stack.
-- Forward-only migrations; destructive schema changes need keep/backfill/drop or backup+restore.
+- Forward-only migrations; destructive schema changes need keep/backfill/drop.
 - The `prisma-next` CLI ships in the `migrate` image (dev deps not pruned); the app image is lean.
 - post-deploy.sh no longer migrates/seeds — it only verifies `/healthz`, prunes, and reports.
 

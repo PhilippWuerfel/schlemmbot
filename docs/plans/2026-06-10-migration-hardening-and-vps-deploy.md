@@ -356,8 +356,7 @@ Checklist (from `VPS_SETUP_GUIDE.md` §12, adapted):
    compare).
 6. **First deploy:** push a `v0.1.0` tag (or `workflow_dispatch`); watch the Action; confirm
    `migrate` ran, ingredients seeded, `/healthz` 200, Traefik route live (`curl -I https://${APP_DOMAIN}`).
-7. **Rollback note:** redeploy a prior tag; DB migrations are forward-only (document the
-   restore-from-backup path for destructive changes).
+7. **Rollback note:** redeploy a prior tag; DB migrations are forward-only.
 
 **Manual test:** first tagged deploy reaches a green app over HTTPS with working auth + ingredient
 search.
@@ -383,7 +382,7 @@ search.
   the CLI + migration packages; the Dockerfile keeps both. If `exec` timing races the app boot, switch
   to `docker compose run --rm app bunx prisma-next migrate` (one-shot) before health checks.
 - **Forward-only migrations** — no down-migrations; destructive schema changes need the
-  keep/backfill/drop or `rawSql RENAME` pattern (migrations skill) + a DB backup before deploy.
+  keep/backfill/drop or `rawSql RENAME` pattern (migrations skill).
 
 ## Out of scope (deferred, per brief gaps that aren't needed for "simple stable deploy")
 

@@ -10,6 +10,7 @@ This roadmap is directional context, not a delivery commitment.
 ## Near-Term
 - quantity scaling: increase/decrease ingredient quantity based on number of servings
 - CI/CD on VPS (6 vCore, 8 GB RAM, 240 GB SSD) through github actions inspired by the `vps-infra` repo
+- DB backup strategy: a shared `vps-infra` template (scheduled dump + retention), inherited per-project like the deploy scripts — not built in this repo
 
 ## Deferred
 
