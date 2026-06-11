@@ -83,8 +83,9 @@ git push origin v0.1.0
 
 Watch the Action run. Confirm:
 - `pre-deploy.sh` checks out the tag and validates files
-- `deploy.sh` builds and starts containers, health checks pass
-- `post-deploy.sh` runs `prisma-next migrate`, seeds ingredients, `/healthz` returns 200
+- `deploy.sh` builds and starts containers, health checks pass. The `migrate` and `seed`
+  one-shots run before `app` and end as `Exited (0)` — that is expected, not a crash.
+- `post-deploy.sh` verifies `/healthz` returns 200, prunes images, reports status
 
 Verify end-to-end:
 
