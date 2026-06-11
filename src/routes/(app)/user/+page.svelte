@@ -2,14 +2,16 @@
 	import type { PageProps } from './$types';
 	import { enhance } from '$app/forms';
 	import * as Card from '$lib/components/ui/card';
-	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import { Separator } from '$lib/components/ui/separator';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import * as Select from '$lib/components/ui/select';
 	import PreferencesForm from '$lib/preferences/PreferencesForm.svelte';
+	import PasswordInput from '$lib/auth/PasswordInput.svelte';
+	import { changePasswordInput } from '$lib/schemas/account';
 	import { useI18n } from '$lib/i18n/context.svelte';
+	import type { MessageKey } from '$lib/i18n/messages';
 	import { LOCALES, LOCALE_LABELS, isLocale } from '$lib/i18n/locales';
 	import { setLanguage } from '$lib/remote-functions/preferences.remote';
 
@@ -18,6 +20,40 @@
 	const i18n = useI18n();
 	const { t } = i18n;
 	let savingLanguage = $state(false);
+
+	// Change-password inline validation mirrors login/register: errors computed on
+	// blur/submit (not in an $effect), invalid submits cancelled client-side, server
+	// still authoritative. Cleared on a successful change.
+	let currentPassword = $state('');
+	let newPassword = $state('');
+	let confirmPassword = $state('');
+	let pwTouched = $state<Record<string, boolean>>({});
+	let pwErrors = $state<Record<string, string>>({});
+
+	function computePw() {
+		const result = changePasswordInput.safeParse({ currentPassword, newPassword, confirmPassword });
+		const next: Record<string, string> = {};
+		if (!result.success) {
+			for (const issue of result.error.issues) {
+				const field = String(issue.path[0] ?? '');
+				if (!next[field]) next[field] = t(issue.message as MessageKey);
+			}
+		}
+		pwErrors = next;
+	}
+
+	function pwBlur(field: string) {
+		pwTouched[field] = true;
+		computePw();
+	}
+
+	function resetPw() {
+		currentPassword = '';
+		newPassword = '';
+		confirmPassword = '';
+		pwTouched = {};
+		pwErrors = {};
+	}
 
 	// Switch the UI instantly (setLocale writes the layout's locale override), then
 	// persist to DB + cookie. The cookie keeps it across reloads; the DB keeps it
@@ -84,15 +120,65 @@
 
 			<Separator />
 
-			<form method="post" action="?/changePassword" use:enhance class="flex flex-col gap-3">
+			<form
+				method="post"
+				action="?/changePassword"
+				novalidate
+				use:enhance={({ cancel }) => {
+					pwTouched = { currentPassword: true, newPassword: true, confirmPassword: true };
+					computePw();
+					if (Object.keys(pwErrors).length) cancel();
+					return async ({ update, result }) => {
+						await update();
+						if (result.type === 'success') resetPw();
+					};
+				}}
+				class="flex flex-col gap-3"
+			>
 				<h3 class="font-medium">{t('user_change_password')}</h3>
 				<div class="flex flex-col gap-1.5">
 					<Label for="currentPassword">{t('user_current_password')}</Label>
-					<Input id="currentPassword" name="currentPassword" type="password" required />
+					<PasswordInput
+						id="currentPassword"
+						name="currentPassword"
+						autocomplete="current-password"
+						required
+						bind:value={currentPassword}
+						onblur={() => pwBlur('currentPassword')}
+					/>
+					{#if pwTouched.currentPassword && pwErrors.currentPassword}
+						<p class="text-sm text-destructive">{pwErrors.currentPassword}</p>
+					{/if}
 				</div>
 				<div class="flex flex-col gap-1.5">
 					<Label for="newPassword">{t('user_new_password')}</Label>
-					<Input id="newPassword" name="newPassword" type="password" required minlength={8} />
+					<PasswordInput
+						id="newPassword"
+						name="newPassword"
+						autocomplete="new-password"
+						required
+						minlength={8}
+						bind:value={newPassword}
+						onblur={() => pwBlur('newPassword')}
+					/>
+					{#if pwTouched.newPassword && pwErrors.newPassword}
+						<p class="text-sm text-destructive">{pwErrors.newPassword}</p>
+					{/if}
+				</div>
+				<div class="flex flex-col gap-1.5">
+					<Label for="confirmNewPassword">{t('user_confirm_new_password')}</Label>
+					<PasswordInput
+						id="confirmNewPassword"
+						name="confirmPassword"
+						autocomplete="new-password"
+						required
+						minlength={8}
+						bind:value={confirmPassword}
+						onblur={() => pwBlur('confirmPassword')}
+					/>
+					{#if pwTouched.confirmPassword && pwErrors.confirmPassword}
+						<p class="text-sm text-destructive">{pwErrors.confirmPassword}</p>
+					{/if}
 				</div>
 				{#if form?.passwordError}
 					<p class="text-sm text-destructive">{form.passwordError}</p>
@@ -126,7 +212,7 @@
 			>
 				<div class="flex flex-col gap-1.5">
 					<Label for="deletePassword">{t('user_confirm_password')}</Label>
-					<Input id="deletePassword" name="password" type="password" required />
+					<PasswordInput id="deletePassword" name="password" autocomplete="current-password" required />
 				</div>
 				{#if form?.deleteError}
 					<p class="text-sm text-destructive">{form.deleteError}</p>

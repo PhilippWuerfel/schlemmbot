@@ -2,18 +2,25 @@ import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
 import { auth } from '$lib/server/auth';
 import { translate } from '$lib/i18n/translate';
+import { registerInput } from '$lib/schemas/account';
+import type { MessageKey } from '$lib/i18n/messages';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
     default: async ({ request, locals }) => {
         const data = await request.formData();
-        const email = data.get('email');
-        const password = data.get('password');
-        const name = data.get('name');
-
-        if (typeof email !== 'string' || typeof password !== 'string' || typeof name !== 'string') {
-            return fail(400, { error: translate(locals.locale, 'auth_register_required') });
+        // Server is the gate: re-validate even though the client checks too.
+        const parsed = registerInput.safeParse({
+            name: data.get('name') ?? '',
+            email: data.get('email') ?? '',
+            password: data.get('password') ?? '',
+            confirmPassword: data.get('confirmPassword') ?? ''
+        });
+        if (!parsed.success) {
+            const key = parsed.error.issues[0]?.message as MessageKey;
+            return fail(400, { error: translate(locals.locale, key) });
         }
+        const { name, email, password } = parsed.data;
         try {
             await auth.api.signUpEmail({
                 body: { email, password, name }
@@ -24,6 +31,6 @@ export const actions: Actions = {
             }
             throw error;
         }
-        throw redirect(303, '/');
+        throw redirect(303, '/recipes');
     },
 };

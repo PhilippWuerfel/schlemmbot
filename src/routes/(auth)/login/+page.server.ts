@@ -4,17 +4,24 @@ import { auth } from '$lib/server/auth';
 import { getForUser } from '$lib/server/models/userPreferences';
 import { setLocaleCookie } from '$lib/i18n/cookie';
 import { translate } from '$lib/i18n/translate';
+import { loginInput } from '$lib/schemas/account';
+import type { MessageKey } from '$lib/i18n/messages';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
     default: async ({ request, cookies, locals }) => {
         const data = await request.formData();
-        const email = data.get('email');
-        const password = data.get('password');
-
-        if (typeof email !== 'string' || typeof password !== 'string') {
-            return fail(400, { error: translate(locals.locale, 'auth_credentials_required') });
+        // Server is the gate: re-validate even though the client checks too.
+        const parsed = loginInput.safeParse({
+            email: data.get('email') ?? '',
+            password: data.get('password') ?? ''
+        });
+        if (!parsed.success) {
+            const key = parsed.error.issues[0]?.message as MessageKey;
+            return fail(400, { error: translate(locals.locale, key) });
         }
+        const { email, password } = parsed.data;
+
         let userId: string | undefined;
         try {
             const result = await auth.api.signInEmail({
@@ -34,6 +41,6 @@ export const actions: Actions = {
             const prefs = await getForUser(userId);
             if (prefs?.language) setLocaleCookie(cookies, prefs.language);
         }
-        throw redirect(303, '/');
+        throw redirect(303, '/recipes');
     },
 };

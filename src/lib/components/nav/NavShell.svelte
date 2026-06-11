@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { navItems } from './nav-items';
+	import { BRAND } from '$lib/brand';
 	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { Snippet } from 'svelte';
 
@@ -15,7 +16,7 @@
 <div class="flex min-h-svh flex-col md:flex-row">
 	<!-- Sidebar: md and up -->
 	<aside class="hidden border-r md:flex md:w-56 md:flex-col md:gap-1 md:p-3">
-		<span class="px-3 py-2 text-lg font-semibold">schlemmbot</span>
+		<span class="px-3 py-2 text-lg font-semibold">{BRAND}</span>
 		<nav class="flex flex-col gap-1">
 			{#each navItems as item (item.href)}
 				{@const active = isActive(item.href)}
