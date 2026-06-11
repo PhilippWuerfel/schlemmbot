@@ -166,6 +166,7 @@ const en = {
 	edit_check_fields: 'Please check the recipe fields.',
 
 	// Auth
+	landing_tagline: 'Your AI cooking companion — turn what you have into recipes worth making.',
 	login_title: 'Login',
 	login_email: 'Email',
 	login_password: 'Password',
@@ -341,6 +342,7 @@ const de: Record<MessageKey, string> = {
 	edit_check_fields: 'Bitte überprüfe die Rezeptfelder.',
 
 	// Auth
+	landing_tagline: 'Dein KI-Kochbegleiter — mach aus dem, was du hast, Rezepte, die sich lohnen.',
 	login_title: 'Anmelden',
 	login_email: 'E-Mail',
 	login_password: 'Passwort',
