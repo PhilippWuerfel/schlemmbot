@@ -35,6 +35,14 @@ if ! timeout 60 docker compose -f "$COMPOSE_FILE" down --timeout 30; then
     docker compose -f "$COMPOSE_FILE" down || true
 fi
 
+# Base images are floating tags (not digest-pinned), so pull fresh layers each
+# deploy to pick up security patches. Best-effort: fall back to cache on failure.
+log "Refreshing images (latest base layers + db)..."
+docker compose --env-file .envs/.compose.prod -f "$COMPOSE_FILE" build --pull \
+    || log "WARN: base image pull failed; using cached layers"
+docker compose --env-file .envs/.compose.prod -f "$COMPOSE_FILE" pull --ignore-buildable \
+    || log "WARN: db image pull failed; using cached image"
+
 log "Building and starting services..."
 if ! docker compose --env-file .envs/.compose.prod -f "$COMPOSE_FILE" up -d --build --remove-orphans; then
     log "ERROR: Failed to start services"

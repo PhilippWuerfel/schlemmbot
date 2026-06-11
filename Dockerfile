@@ -24,10 +24,15 @@ WORKDIR /app
 
 ENV PORT=3000
 ENV HOST=0.0.0.0
+# No anonymous CLI telemetry, and no ~/.config write under the non-root user.
+ENV PRISMA_NEXT_DISABLE_TELEMETRY=1
 
 COPY --from=builder /app/build ./build
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
+
+# Run unprivileged (bun user ships in the base image; PORT 3000 is unprivileged).
+USER bun
 
 EXPOSE 3000
 
