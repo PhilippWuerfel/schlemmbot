@@ -1,14 +1,26 @@
-// Better Auth server instance (ADR 0004): email+password only; passkeys deferred.
+// Better Auth server instance (ADR 0004): email+password + email verification (soft gate, ADR 0010); passkeys deferred.
 
 import { betterAuth } from 'better-auth';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
 import { prismaNextAdapter } from './adapter';
+import { mailer } from '$lib/server/email';
+import { renderVerificationEmail } from '$lib/server/email/templates/verification';
+import { resolveLocale } from '$lib/i18n/locales';
 
 export const auth = betterAuth({
 	database: prismaNextAdapter,
 	emailAndPassword: {
 		enabled: true
+	},
+	emailVerification: {
+		sendOnSignUp: true,
+		autoSignInAfterVerification: true,
+		expiresIn: 60 * 60 * 24,
+		sendVerificationEmail: async ({ user, url }, request) => {
+			const locale = resolveLocale(request?.headers.get('accept-language') ?? null);
+			await mailer.send(renderVerificationEmail(user, url, locale));
+		}
 	},
 	// GDPR account deletion: password-verified /delete-user (no email flow).
 	// App data is erased by the User FK cascade (see ADR 0005).
