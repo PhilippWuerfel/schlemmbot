@@ -22,6 +22,11 @@
 	const i18n = useI18n();
 	const { t } = i18n;
 	let savingLanguage = $state(false);
+	let deleteDialogOpen = $state(false);
+
+	$effect(() => {
+		if (form?.deleteError) deleteDialogOpen = false;
+	});
 
 	// Change-password inline validation mirrors login/register: errors computed on
 	// blur/submit (not in an $effect), invalid submits cancelled client-side, server
@@ -244,7 +249,7 @@
 				{#if form?.deleteError}
 					<p class="text-sm text-destructive">{form.deleteError}</p>
 				{/if}
-				<AlertDialog.Root>
+				<AlertDialog.Root bind:open={deleteDialogOpen}>
 					<AlertDialog.Trigger>
 						{#snippet child({ props })}
 							<Button {...props} type="button" variant="destructive" class="w-fit">
