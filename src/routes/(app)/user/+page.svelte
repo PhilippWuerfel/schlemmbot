@@ -9,6 +9,8 @@
 	import * as Select from '$lib/components/ui/select';
 	import PreferencesForm from '$lib/preferences/PreferencesForm.svelte';
 	import PasswordInput from '$lib/auth/PasswordInput.svelte';
+	import { Input } from '$lib/components/ui/input';
+	import { Badge } from '$lib/components/ui/badge';
 	import { changePasswordInput } from '$lib/schemas/account';
 	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { MessageKey } from '$lib/i18n/messages';
@@ -113,10 +115,31 @@
 			<Card.Title>{t('user_account_title')}</Card.Title>
 		</Card.Header>
 		<Card.Content class="flex flex-col gap-6">
-			<div class="flex flex-col gap-1">
-				<span class="text-sm text-muted-foreground">{t('user_email')}</span>
-				<span>{data.user.email}</span>
-			</div>
+			<form method="post" action="?/changeEmail" use:enhance class="flex flex-col gap-3">
+				<h3 class="font-medium">{t('change_email_title')}</h3>
+				<div class="flex flex-col gap-1">
+					<span class="text-sm text-muted-foreground">{t('change_email_current')}</span>
+					<div class="flex items-center gap-2">
+						<span>{data.user.email}</span>
+						{#if data.emailVerified}
+							<Badge variant="secondary">{t('user_email_verified')}</Badge>
+						{:else}
+							<Badge variant="destructive">{t('user_email_unverified')}</Badge>
+						{/if}
+					</div>
+				</div>
+				<div class="flex flex-col gap-1.5">
+					<Label for="newEmail">{t('change_email_new_label')}</Label>
+					<Input id="newEmail" name="newEmail" type="email" required />
+				</div>
+				{#if form?.emailError}
+					<p class="text-sm text-destructive">{form.emailError}</p>
+				{/if}
+				{#if form?.emailChangeRequested}
+					<p class="text-sm text-green-600">{t('change_email_check_inbox')}</p>
+				{/if}
+				<Button type="submit" variant="outline" class="w-fit">{t('change_email_submit')}</Button>
+			</form>
 
 			<Separator />
 

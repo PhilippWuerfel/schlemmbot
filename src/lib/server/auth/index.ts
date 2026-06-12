@@ -25,7 +25,12 @@ export const auth = betterAuth({
 	// GDPR account deletion: password-verified /delete-user (no email flow).
 	// App data is erased by the User FK cascade (see ADR 0005).
 	user: {
-		deleteUser: { enabled: true }
+		deleteUser: { enabled: true },
+		// Single-step change: Better Auth sends one verification link to the NEW
+		// address; clicking it applies + verifies the change. The CURRENT address is
+		// alerted separately from the changeEmail action (detective control, not a
+		// blocking confirmation) — see (app)/user/+page.server.ts.
+		changeEmail: { enabled: true }
 	},
 	secret: process.env['BETTER_AUTH_SECRET'],
 	baseURL: process.env['BETTER_AUTH_URL'],

@@ -203,7 +203,16 @@ const en = {
 	verify_banner_text: 'Please verify your email address.',
 	verify_banner_resend: 'Resend email',
 	verify_banner_sent: 'Email sent — check your inbox',
-	verify_banner_refresh: 'Already verified? Reload the page.'
+	verify_banner_refresh: 'Already verified? Reload the page.',
+
+	// Change email
+	change_email_title: 'Change email',
+	change_email_new_label: 'New email address',
+	change_email_submit: 'Change email',
+	change_email_check_inbox: 'Check your inbox to confirm the new address.',
+	change_email_current: 'Current email',
+	user_email_verified: 'Verified',
+	user_email_unverified: 'Unverified'
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -403,7 +412,16 @@ const de: Record<MessageKey, string> = {
 	verify_banner_text: 'Bitte bestätige deine E-Mail-Adresse.',
 	verify_banner_resend: 'E-Mail erneut senden',
 	verify_banner_sent: 'E-Mail gesendet — sieh in deinem Postfach nach',
-	verify_banner_refresh: 'Schon bestätigt? Lade die Seite neu.'
+	verify_banner_refresh: 'Schon bestätigt? Lade die Seite neu.',
+
+	// Change email
+	change_email_title: 'E-Mail ändern',
+	change_email_new_label: 'Neue E-Mail-Adresse',
+	change_email_submit: 'E-Mail ändern',
+	change_email_check_inbox: 'Sieh in deinem Postfach nach, um die neue Adresse zu bestätigen.',
+	change_email_current: 'Aktuelle E-Mail',
+	user_email_verified: 'Bestätigt',
+	user_email_unverified: 'Unbestätigt'
 };
 
 export const messages = { en, de } satisfies Record<Locale, Record<MessageKey, string>>;

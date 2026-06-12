@@ -57,3 +57,9 @@ export const registerInput = z
 	});
 
 export type RegisterInput = z.infer<typeof registerInput>;
+
+export const changeEmailInput = z.object({
+	newEmail: z.email('auth_email_invalid')
+});
+
+export type ChangeEmailInput = z.infer<typeof changeEmailInput>;
