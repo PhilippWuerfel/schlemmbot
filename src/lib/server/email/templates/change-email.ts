@@ -1,5 +1,6 @@
 import type { EmailMessage } from '../types';
 import type { Locale } from '$lib/i18n/locales';
+import { escapeHtml } from '../escape';
 
 const FOOTER = 'SCHLEMMERai · Philipp Würfel · pwuerfel.dev@mailbox.org';
 
@@ -23,11 +24,13 @@ export function renderEmailChangeAlert(
 		? 'Warst du das nicht? Dann melde dich umgehend an und ändere dein Passwort, und kontaktiere uns über die unten stehende Adresse.'
 		: "Wasn't you? Sign in and change your password immediately, then contact us at the address below.";
 
+	// name is free signup text and intro embeds newEmail — escape both for the
+	// HTML part. The plain-text part is safe raw.
 	const text = `${de ? 'Hallo' : 'Hi'} ${name},\n\n${intro}\n\n${warn}\n\n— ${FOOTER}`;
 	const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#1a1a1a">
       <h2 style="margin:0 0 16px">SCHLEMMERai</h2>
-      <p>${de ? 'Hallo' : 'Hi'} ${name},</p>
-      <p>${intro}</p>
+      <p>${de ? 'Hallo' : 'Hi'} ${escapeHtml(name)},</p>
+      <p>${escapeHtml(intro)}</p>
       <p style="color:#b91c1c"><strong>${warn}</strong></p>
       <hr style="border:none;border-top:1px solid #eee;margin:24px 0">
       <p style="color:#888;font-size:12px">${FOOTER}</p>

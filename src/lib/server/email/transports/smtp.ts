@@ -7,6 +7,9 @@ const transporter = nodemailer.createTransport({
   host: process.env['SMTP_HOST'],
   port,
   secure: port === 465,
+  // On 587, refuse to fall back to plaintext if a MITM strips the STARTTLS
+  // capability — otherwise the SMTP credentials would go over the wire in clear.
+  requireTLS: port !== 465,
   auth: {
     user: process.env['SMTP_USER'],
     pass: process.env['SMTP_PASS']

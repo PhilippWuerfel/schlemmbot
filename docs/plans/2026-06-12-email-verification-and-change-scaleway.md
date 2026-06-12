@@ -311,9 +311,10 @@ don't block anything.
 
 - **Abuse guard on the resend button (do it now, not "later").** A naked one-click resend
   is a mailbox-spam / provider-quota vector even though it only ever mails the *signed-in*
-  user's own address. Minimum bar: (a) the ~60s client cooldown above; (b) keep Better
-  Auth's `rateLimit` enabled so the endpoint is throttled server-side regardless of the
-  client. (Broader app-wide rate-limiting stays deferred — this one button doesn't.)
+  user's own address. Minimum bar: (a) the ~60s client cooldown above; (b) a server-side
+  per-user cooldown inside the remote function — Better Auth's `rateLimit` only guards its
+  HTTP routes, and direct `auth.api` calls bypass it, so the server check must be ours.
+  (Broader app-wide rate-limiting stays deferred — this one button doesn't.)
 - **i18n** — add these en+de pairs to `messages.ts` (`bun run check` fails on a missing one):
 
   | key | en | de |
@@ -457,7 +458,7 @@ policy §9 discloses Scaleway as an Art. 28 processor.
   small follow-up; not requested now.
 - **Hard gate** (`requireEmailVerification`) and unverified-user cleanup job.
 - **Broad app-wide rate-limiting** is deferred — but note the resend button ships with a
-  client cooldown + Better Auth's `rateLimit` (Phase 3), so it is *not* left bare.
+  client cooldown + a server-side per-user cooldown (Phase 3), so it is *not* left bare.
 - Provider HTTP SDKs / managed templates, marketing email, multiple `from` identities,
   bounce/complaint handling.
 

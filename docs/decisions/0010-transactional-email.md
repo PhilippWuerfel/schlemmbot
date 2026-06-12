@@ -20,15 +20,18 @@ Any single-vendor HTTP SDK was rejected to avoid vendor lock-in. nodemailer is t
 
 ### Transport selection
 
-- **SMTP configured** (`SMTP_HOST` set): use `nodemailer.createTransport` with the SMTP credentials. Port 465 uses implicit TLS (`secure: true`); port 587 uses STARTTLS (`secure: false`).
-- **SMTP not configured** (agent/dev default): use a console transport that logs the message to stdout. The verification URL is copy-pasteable from the server log.
+- **SMTP configured** (`SMTP_HOST` set): use `nodemailer.createTransport` with the SMTP credentials. Port 465 uses implicit TLS (`secure: true`); port 587 uses STARTTLS (`secure: false`) with `requireTLS`, so a stripped STARTTLS aborts the connection instead of sending credentials in plaintext.
+- **SMTP not configured** (agent/dev default): use a console transport that logs the message to stdout. The verification URL is copy-pasteable from the server log. In **production** a missing `SMTP_HOST` fails at boot — silently falling back to the console would dump single-use verification links into the server log and deliver nothing.
+
+Email HTML bodies escape all user-controlled values (signup name, requested new address) via `escape.ts` — the verification mail is sent to whatever address a registrant typed, so unescaped values would let anyone deliver crafted HTML from our domain to an arbitrary inbox.
 
 ### Module structure
 
 ```
 src/lib/server/email/
   types.ts              # Mailer interface + EmailMessage (no nodemailer leak)
-  index.ts              # single selection point: smtpMailer or consoleMailer
+  escape.ts             # HTML-escapes user-controlled values in mail bodies
+  index.ts              # single selection point: smtpMailer or consoleMailer (prod requires SMTP)
   transports/
     smtp.ts             # nodemailer SMTP transport
     console.ts          # stdout logging transport
@@ -58,6 +61,8 @@ Better Auth drives the verification and change-email flows. The app supplies the
 ### Gating model
 
 **Soft gate:** users sign in and use the app immediately after signup. Unverified users see a persistent "verify your email" banner with a resend button. `requireEmailVerification` is deliberately **not** set (that would be a hard gate blocking login).
+
+The resend is throttled **server-side** (per-user in-memory cooldown in the remote function): direct `auth.api` calls bypass Better Auth's HTTP rate limiter, so the banner's client cooldown alone would leave sends unmetered.
 
 ## Consequences
 
