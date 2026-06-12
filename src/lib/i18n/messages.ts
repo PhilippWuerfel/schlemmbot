@@ -166,6 +166,12 @@ const en = {
 	edit_add_step: 'Add step',
 	edit_check_fields: 'Please check the recipe fields.',
 
+	// Footer / legal
+	footer_about: 'About',
+	footer_imprint: 'Imprint',
+	footer_privacy: 'Privacy',
+	user_legal: 'Legal',
+
 	// Auth
 	landing_tagline: 'Your AI cooking companion — turns your fridge into recipes inspired by the planetary health diet.',
 	auth_slogan: 'Your AI cooking companion for planetary health diet',
@@ -353,6 +359,12 @@ const de: Record<MessageKey, string> = {
 	edit_remove_step: 'Schritt entfernen',
 	edit_add_step: 'Schritt hinzufügen',
 	edit_check_fields: 'Bitte überprüfe die Rezeptfelder.',
+
+	// Footer / legal
+	footer_about: 'Über',
+	footer_imprint: 'Impressum',
+	footer_privacy: 'Datenschutz',
+	user_legal: 'Rechtliches',
 
 	// Auth
 	landing_tagline: 'Dein KI-Kochbegleiter — macht aus deinem Kühlschrank Leckeres inspiriert von Planetary Health Diet.',
