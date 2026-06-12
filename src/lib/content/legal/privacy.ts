@@ -41,10 +41,10 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				]
 			},
 			{
-				heading: '5. Einstellungen einschließlich Allergien',
+				heading: '5. Einstellungen',
 				body: [
 					'Wir speichern Ernährungsvorlieben, Allergien (Art. 9 Gesundheitsdaten), Haushaltsgröße, Zeitbudget und Spracheinstellung. Rechtsgrundlage: Art. 9 Abs. 2 lit. a DSGVO (ausdrückliche Einwilligung) sowie Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden verwendet, um Rezeptvorschläge zu personalisieren.',
-					'Die Angabe dieser Daten – einschließlich der Allergien – ist freiwillig und optional. Ohne sie ist die App nutzbar; die Rezeptvorschläge sind dann jedoch weniger personalisiert. Angaben können jederzeit in den Einstellungen geändert oder gelöscht werden.'
+					'Die Angabe dieser Daten ist freiwillig und optional. Ohne sie ist die App nutzbar; die Rezeptvorschläge sind dann jedoch weniger personalisiert. Angaben können jederzeit in den Einstellungen geändert oder gelöscht werden.'
 				]
 			},
 			{
@@ -87,7 +87,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 					'Wir speichern personenbezogene Daten nur so lange, wie es für die genannten Zwecke erforderlich ist:',
 					{
 						list: [
-							'Konto- und Profildaten einschließlich Einstellungen und Allergien: bis zur Löschung des Kontos.',
+							'Konto- und Profildaten einschließlich Einstellungen: bis zur Löschung des Kontos.',
 							'Nutzerinhalte (Rezepte, Vorrat, Chat-Nachrichten): bis zur Löschung durch dich, spätestens bis zur Löschung des Kontos.',
 							'Sitzungsdaten (IP-Adresse, User-Agent): bis zum Ablauf oder zur Beendigung der Sitzung.',
 							'Server-Logfiles: spätestens nach 14 Tagen.'
@@ -139,10 +139,10 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				]
 			},
 			{
-				heading: '5. Preferences including allergies',
+				heading: '5. Preferences',
 				body: [
 					'We store dietary preferences, allergies (Art. 9 health data), household size, time budget, and language setting. Legal basis: Art. 9(2)(a) GDPR (explicit consent) and Art. 6(1)(b) GDPR. The data is used to personalise recipe suggestions.',
-					'Providing this data — including allergies — is voluntary and optional. The app works without it; recipe suggestions are then simply less personalised. You can change or delete these entries at any time in your settings.'
+					'Providing this data is voluntary and optional. The app works without it; recipe suggestions are then simply less personalised. You can change or delete these entries at any time in your settings.'
 				]
 			},
 			{
@@ -185,7 +185,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 					'We store personal data only for as long as necessary for the stated purposes:',
 					{
 						list: [
-							'Account and profile data including settings and allergies: until the account is deleted.',
+							'Account and profile data including settings: until the account is deleted.',
 							'User content (recipes, inventory, chat messages): until you delete it, at the latest until the account is deleted.',
 							'Session data (IP address, user agent): until the session expires or ends.',
 							'Server log files: at the latest after 14 days.'
