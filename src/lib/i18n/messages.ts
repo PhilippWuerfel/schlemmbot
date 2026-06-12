@@ -197,7 +197,13 @@ const en = {
 	// Server-side form-action messages
 	auth_credentials_required: 'Valid Email and password are required.',
 	auth_register_required: 'Name, email and password are required.',
-	account_not_signed_in: 'Not signed in.'
+	account_not_signed_in: 'Not signed in.',
+
+	// Email verification banner
+	verify_banner_text: 'Please verify your email address.',
+	verify_banner_resend: 'Resend email',
+	verify_banner_sent: 'Email sent — check your inbox',
+	verify_banner_refresh: 'Already verified? Reload the page.'
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -391,7 +397,13 @@ const de: Record<MessageKey, string> = {
 	// Server-side form-action messages
 	auth_credentials_required: 'Gültige E-Mail und Passwort sind erforderlich.',
 	auth_register_required: 'Name, E-Mail und Passwort sind erforderlich.',
-	account_not_signed_in: 'Nicht angemeldet.'
+	account_not_signed_in: 'Nicht angemeldet.',
+
+	// Email verification banner
+	verify_banner_text: 'Bitte bestätige deine E-Mail-Adresse.',
+	verify_banner_resend: 'E-Mail erneut senden',
+	verify_banner_sent: 'E-Mail gesendet — sieh in deinem Postfach nach',
+	verify_banner_refresh: 'Schon bestätigt? Lade die Seite neu.'
 };
 
 export const messages = { en, de } satisfies Record<Locale, Record<MessageKey, string>>;
