@@ -33,18 +33,19 @@ Use Better Auth directly in server modules (`src/lib/server/auth/`). Do not intr
 
 ## Current Defaults
 
-- features: `emailAndPassword` only; `passkey` plugin deferred (order and UX defined per phase)
+- features: `emailAndPassword` + `emailVerification` (soft gate, ADR 0010) + `changeEmail`; `passkey` plugin deferred (order and UX defined per phase)
 - auth flows use SvelteKit **form actions** (submit-and-navigate); remote functions are for submit-and-stay app CRUD
 - `BETTER_AUTH_SECRET` required in all profiles; `BETTER_AUTH_URL` set per environment
 
 ## Open Change Points
 
 - exact password hashing strategy (Better Auth's default scrypt vs. custom hasher) and password policy
-- whether email verification is required at launch
+- ~~whether email verification is required at launch~~ — resolved: soft gate (ADR 0010)
 - adapter method surface as Better Auth versions evolve; passkey tables when that feature lands
 
 ## Related
 
 - ADR 0002 (server-side enforcement)
 - ADR 0003 (Prisma Next contract includes auth tables)
+- ADR 0010 (transactional email — verification + change-email transport)
 - `docs/agent-rules/auth-security.md`
