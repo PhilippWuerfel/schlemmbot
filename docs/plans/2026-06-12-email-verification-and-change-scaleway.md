@@ -336,73 +336,84 @@ banner is gone. Verified/demo user never sees it.
 
 ## Phase 4 — Change email (verified before it takes effect)
 
-**Why:** let a signed-in user move to a new address, proving the new address first.
+**Why:** let a signed-in user move to a new address, proving the new address first,
+without a confusing multi-inbox dance.
 
-- **`src/lib/server/auth/index.ts`** — enable change-email:
+**Flow: single-step verify-new + alert-old.** Requesting a change sends **one** verification
+link to the **new** address; clicking it applies *and* verifies the change in a single step
+(Better Auth's `change-email-verification` branch). Separately, the **current** address gets a
+no-action security alert that a change was requested — a detective control so a hijacked
+session can't move the account silently (Better Auth only mails the new address).
+
+- **`src/lib/server/auth/index.ts`** — enable change-email with **no** confirmation hook, so a
+  verified user's change goes straight to a `sendVerificationEmail` on the new address (reusing
+  the Phase 2 callback + `renderVerificationEmail`):
   ```ts
   user: {
     deleteUser: { enabled: true },           // existing
-    changeEmail: {
-      enabled: true,
-      sendChangeEmailVerification: async ({ user, newEmail, url }, request) => {
-        const locale = resolveLocale(request?.headers.get('accept-language'));
-        await mailer.send(renderChangeEmail(user, newEmail, url, locale));
-      }
-    }
+    changeEmail: { enabled: true }
   }
   ```
-  Better Auth semantics to honor in the UI copy: when the current email **is verified**, it
-  emails a confirmation link (to the address its policy targets) and the change applies only
-  after the link is clicked; the new address lands as `emailVerified=false` and then runs the
-  normal verification. We rely on Better Auth's `auth.api.changeEmail` rather than writing
-  `User.email` ourselves (keeps the unique-email + token invariants in one place).
-- **New `src/lib/server/email/templates/change-email.ts`** — `renderChangeEmail()`,
-  same branded/footer style, copy explaining "confirm this change" vs. "verify your new
-  address". Localized de/en here (long-form).
+  We rely on `auth.api.changeEmail` rather than writing `User.email` ourselves (keeps the
+  unique-email + token invariants in one place).
+- **`src/lib/server/email/templates/change-email.ts`** — `renderEmailChangeAlert(user, newEmail,
+  locale)`, same branded/footer style but **no link**, `to: user.email` (the current address).
+  Copy: a change to `newEmail` was requested, takes effect only once the new address is
+  confirmed, "wasn't you? sign in and change your password." Localized de/en here (long-form).
 - **Schema:** add to `src/lib/schemas/account.ts` (mirrors the existing validators):
   ```ts
   export const changeEmailInput = z.object({ newEmail: z.email('auth_email_invalid') });
   export type ChangeEmailInput = z.infer<typeof changeEmailInput>;
   ```
 - **Action:** add `changeEmail` to `(app)/user/+page.server.ts`, alongside `changePassword`
-  — same shape (session re-check → `safeParse` → Better Auth → `APIError` → `fail`):
+  — same shape (session re-check → `safeParse` → Better Auth → `APIError` → `fail`), then a
+  best-effort alert to the address captured *before* the change:
   ```ts
-  changeEmail: async ({ request, locals }) => {
-    if (!locals.user)
-      return fail(401, { emailError: translate(locals.locale, 'account_not_signed_in') });
-
-    const data = await request.formData();
-    const parsed = changeEmailInput.safeParse({ newEmail: data.get('newEmail') ?? '' });
-    if (!parsed.success) {
-      const key = parsed.error.issues[0]?.message as MessageKey;
-      return fail(400, { emailError: translate(locals.locale, key) });
-    }
-
-    try {
-      await auth.api.changeEmail({
-        body: { newEmail: parsed.data.newEmail, callbackURL: '/user' },
-        headers: request.headers
-      });
-    } catch (error) {
-      if (error instanceof APIError) return fail(400, { emailError: error.message });
-      throw error;
-    }
-    return { emailChangeRequested: true };
+  const currentEmail = locals.user.email;     // capture before the change
+  try {
+    await auth.api.changeEmail({
+      body: { newEmail: parsed.data.newEmail, callbackURL: '/user' },
+      headers: request.headers
+    });
+  } catch (error) {
+    if (error instanceof APIError) return fail(400, { emailError: error.message });
+    throw error;
   }
+  try {
+    await mailer.send(renderEmailChangeAlert({ name: locals.user.name, email: currentEmail }, parsed.data.newEmail, locals.locale));
+  } catch (mailError) {
+    console.error('Failed to send email-change alert to current address', mailError);
+  }
+  return { emailChangeRequested: true };
   ```
-  (Add `changeEmailInput` to the existing import from `$lib/schemas/account`.)
+  A mail failure logs but never fails the request (the change itself already succeeded). Add
+  `changeEmailInput` to the `$lib/schemas/account` import, plus `mailer` and
+  `renderEmailChangeAlert`.
 - **UI:** in `(app)/user/+page.svelte`, turn the read-only email into a small "Change email"
   `Card` form — current email shown, `<Input name="newEmail" type="email" required>`,
   `<Button>` posting `?/changeEmail`. Render `form?.emailError` (destructive) and a
   `form?.emailChangeRequested` success note (`change_email_check_inbox`), styled like the
   existing change-password block.
-- **i18n (en+de, `messages.ts`):** `change_email_title`, `change_email_new_label`,
-  `change_email_submit`, `change_email_requested`, `change_email_check_inbox`.
+- **i18n (en+de, `messages.ts`):** `change_email_title`, `change_email_current`,
+  `change_email_new_label`, `change_email_submit`, `change_email_check_inbox`.
 
-**Manual test:** signed-in user requests a new email → console/inbox shows the confirm mail;
-the address does **not** change until the link is clicked; after clicking, the User tab shows
-the new address as unverified and the verify banner returns until verified. A duplicate/taken
-email returns a localized `fail(400)`.
+**Manual test:** signed-in verified user requests a new email → console/inbox shows **two**
+mails: a *verification link* to the **new** address and a *security alert* (no link) to the
+**current** address. The address does **not** change until the new-address link is clicked;
+after clicking, the User tab shows the new address (verified). A duplicate/taken email returns
+a localized `fail(400)` (anti-enumeration: Better Auth returns success without mailing, but the
+alert still sends).
+
+### Alternative (deferred): Better Auth's two-step confirmation
+
+Better Auth's *documented* default for a verified email is a **two-step** flow: set
+`sendChangeEmailConfirmation` (link sent to `user.email`) so the user first clicks a **confirm**
+link in the **old** inbox, which then triggers the **verify** link to the **new** inbox. This
+*prevents* silent takeover (an attacker needs the old inbox too) at the cost of two clicks
+across two inboxes. We chose single-step + alert for simplicity — the GitHub/Google pattern of
+verify-new + notify-old, which *detects* rather than *prevents*. To switch later: re-add the
+`sendChangeEmailConfirmation` hook in `auth/index.ts` and give `change-email.ts` a second
+link-bearing template; the old-address alert can stay (defence in depth) or be dropped.
 
 ---
 
@@ -426,7 +437,8 @@ email returns a localized `fail(400)`.
    `changeEmail` actions (unauthenticated → 401, bad input → 400).
 3. Browser self-verify (`.agents/skills/playwright-cli/SKILL.md`, `bun run dev`, console
    transport): register → banner shows → open console URL → banner clears; resend works;
-   change email → confirm link → address updates and re-enters unverified state.
+   change email → open the new-address verify link → address updates and is verified, and the
+   old-address security alert is logged.
 4. Optional once Scaleway creds exist: set `SMTP_*` and confirm real delivery to an inbox
    (check the Scaleway TEM dashboard for the transactional send).
 
