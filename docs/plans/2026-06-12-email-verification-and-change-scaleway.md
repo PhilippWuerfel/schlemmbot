@@ -1,4 +1,4 @@
-# Plan: Email verification + email change (Brevo SMTP)
+# Plan: Email verification + email change (Scaleway SMTP)
 
 ## Context
 
@@ -15,8 +15,8 @@ the person who typed it:
   address read-only; there is no way to change it.
 
 **Goal:** prove ownership of a user's email on signup, and let a signed-in user change
-their email with the new address verified before it takes effect — using **Brevo as a
-plain SMTP host** behind a provider-agnostic mailer, with the app still fully runnable
+their email with the new address verified before it takes effect — using **Scaleway
+Transactional Email as a plain SMTP host** behind a provider-agnostic mailer, with the app still fully runnable
 in agent/dev mode (no external SaaS, per the golden rules).
 
 > Django analogy: this is Django's `send_mail` + a `default_token_generator` verification
@@ -44,12 +44,13 @@ no DB migration are required for the core flow.** What's missing is only:
   signup; an unverified user sees a persistent "please verify" banner with a resend
   button. We do **not** set Better Auth's `requireEmailVerification` (that would block
   login — a hard gate). Verification is still mandatory before an *email change* applies.
-- **Transport: `nodemailer` over SMTP.** Brevo is just SMTP credentials
-  (`smtp-relay.brevo.com:587`). Provider-agnostic — swapping the four `SMTP_*` vars moves
-  us off Brevo with zero code change. (Avoids vendor lock-in; `@getbrevo/brevo` SDK
-  rejected for that reason.) `nodemailer` is the de-facto Node mail library, maintained,
-  and lives only under `src/lib/server/**` so it never reaches the browser; runs fine
-  under our `adapter-node` build.
+- **Transport: `nodemailer` over SMTP.** Scaleway TEM is just SMTP credentials
+  (`smtp.tem.scaleway.com:587`, STARTTLS). Provider-agnostic — swapping the four `SMTP_*` vars
+  moves to any other SMTP host with zero code change. (Avoids vendor lock-in; single-vendor
+  HTTP SDKs rejected for that reason.) Scaleway is EU/France-hosted and does **not** wrap/rewrite
+  links or track opens/clicks — required so the single-use verify/change link is delivered intact.
+  `nodemailer` is the de-facto Node mail library, maintained, and lives only under
+  `src/lib/server/**` so it never reaches the browser; runs fine under our `adapter-node` build.
 - **Existing users: require everyone to verify** (no grandfather backfill). Current rows
   keep `emailVerified=false` and get the banner. *Exception:* the **dev/agent demo
   fixture** is marked verified by the seed (it's a regenerated fixture representing an
@@ -71,7 +72,7 @@ no DB migration are required for the core flow.** What's missing is only:
 
 ---
 
-## Phase 1 — Provider-agnostic mailer (nodemailer + Brevo SMTP, console in dev)
+## Phase 1 — Provider-agnostic mailer (nodemailer + Scaleway SMTP, console in dev)
 
 **Why:** establish the transport seam first, in isolation, so later phases just call
 `mailer.send(...)`. Keeps the app runnable in agent mode (console transport, no SaaS).
@@ -93,7 +94,7 @@ export interface Mailer {
 }
 ```
 
-**`src/lib/server/email/transports/smtp.ts`** (Brevo = plain SMTP; the `secure` flag is
+**`src/lib/server/email/transports/smtp.ts`** (Scaleway = plain SMTP; the `secure` flag is
 the classic gotcha — `true` only for implicit-TLS port 465, `false` for STARTTLS port 587):
 
 ```ts
@@ -106,10 +107,10 @@ const port = Number(process.env['SMTP_PORT'] ?? 587);
 const transporter = nodemailer.createTransport({
   host: process.env['SMTP_HOST'],
   port,
-  secure: port === 465, // 465 = implicit TLS; 587 = STARTTLS (Brevo default)
+  secure: port === 465, // 465 = implicit TLS; 587 = STARTTLS (Scaleway uses 587)
   auth: {
-    user: process.env['SMTP_USER'], // Brevo SMTP login
-    pass: process.env['SMTP_PASS']  // Brevo SMTP key (NOT the account password)
+    user: process.env['SMTP_USER'], // Scaleway: Project ID
+    pass: process.env['SMTP_PASS']  // Scaleway: IAM API secret key (NOT the access key)
   }
 });
 
@@ -145,28 +146,28 @@ import { smtpMailer } from './transports/smtp';
 export const mailer: Mailer = process.env['SMTP_HOST'] ? smtpMailer : consoleMailer;
 ```
 
-**`.env.example`** — add this block (the only Brevo-facing config the code reads). Leaving
+**`.env.example`** — add this block (the only provider-facing config the code reads). Leaving
 `SMTP_HOST` unset = console transport, so agent/dev need nothing here:
 
 ```env
-# --- Email / transactional mail (ADR 000X) ---
+# --- Email / transactional mail (ADR 0010) ---
 # Unset SMTP_HOST -> console transport (agent/dev; mail is logged, not sent).
-# Set all four to send via Brevo SMTP. SMTP_PASS is a Brevo *SMTP key*, not the password.
-SMTP_HOST=smtp-relay.brevo.com
+# Set all four to send via Scaleway TEM. SMTP_USER = Project ID; SMTP_PASS = IAM API secret key.
+SMTP_HOST=smtp.tem.scaleway.com
 SMTP_PORT=587
-SMTP_USER=                       # your Brevo SMTP login
-SMTP_PASS=                       # your Brevo SMTP key
-EMAIL_FROM="SCHLEMMERai <no-reply@your-verified-domain>"
+SMTP_USER=                       # Scaleway Project ID
+SMTP_PASS=                       # Scaleway IAM API secret key
+EMAIL_FROM="SCHLEMMERai <no-reply@schlemmerai.de>"
 ```
 
-**New ADR `docs/decisions/000X-transactional-email.md`** — records: nodemailer+SMTP over
-the Brevo SDK (provider-agnostic), console transport for agent/dev, the env contract above,
+**ADR `docs/decisions/0010-transactional-email.md`** — records: nodemailer+SMTP over a
+single-vendor SDK (provider-agnostic), console transport for agent/dev, the env contract above,
 and that Better Auth (not a custom token table) drives verification. Link it from
 `AGENTS.md` "Ask First" (email/runtime-profile behavior) and ADR 0004.
 
 **Manual test:** in agent mode (no `SMTP_*`), Phase 2's signup prints the message + URL to
-the server console. With your Brevo `SMTP_*` filled in, the same send lands in a real inbox
-(check the Brevo dashboard's transactional log if it doesn't). `bun run check` passes.
+the server console. With your Scaleway `SMTP_*` filled in, the same send lands in a real inbox
+(check the Scaleway TEM dashboard / Cockpit logs if it doesn't). `bun run check` passes.
 
 ---
 
@@ -309,7 +310,7 @@ don't block anything.
   page content.
 
 - **Abuse guard on the resend button (do it now, not "later").** A naked one-click resend
-  is a mailbox-spam / Brevo-quota vector even though it only ever mails the *signed-in*
+  is a mailbox-spam / provider-quota vector even though it only ever mails the *signed-in*
   user's own address. Minimum bar: (a) the ~60s client cooldown above; (b) keep Better
   Auth's `rateLimit` enabled so the endpoint is throttled server-side regardless of the
   client. (Broader app-wide rate-limiting stays deferred — this one button doesn't.)
@@ -408,8 +409,8 @@ email returns a localized `fail(400)`.
 ## Cross-cutting: docs & legal (do alongside, not a separate phase)
 
 - **Privacy policy** (`src/lib/content/legal/privacy.ts`) — rewrite §9 "No emails": we now
-  send **transactional** email (account verification + email-change confirmation) via Brevo
-  as processor; no marketing. Add Brevo to any sub-processor list and state the legal basis
+  send **transactional** email (account verification + email-change confirmation) via Scaleway
+  as processor; no marketing. Add Scaleway to any sub-processor list and state the legal basis
   (Art. 6(1)(b) — contract performance). Both de/en. (House rule: legal copy stays in the
   content module, not `messages.ts`.)
 - **ADR 0004** — note that email verification + change-email are now enabled (soft gate),
@@ -426,22 +427,17 @@ email returns a localized `fail(400)`.
 3. Browser self-verify (`.agents/skills/playwright-cli/SKILL.md`, `bun run dev`, console
    transport): register → banner shows → open console URL → banner clears; resend works;
    change email → confirm link → address updates and re-enters unverified state.
-4. Optional once Brevo creds exist: set `SMTP_*` and confirm real delivery to an inbox
-   (check Brevo dashboard for the transactional send).
+4. Optional once Scaleway creds exist: set `SMTP_*` and confirm real delivery to an inbox
+   (check the Scaleway TEM dashboard for the transactional send).
 
-## Known issue (discovered 2026-06-12): Brevo wraps the verify link → broken button
+## Implemented transport: Scaleway Transactional Email
 
-With real Brevo SMTP creds, the verification **button** breaks: Brevo rewrites every `<a href>`
-to its click-tracking redirect (a garbled shared host like `jjiafga.r.af.d.se`), and that
-redirect fails to reach `schlemmerai.de`. The **raw URL** in the email's plain-text / `<code>`
-fallback is *not* wrapped and verifies fine — so the templates and Better Auth flow are correct;
-the wrapper is at fault. Brevo SMTP **cannot disable link wrapping** (transactional limitation;
-the `Anonymes E-Mail-Tracking` toggle only anonymizes, it does not stop wrapping).
-
-**Status: deferred (owner decision).** Must be fixed before relying on Brevo for production auth
-mail. Options recorded in ADR 0010: (1) switch transport to a non-wrapping provider
-(Resend/Postmark/SES) — `SMTP_*` env change only, or (2) a branded Brevo tracking domain. See
-ADR 0010 → "Provider constraint: Brevo wraps transactional links".
+The mailer sends through **Scaleway TEM** (EU/France, GDPR-native; does not wrap/rewrite links or
+track opens/clicks — required so the single-use verify/change link is delivered intact). Config
+(ADR 0010): host `smtp.tem.scaleway.com:587`, `SMTP_USER` = Project ID, `SMTP_PASS` = an IAM API
+*secret* key whose principal has `TransactionalEmailFullAccess`; sending domain `schlemmerai.de`
+authenticated via SPF (`include:_spf.tem.scaleway.com`) + DKIM + DMARC (MX optional). Privacy
+policy §9 discloses Scaleway as an Art. 28 processor.
 
 ## Out of scope (deferred — MVP boundary)
 
@@ -450,7 +446,7 @@ ADR 0010 → "Provider constraint: Brevo wraps transactional links".
 - **Hard gate** (`requireEmailVerification`) and unverified-user cleanup job.
 - **Broad app-wide rate-limiting** is deferred — but note the resend button ships with a
   client cooldown + Better Auth's `rateLimit` (Phase 3), so it is *not* left bare.
-- Brevo HTTP SDK / managed templates, marketing email, multiple `from` identities,
+- Provider HTTP SDKs / managed templates, marketing email, multiple `from` identities,
   bounce/complaint handling.
 
 ## Notes for the owner
