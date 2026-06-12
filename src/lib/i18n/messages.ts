@@ -197,7 +197,35 @@ const en = {
 	// Server-side form-action messages
 	auth_credentials_required: 'Valid Email and password are required.',
 	auth_register_required: 'Name, email and password are required.',
-	account_not_signed_in: 'Not signed in.'
+	account_not_signed_in: 'Not signed in.',
+
+	// Email verification banner
+	verify_banner_text: 'Please verify your email address.',
+	verify_banner_resend: 'Resend email',
+	verify_banner_sent: 'Email sent — check your inbox',
+	verify_banner_refresh: 'Already verified? Reload the page.',
+
+	// Password reset
+	forgot_password_title: 'Forgot password',
+	forgot_password_intro: 'Enter your account email and we will send you a reset link.',
+	forgot_password_submit: 'Send reset link',
+	forgot_password_sent: 'If an account exists for this address, we sent a reset link. Check your inbox.',
+	forgot_password_throttled: 'Please wait a minute before trying again.',
+	reset_password_title: 'Set a new password',
+	reset_password_submit: 'Save new password',
+	reset_invalid_token: 'This reset link is invalid or has expired.',
+	login_forgot_password: 'Forgot password?',
+	login_reset_done: 'Password updated — sign in with your new password.',
+
+	// Change email
+	change_email_title: 'Change email',
+	change_email_new_label: 'New email address',
+	change_email_submit: 'Change email',
+	change_email_check_inbox: "Check the new address's inbox to confirm.",
+	change_email_confirm_current: 'We sent a confirmation link to your current address. Confirm there first; the new address then gets its own link.',
+	change_email_current: 'Current email',
+	user_email_verified: 'Verified',
+	user_email_unverified: 'Unverified'
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -391,7 +419,35 @@ const de: Record<MessageKey, string> = {
 	// Server-side form-action messages
 	auth_credentials_required: 'Gültige E-Mail und Passwort sind erforderlich.',
 	auth_register_required: 'Name, E-Mail und Passwort sind erforderlich.',
-	account_not_signed_in: 'Nicht angemeldet.'
+	account_not_signed_in: 'Nicht angemeldet.',
+
+	// Email verification banner
+	verify_banner_text: 'Bitte bestätige deine E-Mail-Adresse.',
+	verify_banner_resend: 'E-Mail erneut senden',
+	verify_banner_sent: 'E-Mail gesendet — sieh in deinem Postfach nach',
+	verify_banner_refresh: 'Schon bestätigt? Lade die Seite neu.',
+
+	// Password reset
+	forgot_password_title: 'Passwort vergessen',
+	forgot_password_intro: 'Gib deine Konto-E-Mail ein und wir senden dir einen Link zum Zurücksetzen.',
+	forgot_password_submit: 'Link senden',
+	forgot_password_sent: 'Falls ein Konto mit dieser Adresse existiert, haben wir einen Link gesendet. Sieh in deinem Postfach nach.',
+	forgot_password_throttled: 'Bitte warte eine Minute, bevor du es erneut versuchst.',
+	reset_password_title: 'Neues Passwort festlegen',
+	reset_password_submit: 'Neues Passwort speichern',
+	reset_invalid_token: 'Dieser Link ist ungültig oder abgelaufen.',
+	login_forgot_password: 'Passwort vergessen?',
+	login_reset_done: 'Passwort aktualisiert — melde dich mit deinem neuen Passwort an.',
+
+	// Change email
+	change_email_title: 'E-Mail ändern',
+	change_email_new_label: 'Neue E-Mail-Adresse',
+	change_email_submit: 'E-Mail ändern',
+	change_email_check_inbox: 'Sieh im Postfach der neuen Adresse nach, um sie zu bestätigen.',
+	change_email_confirm_current: 'Wir haben einen Bestätigungslink an deine aktuelle Adresse gesendet. Bestätige dort zuerst; danach erhält die neue Adresse einen eigenen Link.',
+	change_email_current: 'Aktuelle E-Mail',
+	user_email_verified: 'Bestätigt',
+	user_email_unverified: 'Unbestätigt'
 };
 
 export const messages = { en, de } satisfies Record<Locale, Record<MessageKey, string>>;

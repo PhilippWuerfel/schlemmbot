@@ -16,6 +16,7 @@
 	const { t } = useI18n();
 
 	let accountDeleted = $derived(page.url.searchParams.get('deleted') === '1');
+	let passwordReset = $derived(page.url.searchParams.get('reset') === '1');
 
 	// Inline validation mirrors the server schema (one source of truth). We compute
 	// errors on blur/submit — not in an $effect — so messages appear only after a
@@ -59,6 +60,9 @@
 			{#if accountDeleted}
 				<p class="text-sm text-green-600">{t('login_account_deleted')}</p>
 			{/if}
+			{#if passwordReset}
+				<p class="text-sm text-green-600">{t('login_reset_done')}</p>
+			{/if}
 			<div class="flex flex-col gap-1.5">
 				<Label for="email">{t('login_email')}</Label>
 				<Input
@@ -88,6 +92,12 @@
 				{#if touched.password && errors.password}
 					<p class="text-sm text-destructive">{errors.password}</p>
 				{/if}
+				<a
+					href="/forgot-password"
+					class="self-end text-sm text-muted-foreground underline-offset-4 hover:underline"
+				>
+					{t('login_forgot_password')}
+				</a>
 			</div>
 			{#if form?.error}
 				<p class="text-sm text-destructive">{form.error}</p>

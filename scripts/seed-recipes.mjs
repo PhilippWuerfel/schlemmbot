@@ -37,6 +37,14 @@ if (user) {
 	console.log(`Created demo account ${DEMO_ACCOUNT.email} (password: ${DEMO_ACCOUNT.password})`);
 }
 
+// Mark demo user as verified (ADR 0010): the seed fixture represents an already-onboarded
+// user, not a fresh signup. Keeps the demo login banner-free.
+if (!user.emailVerified) {
+	await db.orm.User.where((r) => r.id.eq(user.id)).update({ emailVerified: true });
+	user = await db.orm.User.where((r) => r.id.eq(user.id)).first();
+	console.log(`Marked demo account as email-verified`);
+}
+
 const recipes = [
 	{
 		id: 'recipe-lentil-stew',
