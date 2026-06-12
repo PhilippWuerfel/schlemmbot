@@ -35,8 +35,10 @@ export const actions: Actions = {
 		const { currentPassword, newPassword } = parsed.data;
 
 		try {
+			// Evict every other session: a password change is the prescribed response
+			// to a suspected hijack, so it must kill any stolen session too.
 			await auth.api.changePassword({
-				body: { currentPassword, newPassword },
+				body: { currentPassword, newPassword, revokeOtherSessions: true },
 				headers: request.headers
 			});
 		} catch (error) {

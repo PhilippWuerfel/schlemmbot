@@ -16,12 +16,14 @@ import { APIError } from 'better-auth/api';
 
 let deleteUserImpl: (args: any) => Promise<unknown> = async () => ({});
 let changeEmailImpl: (args: any) => Promise<unknown> = async () => ({});
+let changePasswordImpl: (args: any) => Promise<unknown> = async () => ({});
 
 mock.module('$lib/server/auth', () => ({
 	auth: {
 		api: {
 			deleteUser: (args: any) => deleteUserImpl(args),
-			changeEmail: (args: any) => changeEmailImpl(args)
+			changeEmail: (args: any) => changeEmailImpl(args),
+			changePassword: (args: any) => changePasswordImpl(args)
 		}
 	}
 }));
@@ -36,6 +38,7 @@ mock.module('$lib/server/email', () => ({
 const { actions } = await import('./+page.server.ts');
 const deleteAccount = (actions as any).deleteAccount;
 const changeEmail = (actions as any).changeEmail;
+const changePassword = (actions as any).changePassword;
 
 function event(password: string | null, user: unknown) {
 	const body = new URLSearchParams();
@@ -113,6 +116,78 @@ describe('deleteAccount action', () => {
 		};
 
 		await expect(deleteAccount(event('correct-pw', USER))).rejects.toThrow('db exploded');
+	});
+});
+
+function changePasswordEvent(fields: Record<string, string>, user: unknown) {
+	const body = new URLSearchParams(fields);
+	return {
+		request: new Request('http://localhost/user?/changePassword', {
+			method: 'POST',
+			headers: { 'content-type': 'application/x-www-form-urlencoded' },
+			body
+		}),
+		locals: { user, locale: 'en' }
+	} as any;
+}
+
+describe('changePassword action', () => {
+	const FIELDS = {
+		currentPassword: 'old-password',
+		newPassword: 'new-password-123',
+		confirmPassword: 'new-password-123'
+	};
+
+	test('returns 401 when unauthenticated and never calls changePassword', async () => {
+		let called = false;
+		changePasswordImpl = async () => {
+			called = true;
+			return {};
+		};
+
+		const result: any = await changePassword(changePasswordEvent(FIELDS, null));
+		expect(result.status).toBe(401);
+		expect(called).toBe(false);
+	});
+
+	test('returns 400 on mismatched confirmation without calling changePassword', async () => {
+		let called = false;
+		changePasswordImpl = async () => {
+			called = true;
+			return {};
+		};
+
+		const result: any = await changePassword(
+			changePasswordEvent({ ...FIELDS, confirmPassword: 'different' }, USER)
+		);
+		expect(result.status).toBe(400);
+		expect(called).toBe(false);
+	});
+
+	test('maps a rejected current password to fail(400)', async () => {
+		changePasswordImpl = async () => {
+			throw new APIError('BAD_REQUEST', { message: 'Invalid password' });
+		};
+
+		const result: any = await changePassword(changePasswordEvent(FIELDS, USER));
+		expect(result.status).toBe(400);
+		expect(result.data.passwordError).toBe('Invalid password');
+	});
+
+	test('success: revokes other sessions so a hijacked session is evicted', async () => {
+		let receivedBody: unknown;
+		changePasswordImpl = async ({ body }: any) => {
+			receivedBody = body;
+			return {};
+		};
+
+		const result: any = await changePassword(changePasswordEvent(FIELDS, USER));
+		expect(result).toEqual({ passwordSuccess: true });
+		expect(receivedBody).toEqual({
+			currentPassword: 'old-password',
+			newPassword: 'new-password-123',
+			revokeOtherSessions: true
+		});
 	});
 });
 
