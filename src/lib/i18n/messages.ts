@@ -205,6 +205,18 @@ const en = {
 	verify_banner_sent: 'Email sent — check your inbox',
 	verify_banner_refresh: 'Already verified? Reload the page.',
 
+	// Password reset
+	forgot_password_title: 'Forgot password',
+	forgot_password_intro: 'Enter your account email and we will send you a reset link.',
+	forgot_password_submit: 'Send reset link',
+	forgot_password_sent: 'If an account exists for this address, we sent a reset link. Check your inbox.',
+	forgot_password_throttled: 'Please wait a minute before trying again.',
+	reset_password_title: 'Set a new password',
+	reset_password_submit: 'Save new password',
+	reset_invalid_token: 'This reset link is invalid or has expired.',
+	login_forgot_password: 'Forgot password?',
+	login_reset_done: 'Password updated — sign in with your new password.',
+
 	// Change email
 	change_email_title: 'Change email',
 	change_email_new_label: 'New email address',
@@ -413,6 +425,18 @@ const de: Record<MessageKey, string> = {
 	verify_banner_resend: 'E-Mail erneut senden',
 	verify_banner_sent: 'E-Mail gesendet — sieh in deinem Postfach nach',
 	verify_banner_refresh: 'Schon bestätigt? Lade die Seite neu.',
+
+	// Password reset
+	forgot_password_title: 'Passwort vergessen',
+	forgot_password_intro: 'Gib deine Konto-E-Mail ein und wir senden dir einen Link zum Zurücksetzen.',
+	forgot_password_submit: 'Link senden',
+	forgot_password_sent: 'Falls ein Konto mit dieser Adresse existiert, haben wir einen Link gesendet. Sieh in deinem Postfach nach.',
+	forgot_password_throttled: 'Bitte warte eine Minute, bevor du es erneut versuchst.',
+	reset_password_title: 'Neues Passwort festlegen',
+	reset_password_submit: 'Neues Passwort speichern',
+	reset_invalid_token: 'Dieser Link ist ungültig oder abgelaufen.',
+	login_forgot_password: 'Passwort vergessen?',
+	login_reset_done: 'Passwort aktualisiert — melde dich mit deinem neuen Passwort an.',
 
 	// Change email
 	change_email_title: 'E-Mail ändern',

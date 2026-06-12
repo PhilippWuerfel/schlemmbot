@@ -33,7 +33,8 @@ Use Better Auth directly in server modules (`src/lib/server/auth/`). Do not intr
 
 ## Current Defaults
 
-- features: `emailAndPassword` + `emailVerification` (soft gate, ADR 0010) + `changeEmail`; `passkey` plugin deferred (order and UX defined per phase)
+- features: `emailAndPassword` + `emailVerification` (soft gate, ADR 0010) + `changeEmail` + password reset (`sendResetPassword`); `passkey` plugin deferred (order and UX defined per phase)
+- sessions are revoked on password change (`revokeOtherSessions`) and on password reset (`revokeSessionsOnPasswordReset`) — a hijacked session must not survive either
 - auth flows use SvelteKit **form actions** (submit-and-navigate); remote functions are for submit-and-stay app CRUD
 - `BETTER_AUTH_SECRET` required in all profiles; `BETTER_AUTH_URL` set per environment
 

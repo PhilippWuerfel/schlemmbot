@@ -63,3 +63,22 @@ export const changeEmailInput = z.object({
 });
 
 export type ChangeEmailInput = z.infer<typeof changeEmailInput>;
+
+export const forgotPasswordInput = z.object({
+	email: z.email('auth_email_invalid')
+});
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordInput>;
+
+/** Same password rules as changePasswordInput, minus the current-password field. */
+export const resetPasswordInput = z
+	.object({
+		newPassword: z.string().min(8, 'auth_password_too_short'),
+		confirmPassword: z.string()
+	})
+	.refine((d) => d.newPassword === d.confirmPassword, {
+		message: 'auth_passwords_no_match',
+		path: ['confirmPassword']
+	});
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordInput>;

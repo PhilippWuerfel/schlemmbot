@@ -71,7 +71,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '9. Transaktionale E-Mails (Scaleway)',
 				body: [
-					'Zur Bestätigung deiner E-Mail-Adresse bei der Registrierung sowie zur Bestätigung einer Änderung deiner E-Mail-Adresse versenden wir transaktionale E-Mails mit einem Bestätigungslink. Marketing- oder Werbe-E-Mails versenden wir nicht.',
+					'Zur Bestätigung deiner E-Mail-Adresse bei der Registrierung, zur Bestätigung einer Änderung deiner E-Mail-Adresse sowie zum Zurücksetzen deines Passworts versenden wir transaktionale E-Mails mit einem Bestätigungslink. Marketing- oder Werbe-E-Mails versenden wir nicht.',
 					'Für den Versand nutzen wir den Dienst Transactional Email der Scaleway SAS (8 rue de la Ville-l’Évêque, 75008 Paris, Frankreich). Dabei übermitteln wir die Empfänger-E-Mail-Adresse und den Inhalt der jeweiligen E-Mail. Scaleway verarbeitet diese Daten ausschließlich in unserem Auftrag als Auftragsverarbeiter nach Art. 28 DSGVO; Verarbeitung und Zustellung erfolgen über Server in der EU. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Sicherheit und Verifizierung von Konten).',
 					'Ein Tracking von Öffnungen oder Klicks findet nicht statt.',
 					['Weitere Informationen: ', { text: 'scaleway.com', href: 'https://www.scaleway.com/en/transactional-email-tem/' }]
@@ -172,7 +172,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '9. Transactional emails (Scaleway)',
 				body: [
-					'To confirm your email address at registration and to confirm a change of your email address, we send transactional emails containing a confirmation link. We do not send marketing or promotional emails.',
+					'To confirm your email address at registration, to confirm a change of your email address, and to reset your password, we send transactional emails containing a confirmation link. We do not send marketing or promotional emails.',
 					'For delivery we use the Transactional Email service of Scaleway SAS (8 rue de la Ville-l’Évêque, 75008 Paris, France). We transmit the recipient email address and the content of the respective email. Scaleway processes this data exclusively on our behalf as a processor within the meaning of Art. 28 GDPR; processing and delivery take place on servers in the EU. Legal basis: Art. 6(1)(b) GDPR (contract performance) and Art. 6(1)(f) GDPR (legitimate interest in account security and verification).',
 					'No tracking of opens or clicks takes place.',
 					['More information: ', { text: 'scaleway.com', href: 'https://www.scaleway.com/en/transactional-email-tem/' }]

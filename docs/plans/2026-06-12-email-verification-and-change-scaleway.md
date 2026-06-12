@@ -454,8 +454,8 @@ policy §9 discloses Scaleway as an Art. 28 processor.
 
 ## Out of scope (deferred — MVP boundary)
 
-- **Password reset by email** (`forgotPassword`/`resetPassword`) — same mailer makes it a
-  small follow-up; not requested now.
+- **Password reset by email** — implemented as a follow-up; see
+  `2026-06-12-password-reset-and-account-hardening.md`.
 - **Hard gate** (`requireEmailVerification`) and unverified-user cleanup job.
 - **Broad app-wide rate-limiting** is deferred — but note the resend button ships with a
   client cooldown + a server-side per-user cooldown (Phase 3), so it is *not* left bare.

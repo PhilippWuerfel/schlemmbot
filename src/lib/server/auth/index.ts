@@ -6,12 +6,20 @@ import { getRequestEvent } from '$app/server';
 import { prismaNextAdapter } from './adapter';
 import { mailer } from '$lib/server/email';
 import { renderVerificationEmail } from '$lib/server/email/templates/verification';
+import { renderPasswordResetEmail } from '$lib/server/email/templates/password-reset';
 import { resolveLocale } from '$lib/i18n/locales';
 
 export const auth = betterAuth({
 	database: prismaNextAdapter,
 	emailAndPassword: {
-		enabled: true
+		enabled: true,
+		sendResetPassword: async ({ user, url }, request) => {
+			const locale = resolveLocale(request?.headers.get('accept-language') ?? null);
+			await mailer.send(renderPasswordResetEmail(user, url, locale));
+		},
+		resetPasswordTokenExpiresIn: 60 * 60, // 1h — Better Auth's default, made explicit
+		// A reset proves inbox control, not session control: evict everything.
+		revokeSessionsOnPasswordReset: true
 	},
 	emailVerification: {
 		sendOnSignUp: true,

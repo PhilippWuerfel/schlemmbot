@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-The app needs to send transactional email for two flows: signup verification and email-change confirmation. Today no email is sent — the privacy policy states this explicitly. Better Auth already provides the verification and change-email endpoints (mounted by `svelteKitHandler`) and the `Verification` table is in the Prisma Next contract. What is missing is the transport layer to actually deliver messages.
+The app needs to send transactional email for three flows: signup verification, email-change confirmation, and password reset. Today no email is sent — the privacy policy states this explicitly. Better Auth already provides the verification and change-email endpoints (mounted by `svelteKitHandler`) and the `Verification` table is in the Prisma Next contract. What is missing is the transport layer to actually deliver messages.
 
 The app must remain fully runnable in agent/dev mode without external SaaS dependencies (golden rules). Production needs a real SMTP relay.
 
@@ -36,8 +36,9 @@ src/lib/server/email/
     smtp.ts             # nodemailer SMTP transport
     console.ts          # stdout logging transport
   templates/
-    verification.ts     # signup verification email (Phase 2)
-    change-email.ts     # email-change confirmation (Phase 4)
+    verification.ts     # signup verification email
+    change-email.ts     # email-change confirmation
+    password-reset.ts   # password reset link (1h TTL; sessions revoked on reset)
 ```
 
 The `Mailer` interface is the seam — no nodemailer types leak past `transports/smtp.ts`.
