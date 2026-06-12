@@ -136,7 +136,11 @@
 					<p class="text-sm text-destructive">{form.emailError}</p>
 				{/if}
 				{#if form?.emailChangeRequested}
-					<p class="text-sm text-green-600">{t('change_email_check_inbox')}</p>
+					<!-- Two-step for verified emails (confirm from the current inbox first);
+					     unverified emails get the single verify link at the new address. -->
+					<p class="text-sm text-green-600">
+						{data.emailVerified ? t('change_email_confirm_current') : t('change_email_check_inbox')}
+					</p>
 				{/if}
 				<Button type="submit" variant="outline" class="w-fit">{t('change_email_submit')}</Button>
 			</form>

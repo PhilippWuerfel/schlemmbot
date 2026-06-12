@@ -340,11 +340,12 @@ banner is gone. Verified/demo user never sees it.
 **Why:** let a signed-in user move to a new address, proving the new address first,
 without a confusing multi-inbox dance.
 
-**Flow: single-step verify-new + alert-old.** Requesting a change sends **one** verification
-link to the **new** address; clicking it applies *and* verifies the change in a single step
-(Better Auth's `change-email-verification` branch). Separately, the **current** address gets a
-no-action security alert that a change was requested — a detective control so a hijacked
-session can't move the account silently (Better Auth only mails the new address).
+**Flow (as later hardened): two-step confirm-old, then verify-new.** Requesting a change first
+sends a **confirm** link to the **current** address (`sendChangeEmailConfirmation`); clicking it
+triggers the **verification** link to the **new** address, which applies + verifies the change.
+This was originally shipped single-step with a detective alert to the old address; the
+password-reset plan (`2026-06-12-password-reset-and-account-hardening.md`) upgraded it to the
+preventive two-step flow and dropped the alert.
 
 - **`src/lib/server/auth/index.ts`** — enable change-email with **no** confirmation hook, so a
   verified user's change goes straight to a `sendVerificationEmail` on the new address (reusing
@@ -405,16 +406,14 @@ after clicking, the User tab shows the new address (verified). A duplicate/taken
 a localized `fail(400)` (anti-enumeration: Better Auth returns success without mailing, but the
 alert still sends).
 
-### Alternative (deferred): Better Auth's two-step confirmation
+### Two-step confirmation (adopted)
 
-Better Auth's *documented* default for a verified email is a **two-step** flow: set
-`sendChangeEmailConfirmation` (link sent to `user.email`) so the user first clicks a **confirm**
-link in the **old** inbox, which then triggers the **verify** link to the **new** inbox. This
-*prevents* silent takeover (an attacker needs the old inbox too) at the cost of two clicks
-across two inboxes. We chose single-step + alert for simplicity — the GitHub/Google pattern of
-verify-new + notify-old, which *detects* rather than *prevents*. To switch later: re-add the
-`sendChangeEmailConfirmation` hook in `auth/index.ts` and give `change-email.ts` a second
-link-bearing template; the old-address alert can stay (defence in depth) or be dropped.
+Better Auth's two-step flow is now active: `sendChangeEmailConfirmation` sends a confirm link
+to the **old** inbox first; confirming there triggers the **verify** link to the **new** inbox.
+This *prevents* silent takeover (an attacker needs the old inbox too). The single-step +
+detective-alert variant this plan originally chose was dropped when password reset landed —
+with reset available, email control equals password control, so the change had to be gated on
+the proven inbox. See `2026-06-12-password-reset-and-account-hardening.md`.
 
 ---
 

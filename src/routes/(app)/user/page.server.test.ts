@@ -6,12 +6,12 @@
 // src/lib/server/auth/delete-user.test.ts.
 //
 // `$lib/server/auth` is mocked so we drive each API call's outcome and avoid
-// its `$app/server` import (Vite-only); `$lib/server/email` is mocked so the
-// change-email security alert is observable. mock.module leaks across a
-// `bun test` run, but only `+page.server` files import these modules under
-// test, so the stubs are contained.
+// its `$app/server` import (Vite-only). mock.module leaks across a `bun test`
+// run, but only `+page.server` files import this module, so the stub is
+// contained. The change-email confirmation/verification mails are Better
+// Auth's own (configured in auth/index.ts), so there is nothing to spy here.
 
-import { describe, test, expect, mock, beforeEach } from 'bun:test';
+import { describe, test, expect, mock } from 'bun:test';
 import { APIError } from 'better-auth/api';
 
 let deleteUserImpl: (args: any) => Promise<unknown> = async () => ({});
@@ -26,13 +26,6 @@ mock.module('$lib/server/auth', () => ({
 			changePassword: (args: any) => changePasswordImpl(args)
 		}
 	}
-}));
-
-let mailSendImpl: (msg: any) => Promise<void> = async () => {};
-const mailSend = mock((msg: any) => mailSendImpl(msg));
-
-mock.module('$lib/server/email', () => ({
-	mailer: { send: (msg: any) => mailSend(msg) }
 }));
 
 const { actions } = await import('./+page.server.ts');
@@ -207,11 +200,6 @@ function changeEmailEvent(newEmail: string | null, user: unknown) {
 const EMAIL_USER = { id: 'u1', name: 'U One', email: 'old@test.local' };
 
 describe('changeEmail action', () => {
-	beforeEach(() => {
-		mailSend.mockClear();
-		mailSendImpl = async () => {};
-	});
-
 	test('returns 401 when unauthenticated and never calls changeEmail', async () => {
 		let called = false;
 		changeEmailImpl = async () => {
@@ -223,7 +211,6 @@ describe('changeEmail action', () => {
 		expect(result.status).toBe(401);
 		expect(result.data.emailError).toBe('Not signed in.');
 		expect(called).toBe(false);
-		expect(mailSend).not.toHaveBeenCalled();
 	});
 
 	test('returns 400 on an invalid address without calling changeEmail', async () => {
@@ -237,10 +224,9 @@ describe('changeEmail action', () => {
 		expect(result.status).toBe(400);
 		expect(result.data.emailError).toBe('Enter a valid email address.');
 		expect(called).toBe(false);
-		expect(mailSend).not.toHaveBeenCalled();
 	});
 
-	test('maps a rejected change to fail(400) without alerting the old address', async () => {
+	test('maps a rejected change to fail(400)', async () => {
 		changeEmailImpl = async () => {
 			throw new APIError('BAD_REQUEST', { message: 'Change rejected' });
 		};
@@ -248,10 +234,9 @@ describe('changeEmail action', () => {
 		const result: any = await changeEmail(changeEmailEvent('new@test.local', EMAIL_USER));
 		expect(result.status).toBe(400);
 		expect(result.data.emailError).toBe('Change rejected');
-		expect(mailSend).not.toHaveBeenCalled();
 	});
 
-	test('success: forwards to Better Auth and alerts the OLD address', async () => {
+	test('success: forwards newEmail + callbackURL to Better Auth', async () => {
 		let receivedBody: unknown;
 		changeEmailImpl = async ({ body }: any) => {
 			receivedBody = body;
@@ -261,23 +246,6 @@ describe('changeEmail action', () => {
 		const result: any = await changeEmail(changeEmailEvent('new@test.local', EMAIL_USER));
 		expect(result).toEqual({ emailChangeRequested: true });
 		expect(receivedBody).toEqual({ newEmail: 'new@test.local', callbackURL: '/user' });
-
-		// Detective control: the security alert goes to the pre-change address
-		// and names the requested new one.
-		expect(mailSend).toHaveBeenCalledTimes(1);
-		const msg = mailSend.mock.calls[0][0];
-		expect(msg.to).toBe('old@test.local');
-		expect(msg.text).toContain('new@test.local');
-	});
-
-	test('a failing alert mail never fails the request', async () => {
-		changeEmailImpl = async () => ({});
-		mailSendImpl = async () => {
-			throw new Error('smtp down');
-		};
-
-		const result: any = await changeEmail(changeEmailEvent('new@test.local', EMAIL_USER));
-		expect(result).toEqual({ emailChangeRequested: true });
 	});
 
 	test('rethrows non-APIError failures', async () => {

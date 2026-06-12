@@ -221,7 +221,8 @@ const en = {
 	change_email_title: 'Change email',
 	change_email_new_label: 'New email address',
 	change_email_submit: 'Change email',
-	change_email_check_inbox: 'Check your inbox to confirm the new address.',
+	change_email_check_inbox: "Check the new address's inbox to confirm.",
+	change_email_confirm_current: 'We sent a confirmation link to your current address. Confirm there first; the new address then gets its own link.',
 	change_email_current: 'Current email',
 	user_email_verified: 'Verified',
 	user_email_unverified: 'Unverified'
@@ -442,7 +443,8 @@ const de: Record<MessageKey, string> = {
 	change_email_title: 'E-Mail ändern',
 	change_email_new_label: 'Neue E-Mail-Adresse',
 	change_email_submit: 'E-Mail ändern',
-	change_email_check_inbox: 'Sieh in deinem Postfach nach, um die neue Adresse zu bestätigen.',
+	change_email_check_inbox: 'Sieh im Postfach der neuen Adresse nach, um sie zu bestätigen.',
+	change_email_confirm_current: 'Wir haben einen Bestätigungslink an deine aktuelle Adresse gesendet. Bestätige dort zuerst; danach erhält die neue Adresse einen eigenen Link.',
 	change_email_current: 'Aktuelle E-Mail',
 	user_email_verified: 'Bestätigt',
 	user_email_unverified: 'Unbestätigt'

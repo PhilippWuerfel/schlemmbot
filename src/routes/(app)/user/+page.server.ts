@@ -1,8 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
 import { auth } from '$lib/server/auth';
-import { mailer } from '$lib/server/email';
-import { renderEmailChangeAlert } from '$lib/server/email/templates/change-email';
 import { getForUser } from '$lib/server/models/userPreferences';
 import { changePasswordInput, deleteAccountInput, changeEmailInput } from '$lib/schemas/account';
 import { translate } from '$lib/i18n/translate';
@@ -61,9 +59,8 @@ export const actions: Actions = {
 			return fail(400, { emailError: translate(locals.locale, key) });
 		}
 
-		// Capture the current address before the change: the verification link goes
-		// to the new address, but the security alert must reach the old one.
-		const currentEmail = locals.user.email;
+		// Two-step flow (auth config): Better Auth first mails a confirm link to the
+		// CURRENT address; the NEW address is verified only after that confirmation.
 		try {
 			await auth.api.changeEmail({
 				body: { newEmail: parsed.data.newEmail, callbackURL: '/user' },
@@ -72,16 +69,6 @@ export const actions: Actions = {
 		} catch (error) {
 			if (error instanceof APIError) return fail(400, { emailError: error.message });
 			throw error;
-		}
-		// Detective control: tell the old address a change was requested, so a
-		// hijacked session can't move the account silently (Better Auth only mails
-		// the new address). Best-effort — never fail the request on a mail error.
-		try {
-			await mailer.send(
-				renderEmailChangeAlert({ name: locals.user.name, email: currentEmail }, parsed.data.newEmail, locals.locale)
-			);
-		} catch (mailError) {
-			console.error('Failed to send email-change alert to current address', mailError);
 		}
 		return { emailChangeRequested: true };
 	},

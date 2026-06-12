@@ -57,7 +57,9 @@ Scaleway SMTP host is `smtp.tem.scaleway.com`, port `587` (STARTTLS). The sendin
 
 ### Verification model
 
-Better Auth drives the verification and change-email flows. The app supplies the transport (`mailer.send(...)`) and message bodies; Better Auth manages tokens, endpoints, and state. No custom token table or verification route is needed.
+Better Auth drives the verification, change-email, and password-reset flows. The app supplies the transport (`mailer.send(...)`) and message bodies; Better Auth manages tokens, endpoints, and state. No custom token table or verification route is needed.
+
+**Change email is two-step** (`sendChangeEmailConfirmation`): the current address must click a confirm link before the verify link is sent to the new address. This is preventive, not detective — a hijacked session alone cannot move the account, which matters because email control plus password reset would otherwise equal full takeover. Unverified current emails stay single-step (that inbox was never proven).
 
 ### Gating model
 
