@@ -10,4 +10,4 @@ the app never runs the tool itself.
 
 | Tool | Language | What it does |
 | --- | --- | --- |
-| [`bls-ingest/`](./bls-ingest/) | Python (run via `uv`) | Bundeslebensmittelschlüssel 4.0 xlsx → committed bilingual ingredient seed JSON |
+| [`ingredients-ingest/`](./ingredients-ingest/) | Python (run via `uv`) | BLS 4.0 xlsx + custom entries → committed bilingual ingredient seed JSON |

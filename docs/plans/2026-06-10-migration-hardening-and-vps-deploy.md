@@ -221,7 +221,7 @@ Steps:
    - builder stage: `oven/bun`, `COPY package.json bun.lock`, `bun install --frozen-lockfile`,
      `COPY . .`, `bun run contract:emit` (defensive), `bun run build`.
    - runtime stage: bun base, copy `build/`, `node_modules/`, `migrations/`, `src/prisma/`,
-     `scripts/`, `tools/bls-ingest/out/ingredients.json`, `package.json`. Keep `prisma-next` available
+      `scripts/`, `tools/ingredients-ingest/out/ingredients.json`, `package.json`. Keep `prisma-next` available
      (don't prune dev deps) so `bunx prisma-next migrate` runs at deploy.
    - `EXPOSE 3000`; `ENV PORT=3000 HOST=0.0.0.0`; `HEALTHCHECK` curling `/healthz`;
      `CMD ["bun", "./build/index.js"]`.

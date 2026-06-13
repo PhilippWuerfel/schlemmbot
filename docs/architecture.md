@@ -71,7 +71,7 @@ src/lib/remote-functions/   # typed client↔server CRUD (query/command) — see
   preferences.remote.ts
   ingredient.remote.ts      # searchIngredients — session-gated, global (no owner check)
 tools/               # NON-RUNTIME dev/ETL tooling (Python); commits artifacts the app reads
-  bls-ingest/        # BLS 4.0 xlsx → committed bilingual ingredient seed JSON (ADR 0008)
+  ingredients-ingest/ # BLS 4.0 xlsx + custom entries → committed bilingual ingredient seed JSON (ADR 0008)
 ```
 
 - **Routes, actions, and remote functions** resolve the session, then call `models/*` — not `db.orm` directly in route files.

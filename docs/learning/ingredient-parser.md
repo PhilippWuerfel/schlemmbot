@@ -31,7 +31,7 @@ which a stored link would miss.)
 
 **Why.** The Bundeslebensmittelschlüssel ships as a 7,140-row spreadsheet of dish-level, scientific
 names. We don't want messy data or a Python dependency in the running app. So a one-time script
-(`tools/bls-ingest/ingest.py`) rule-filters it down to ~3k base ingredients and writes a committed
+(`tools/ingredients-ingest/ingest.py`) rule-filters it down to ~3k base ingredients and writes a committed
 `out/ingredients.json`. The app **never runs the script** — it only reads the JSON, which a bun seed
 loads into the table.
 

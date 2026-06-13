@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Seed the global ingredient reference table from the committed BLS 4.0 JSON
- * (tools/bls-ingest/out/ingredients.json). Idempotent: provisions the pg_trgm
+ * (tools/ingredients-ingest/out/ingredients.json). Idempotent: provisions the pg_trgm
  * search infra, then upserts every row by blsCode. Reference data is owned by no
  * user, so this runs in EVERY profile (it is part of a working app — ADR 0008).
  *   bun run db:seed:ingredients
@@ -18,7 +18,7 @@ import { rawDb } from '../src/lib/server/raw-db.ts';
 import { ensureTrigramSearch } from '../src/lib/server/models/ingredient.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const jsonPath = join(here, '..', 'tools', 'bls-ingest', 'out', 'ingredients.json');
+const jsonPath = join(here, '..', 'tools', 'ingredients-ingest', 'out', 'ingredients.json');
 
 /** @type {{ blsCode: string; nameDe: string; nameEn: string; isRaw: boolean; blsGroup: string | null }[]} */
 const items = JSON.parse(readFileSync(jsonPath, 'utf8'));
