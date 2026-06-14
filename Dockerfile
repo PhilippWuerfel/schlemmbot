@@ -55,4 +55,4 @@ FROM runtime AS seed
 COPY --from=builder /app/scripts/seed-ingredients.mjs ./scripts/seed-ingredients.mjs
 COPY --from=builder /app/src/lib/server/raw-db.ts ./src/lib/server/raw-db.ts
 COPY --from=builder /app/src/lib/server/models/ingredient.ts ./src/lib/server/models/ingredient.ts
-COPY --from=builder /app/tools/bls-ingest/out/ingredients.json ./tools/bls-ingest/out/ingredients.json
+COPY --from=builder /app/tools/ingredients-ingest/out/ingredients.json ./tools/ingredients-ingest/out/ingredients.json

@@ -83,7 +83,7 @@ model InventoryItem {
 }
 
 // Global ingredient reference data (ADR 0008): the Bundeslebensmittelschlüssel
-// 4.0 base pool, seeded from tools/bls-ingest. Owned by NO user — the one table
+// 4.0 base pool, seeded from tools/ingredients-ingest. Owned by NO user — the one table
 // that is not user-scoped. Names only; no nutrition/embeddings (MVP). Fuzzy
 // autocomplete runs on a pg_trgm GIN index over nameDe/nameEn provisioned by the
 // baseline migration. Pure reference data: no relation into user-owned tables.
