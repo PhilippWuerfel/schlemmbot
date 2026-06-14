@@ -9,8 +9,13 @@ Output : out/ingredients-custom.json (tracked, deterministic).
 
 Guards (fail-fast on violation):
   - every blsCode must match /^CUSTOM-\\d{6}$/
-  - no duplicate blsCode within the custom set
-  - no blsCode collision with existing BLS entries (out/ingredients-bls.json)
+  - no duplicate blsCode within the custom set (blsCode is the seed's upsert key,
+    so a dup would silently overwrite a sibling at seed time)
+  - no duplicate nameDe within the custom set
+  - no nameDe already present in BLS (out/ingredients-bls.json) — the custom entry
+    would be redundant. Matching is exact (casefold); near-matches like "Nudeln" vs
+    BLS "Teigwaren" are the point of the custom set, and fuzzy ranking is the
+    runtime search's job, not this guard's.
 
 Fields set deterministically (overriding any LLM output):
   - blsGroup = "CUSTOM"
@@ -46,12 +51,13 @@ def main() -> int:
         print("error: raw input must be a JSON array", file=sys.stderr)
         return 1
 
-    bls_codes: set[str] = set()
+    bls_names: set[str] = set()
     if BLS_PATH.is_file():
         bls_items = json.loads(BLS_PATH.read_text(encoding="utf-8"))
-        bls_codes = {it["blsCode"] for it in bls_items}
+        bls_names = {it["nameDe"].casefold() for it in bls_items}
 
-    seen: set[str] = set()
+    seen_codes: set[str] = set()
+    seen_names: set[str] = set()
     items: list[dict] = []
 
     for i, entry in enumerate(raw):
@@ -67,15 +73,8 @@ def main() -> int:
             )
             return 1
 
-        if code in seen:
+        if code in seen_codes:
             print(f"error: duplicate blsCode '{code}' in custom entries", file=sys.stderr)
-            return 1
-
-        if code in bls_codes:
-            print(
-                f"error: blsCode '{code}' collides with an existing BLS entry",
-                file=sys.stderr,
-            )
             return 1
 
         if not name_de or not name_en:
@@ -85,7 +84,24 @@ def main() -> int:
             )
             return 1
 
-        seen.add(code)
+        name_key = name_de.casefold()
+
+        if name_key in seen_names:
+            print(
+                f"error: duplicate nameDe '{name_de}' in custom entries",
+                file=sys.stderr,
+            )
+            return 1
+
+        if name_key in bls_names:
+            print(
+                f"error: nameDe '{name_de}' already exists in BLS (redundant custom entry)",
+                file=sys.stderr,
+            )
+            return 1
+
+        seen_codes.add(code)
+        seen_names.add(name_key)
         items.append(
             {
                 "blsCode": code,

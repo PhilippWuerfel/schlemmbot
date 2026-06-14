@@ -105,7 +105,7 @@ live in a separate pipeline within `tools/ingredients-ingest/`:
   BLS codes (single letter + 6 digits). `blsGroup` is always `"CUSTOM"`, `isRaw` is always `false`.
 - **Source:** free-text notes in `in/missing_ingredients_custom.txt`, converted to JSON via an LLM
   prompt (`custom-prompt.md`), then validated by `custom_ingest.py` (deterministic guards: code
-  format, no duplicates, no BLS collision).
+  format, unique codes, unique names, and no name already present in BLS).
 - **Output:** `out/ingredients-custom.json` (tracked, validated). Merged with the BLS pool by
   `ingest.py` into `out/ingredients.json` — the single file the app seeds from.
 - **No schema or search changes needed.** Custom entries are regular `Ingredient` rows; the existing

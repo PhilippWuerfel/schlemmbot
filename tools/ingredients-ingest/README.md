@@ -82,8 +82,9 @@ Custom entries use the `CUSTOM-NNNNNN` code namespace (6 digits, starting from
    ```
    This checks:
    - every `blsCode` matches `CUSTOM-\d{6}`
-   - no duplicate codes within the custom set
-   - no collision with existing BLS codes
+   - no duplicate codes within the custom set (the code is the seed's upsert key)
+   - no duplicate names within the custom set
+   - no name already present in BLS (exact, casefold — a redundant entry)
    
    On success, writes `out/ingredients-custom.json`.
 
