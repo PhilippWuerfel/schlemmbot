@@ -24,10 +24,6 @@
 	let savingLanguage = $state(false);
 	let deleteDialogOpen = $state(false);
 
-	$effect(() => {
-		if (form?.deleteError) deleteDialogOpen = false;
-	});
-
 	// Change-password inline validation mirrors login/register: errors computed on
 	// blur/submit (not in an $effect), invalid submits cancelled client-side, server
 	// still authoritative. Cleared on a successful change.
@@ -239,7 +235,13 @@
 				id="delete-account-form"
 				method="post"
 				action="?/deleteAccount"
-				use:enhance
+				use:enhance={() =>
+					({ result, update }) => {
+						// Close the confirm dialog when the server rejects (e.g. wrong password);
+						// the error renders beneath the form, outside the dialog.
+						if (result.type === 'failure') deleteDialogOpen = false;
+						return update();
+					}}
 				class="flex flex-col gap-3"
 			>
 				<div class="flex flex-col gap-1.5">
