@@ -71,6 +71,7 @@ Use `bun` for package management and scripts.
 - `docs/agent-rules/` for implementation guardrails.
 - `docs/product/` for mission, stack, and roadmap.
 - `docs/plans/` for adoption and feature planning artifacts.
+- `docs/research/` for feasibility and research studies that inform ADRs and plans.
 
 ## Common Tasks
 

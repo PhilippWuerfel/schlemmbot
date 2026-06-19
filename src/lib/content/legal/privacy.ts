@@ -57,6 +57,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				heading: '7. KI-Rezepterstellung (Anthropic / Claude)',
 				body: [
 					'Wenn die Rezepterstellung oder der Chat genutzt wird, übermitteln wir Vorratsdaten, Ernährungsvorlieben, Allergien, Prompts und Gesprächsinhalte an Anthropic, einen Dienstleister mit Sitz in den USA, der die Daten in unserem Auftrag verarbeitet (Auftragsverarbeitung nach Art. 28 DSGVO). Die Verarbeitung richtet sich nach den Datenschutzbestimmungen von Anthropic; für die Übermittlung in die USA stützt sich Anthropic auf die EU-Standardvertragsklauseln.',
+					'Wenn du die Kühlschrank-Scan-Funktion nutzt, übermitteln wir zusätzlich das aufgenommene Foto an Anthropic, um daraus Lebensmittelnamen zu erkennen. Das Bild wird ausschließlich für diese Erkennung und nur für die Dauer der Modellanfrage im Arbeitsspeicher verarbeitet; wir speichern es weder auf einem Datenträger noch in der Datenbank. Die erkannten Namen werden erst gespeichert, nachdem du sie bestätigt hast.',
 					'Es findet keine automatisierte Entscheidungsfindung mit rechtlicher Wirkung oder ähnlich erheblicher Beeinträchtigung im Sinne von Art. 22 DSGVO statt; die Rezeptvorschläge sind unverbindliche Empfehlungen.',
 					['Anthropic-Datenschutzerklärung: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
 				]
@@ -158,6 +159,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				heading: '7. AI recipe generation (Anthropic / Claude)',
 				body: [
 					'When recipe generation or chat is used, we transmit inventory, dietary preferences, allergies, prompts, and conversation content to Anthropic, a service provider based in the USA that processes the data on our behalf (processing under Art. 28 GDPR). The processing is governed by Anthropic’s data processing terms; for the transfer to the USA, Anthropic relies on the EU standard contractual clauses.',
+					'If you use the fridge-scan feature, we additionally transmit the photo you take to Anthropic to detect food names from it. The image is processed solely for that detection and only for the duration of the model request, held in memory; we do not store it on disk or in the database. Detected names are saved only after you confirm them.',
 					'There is no automated decision-making producing legal effects or similarly significant effects within the meaning of Art. 22 GDPR; recipe suggestions are non-binding recommendations.',
 					['Anthropic privacy policy: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
 				]

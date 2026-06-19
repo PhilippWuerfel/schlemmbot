@@ -10,13 +10,15 @@ locale-driven prompt language, ADR
 All model access lives behind `src/lib/server/ai/` (server-only — never import it from a
 `.svelte` or client module). The split:
 
-- `provider.ts` — **the only file that names a vendor.** Exports two models — `recipeModel`
-  (`AI_RECIPE_MODEL`, generation) and `chatModel` (`AI_CHAT_MODEL`, the cheaper chat model)
-  — plus `hasApiKey`.
+- `provider.ts` — **the only file that names a vendor.** Exports three models — `recipeModel`
+  (`AI_RECIPE_MODEL`, generation), `chatModel` (`AI_CHAT_MODEL`, the cheaper chat model), and
+  `visionModel` (`AI_VISION_MODEL`, the fridge-photo scan) — plus `hasApiKey`.
 - `client.ts` — the provider-neutral generation entry point: `streamRecipes` (`streamText` +
   `Output.object` + Zod); mock fallback.
 - `chat.ts` — the per-recipe chat (`streamText`) and its byte-stable, cacheable recipe-context
   prefix; mock canned stream.
+- `vision.ts` — the fridge-photo scan: `extractIngredients(image, locale)` (non-streaming
+  `generateText` + `Output.object` + Zod); names-only output; mock canned list.
 - `schema.ts` — the Zod schema: single source of truth for structured output *and* validation.
 - `prompt.ts` — composable prompt **snippets**: static SYSTEM snippets (`buildSystem()`,
   frozen prefix + PHD grounding) and per-request USER snippets (`buildUser(ctx)`). Add/remove
@@ -28,6 +30,23 @@ All model access lives behind `src/lib/server/ai/` (server-only — never import
 Streaming AI is reached through dedicated `+server.ts` endpoints (`cook/generate`,
 `recipes/[id]/chat`), not remote functions. Non-streaming mutations stay on remote-function
 commands (`recipe.remote.ts`: `updateRecipe` / `deleteRecipe`) — see the server-boundary rule.
+**Binary (image) input** also goes to a `+server.ts` endpoint (`inventory/scan`), not a remote
+function — see the vision sub-section.
+
+## Vision (fridge-photo scan)
+
+The third model surface (ADR [`0011-fridge-photo-ingredient-scan.md`](../decisions/0011-fridge-photo-ingredient-scan.md)).
+A photo is scanned into candidate item *names* the user confirms; it never writes inventory.
+
+- **Names only; the user owns quantity.** The model returns names (+ an optional discrete
+  `count` for clearly countable units) and never estimates the weight of loose food. The
+  confirm screen is the only write path, through the owner-scoped `addInventoryItems` command.
+- **The image is transient.** Upload via `multipart/form-data` to the `inventory/scan` endpoint;
+  the bytes are held only for the model call and are **never written to disk or the DB**. The
+  client downscales to ≤ 1568 px first; the endpoint enforces a size cap, an image MIME
+  allow-list, and a per-user cooldown.
+- **Same boundary + mock rule as the other surfaces.** `requireUser()` → validate → `extractIngredients`
+  → return candidates; a provider failure maps to `503`. No key → a canned list flagged `mock: true`.
 
 ## Rules
 

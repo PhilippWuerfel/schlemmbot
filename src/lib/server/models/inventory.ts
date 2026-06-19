@@ -26,6 +26,31 @@ export async function createForUser(
 	});
 }
 
+/**
+ * Batch create for one owner (ADR 0011, fridge-photo "Add all"). Wrapped in a
+ * transaction so a scan either lands completely or not at all — no half-saved list.
+ * Each row goes through the same shape as `createForUser`.
+ */
+export async function createManyForUser(
+	userId: string,
+	items: InventoryItemInput[]
+): Promise<InventoryItemDto[]> {
+	return db.transaction(async (tx) => {
+		const created: InventoryItemDto[] = [];
+		for (const input of items) {
+			const row = await tx.orm.InventoryItem.select(...SELECT).create({
+				id: crypto.randomUUID(),
+				userId,
+				name: input.name,
+				quantity: input.quantity ?? null,
+				unit: input.unit ?? null
+			});
+			created.push(row);
+		}
+		return created;
+	});
+}
+
 // Matches both id and userId; returns null if nothing matched.
 export async function updateForUser(
 	userId: string,

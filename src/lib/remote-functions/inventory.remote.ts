@@ -2,6 +2,7 @@ import { query, command } from '$app/server';
 import { error } from '@sveltejs/kit';
 import {
 	inventoryItemInput,
+	inventoryItemsInput,
 	inventoryUpdateInput,
 	inventoryDeleteInput
 } from '$lib/schemas/inventory';
@@ -12,6 +13,13 @@ export const listInventory = query(() => inventory.listForUser(requireUser().id)
 
 export const addInventoryItem = command(inventoryItemInput, async (input) => {
 	await inventory.createForUser(requireUser().id, input);
+	return listInventory().refresh();
+});
+
+// Batch add for the fridge-photo review screen's "Add all" (ADR 0011); the typed
+// single-add path (addInventoryItem) is unchanged. Owner-scoped, one transaction.
+export const addInventoryItems = command(inventoryItemsInput, async ({ items }) => {
+	await inventory.createManyForUser(requireUser().id, items);
 	return listInventory().refresh();
 });
 

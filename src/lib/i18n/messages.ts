@@ -93,6 +93,20 @@ const en = {
 	inventory_smart_searching: 'Searching…',
 	inventory_smart_no_matches: 'No matching ingredients',
 
+	// Fridge-photo scan (ADR 0011)
+	inventory_scan_button: 'Scan fridge',
+	inventory_scan_scanning: 'Scanning…',
+	inventory_scan_review_title: 'Review detected items',
+	inventory_scan_hint: 'Names are pre-filled from your photo. Set quantities, fix names, then add.',
+	inventory_scan_add_all: 'Add all',
+	inventory_scan_adding: 'Adding…',
+	inventory_scan_remove_aria: 'Remove {name}',
+	inventory_scan_confidence_low: 'Low confidence',
+	inventory_scan_low_hint: 'Some items were hard to read — check them, or add anything missing by hand.',
+	inventory_scan_empty: 'No items detected. Add them by hand above.',
+	inventory_scan_error: 'Could not scan the photo. Please try again.',
+	inventory_scan_demo_badge: 'Demo scan (no AI key)',
+
 	// Attribution (CC BY 4.0)
 	credits_ingredient_data:
 		'Ingredient data: Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut, CC BY 4.0.',
@@ -314,6 +328,20 @@ const de: Record<MessageKey, string> = {
 	inventory_smart_hint: 'Menge, Einheit und Name zusammen eingeben — wir trennen es.',
 	inventory_smart_searching: 'Suche…',
 	inventory_smart_no_matches: 'Keine passenden Zutaten',
+
+	// Fridge-photo scan (ADR 0011)
+	inventory_scan_button: 'Kühlschrank scannen',
+	inventory_scan_scanning: 'Scanne…',
+	inventory_scan_review_title: 'Erkannte Artikel prüfen',
+	inventory_scan_hint: 'Namen sind aus deinem Foto vorausgefüllt. Mengen ergänzen, Namen korrigieren, dann hinzufügen.',
+	inventory_scan_add_all: 'Alle hinzufügen',
+	inventory_scan_adding: 'Füge hinzu…',
+	inventory_scan_remove_aria: '{name} entfernen',
+	inventory_scan_confidence_low: 'Niedrige Sicherheit',
+	inventory_scan_low_hint: 'Einige Artikel waren schwer zu erkennen — prüfe sie oder ergänze Fehlendes von Hand.',
+	inventory_scan_empty: 'Keine Artikel erkannt. Füge sie oben von Hand hinzu.',
+	inventory_scan_error: 'Das Foto konnte nicht gescannt werden. Bitte erneut versuchen.',
+	inventory_scan_demo_badge: 'Demo-Scan (kein KI-Schlüssel)',
 
 	// Attribution (CC BY 4.0)
 	credits_ingredient_data:

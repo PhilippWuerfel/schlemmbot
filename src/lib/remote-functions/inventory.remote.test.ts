@@ -17,7 +17,7 @@ mock.module('$app/server', () => ({
 	getRequestEvent: () => ({ locals: (globalThis as any).__testLocals ?? { user: null } })
 }));
 
-const { listInventory, addInventoryItem } = await import('./inventory.remote.ts');
+const { listInventory, addInventoryItem, addInventoryItems } = await import('./inventory.remote.ts');
 
 describe('inventory remote functions — auth enforcement', () => {
 	test('listInventory throws 401 when unauthenticated', async () => {
@@ -34,6 +34,16 @@ describe('inventory remote functions — auth enforcement', () => {
 		setLocals(null);
 		try {
 			await (addInventoryItem as any)({ name: 'x' });
+			throw new Error('expected 401');
+		} catch (e: any) {
+			expect(e.status).toBe(401);
+		}
+	});
+
+	test('addInventoryItems (batch) throws 401 when unauthenticated', async () => {
+		setLocals(null);
+		try {
+			await (addInventoryItems as any)({ items: [{ name: 'x' }] });
 			throw new Error('expected 401');
 		} catch (e: any) {
 			expect(e.status).toBe(401);
