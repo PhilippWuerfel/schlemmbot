@@ -15,6 +15,7 @@ const AGENT_ENTRYPOINTS = {
   codex: "AGENTS.md",
   claude: "CLAUDE.md",
   cursor: ".cursor/rules/agents.mdc",
+  pi: "AGENTS.md",
 };
 
 const CANONICAL = "AGENTS.md";
@@ -105,7 +106,7 @@ for (const file of mdFiles) {
   });
 }
 
-for (const privateDir of [".cursor/skills", ".claude/skills", ".codex/skills", ".opencode/skills"]) {
+for (const privateDir of [".cursor/skills", ".claude/skills", ".codex/skills", ".opencode/skills", ".pi/skills"]) {
   if (await exists(join(repoRoot, privateDir))) {
     errors.push(`[skills] found agent-private skills at ${privateDir}; use ${SKILLS_DIR}/`);
   }
