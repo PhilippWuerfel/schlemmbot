@@ -1,42 +1,58 @@
-# sv
+# Schlemmbot
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Schlemmbot is a personal cooking companion for practical, planetary-health-diet-friendly meals.
 
-## Creating a project
+## Local Setup
 
-If you're seeing this, you've probably already done this step. Congrats!
+Requirements: [Bun](https://bun.sh/) and Docker with Docker Compose.
 
-```sh
-# create a new project
-npx sv create my-app
+```bash
+bun install
+cp .env.example .env
+mkdir -p .envs
+cp .envs/.postgres.dev.example .envs/.postgres.dev
+bun run db:docker
+bun run db:migrate
+bun run db:seed:ingredients
+bun run db:seed
+bun run dev
 ```
 
-To recreate this project with the same configuration:
+Open http://localhost:5173 and sign in with the seeded demo account:
 
-```sh
-# recreate this project
-bun x sv@0.15.3 create --template minimal --types ts --install bun schlemmbot
+```txt
+Email:    demo@schlemmbot.test
+Password: demopassword123
 ```
 
-## Developing
+You can also register your own account at `/register`.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Everyday Development
 
-```sh
-npm run dev
+Start the database after a reboot, then run the app:
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+```bash
+bun run db:docker
+bun run dev
 ```
 
-## Building
+Run `bun run db:migrate` after pulling changes that add a migration. The command is safe when the
+database is already current.
 
-To create a production version of your app:
+To discard all local data and recreate the database with the demo content:
 
-```sh
-npm run build
+```bash
+bun run db:reset
 ```
 
-You can preview the production build with `npm run preview`.
+## Useful Commands
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+| Command | Purpose |
+| --- | --- |
+| `bun run check` | Type-check the app |
+| `bun run build` | Build the production app |
+| `bun run db:verify` | Check the database against the emitted contract |
+| `bun run db:seed` | Seed the demo account and recipes |
+| `bun run db:seed:ingredients` | Seed the ingredient reference data |
+
+For agent/worktree development with `prisma dev`, see [AGENTS.md](./AGENTS.md).
