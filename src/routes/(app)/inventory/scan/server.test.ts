@@ -10,6 +10,7 @@
 // no network. We do NOT stub the models.
 
 import { describe, test, expect, mock } from 'bun:test';
+import { MAX_IMAGE_BYTES } from '$lib/inventory/scan';
 
 const setLocals = (user: unknown) => ((globalThis as any).__testLocals = { user });
 
@@ -53,7 +54,10 @@ describe('scan endpoint — auth + input guards', () => {
 
 	test('an oversized image is rejected with 413', async () => {
 		setLocals({ id: 'scan-guard-user' });
-		await expectStatus((POST as any)({ request: fileRequest(jpeg(8 * 1024 * 1024 + 1)), locals }), 413);
+		await expectStatus(
+			(POST as any)({ request: fileRequest(jpeg(MAX_IMAGE_BYTES + 1)), locals }),
+			413
+		);
 	});
 
 	test('a missing image field is rejected with 400', async () => {

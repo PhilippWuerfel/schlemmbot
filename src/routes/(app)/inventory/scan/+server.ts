@@ -4,6 +4,7 @@ import { resolveAiLocale } from '$lib/i18n/locales';
 import { extractIngredients } from '$lib/server/ai/vision';
 import { getForUser } from '$lib/server/models/userPreferences';
 import { checkCooldown } from '$lib/server/throttle';
+import { MAX_IMAGE_BYTES } from '$lib/inventory/scan';
 
 /**
  * Fridge-photo ingredient scan (ADR 0011). Binary input belongs on an endpoint, not a
@@ -17,9 +18,6 @@ import { checkCooldown } from '$lib/server/throttle';
  * returns a canned list flagged `mock: true`, so this runs end-to-end offline.
  */
 
-// The image call is the most expensive AI path; bound the payload. The client
-// downscales to ≤ 1568 px first, so a real photo is well under this.
-const MAX_BYTES = 8 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 // Per-user cooldown between scans — the vision call is the priciest path, and the
@@ -34,7 +32,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const image = form?.get('image');
 	if (!(image instanceof File)) error(400, 'No image provided.');
 	if (!ALLOWED_TYPES.has(image.type)) error(415, 'Unsupported image type. Use JPEG, PNG, or WebP.');
-	if (image.size > MAX_BYTES) error(413, 'Image too large.');
+	if (image.size > MAX_IMAGE_BYTES) error(413, 'Image too large.');
 
 	if (!checkCooldown(`scan:${userId}`, SCAN_COOLDOWN_MS)) {
 		error(429, 'You are scanning too quickly. Please wait a moment and try again.');

@@ -1,36 +1,70 @@
 import type { InventoryItemInput } from '$lib/schemas/inventory';
 import type { Confidence, DetectedItem, ReviewRow, ScanResult } from './types';
 
-// Anthropic's vision models cap a single image tile at 1568 px on the long edge;
-// anything larger is downscaled server-side anyway. Doing it in the browser first
-// means a smaller upload, fewer tokens, and less of the user's home photo in flight.
+// Keep the complete frame while avoiding pixels the vision provider would downscale.
+// The byte cap controls transport; decoded dimensions are what primarily control tokens.
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_EDGE = 1568;
-const JPEG_QUALITY = 0.85;
+const MAX_PIXELS = 1_150_000;
+const JPEG_QUALITIES = [0.82, 0.75, 0.68];
+const RESIZE_SCALES = [1, 0.85, 0.7];
+const SAFE_ORIGINAL_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+export function fitImageDimensions(width: number, height: number) {
+	if (width <= 0 || height <= 0) throw new Error('Invalid image dimensions.');
+
+	const scale = Math.min(
+		1,
+		MAX_EDGE / Math.max(width, height),
+		Math.sqrt(MAX_PIXELS / (width * height))
+	);
+
+	return {
+		width: Math.max(1, Math.floor(width * scale)),
+		height: Math.max(1, Math.floor(height * scale))
+	};
+}
+
+function encodeJpeg(canvas: HTMLCanvasElement, quality: number) {
+	return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+}
 
 /**
- * Downscale a chosen photo to ≤ MAX_EDGE on the long edge and re-encode as JPEG via
- * a canvas. Re-encoding also strips EXIF (GPS, device) — a privacy win — while
- * `imageOrientation: 'from-image'` bakes in the camera's rotation so the model sees
- * the photo upright. Falls back to the original file if the canvas is unavailable.
+ * Downscale a chosen photo without cropping, then re-encode it as a bounded JPEG.
+ * Re-encoding also strips EXIF (GPS, device), while `imageOrientation: 'from-image'`
+ * bakes in the camera's rotation. If canvas encoding is unavailable, the original is
+ * accepted only when it already satisfies the same dimensions and byte limit.
  */
 export async function downscaleImage(file: File): Promise<Blob> {
 	const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
 	try {
-		const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-		const width = Math.round(bitmap.width * scale);
-		const height = Math.round(bitmap.height * scale);
+		const target = fitImageDimensions(bitmap.width, bitmap.height);
+		const originalIsSafe =
+			target.width === bitmap.width &&
+			target.height === bitmap.height &&
+			file.size <= MAX_IMAGE_BYTES &&
+			SAFE_ORIGINAL_TYPES.has(file.type);
 
 		const canvas = document.createElement('canvas');
-		canvas.width = width;
-		canvas.height = height;
 		const ctx = canvas.getContext('2d');
-		if (!ctx) return file;
-		ctx.drawImage(bitmap, 0, 0, width, height);
+		if (!ctx) {
+			if (originalIsSafe) return file;
+			throw new Error('This browser could not prepare the image for upload.');
+		}
 
-		const blob = await new Promise<Blob | null>((resolve) =>
-			canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY)
-		);
-		return blob ?? file;
+		for (const resizeScale of RESIZE_SCALES) {
+			canvas.width = Math.max(1, Math.floor(target.width * resizeScale));
+			canvas.height = Math.max(1, Math.floor(target.height * resizeScale));
+			ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+			for (const quality of JPEG_QUALITIES) {
+				const blob = await encodeJpeg(canvas, quality);
+				if (blob && blob.size <= MAX_IMAGE_BYTES) return blob;
+			}
+		}
+
+		if (originalIsSafe) return file;
+		throw new Error('The image could not be compressed enough for upload.');
 	} finally {
 		bitmap.close();
 	}

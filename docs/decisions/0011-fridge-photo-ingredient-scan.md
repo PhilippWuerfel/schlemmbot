@@ -64,8 +64,10 @@ the other AI surfaces (`validate → requireUser() → AI service → owner-scop
 image is **never written to disk or the database** — it is held only for the duration of
 the model call and dropped. This is the privacy-minimizing default for home photos: with
 nothing stored, there is nothing to leak, export, or retain. The client downscales to
-≤ 1568 px on the long edge before upload (smaller payload, fewer tokens, less data in
-flight); the endpoint enforces a size cap and an image MIME allow-list.
+≤ 1568 px on the long edge and ≤ 1.15 megapixels before upload, preserving the full
+frame. Adaptive JPEG compression caps the image at 2 MiB (smaller payload, predictable
+token use, less data in flight); adapter-node accepts 3 MiB to leave room for multipart
+framing, and the endpoint independently enforces the 2 MiB image cap and MIME allow-list.
 
 **Output is structured and validated.** A Zod `detectedIngredientsSchema`
 (`{ items: [{ name, count, confidence }] }`, array-capped) drives `Output.object` and
