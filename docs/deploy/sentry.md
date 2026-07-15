@@ -13,24 +13,17 @@ query parameters, local stack variables, and AI prompt/output content are not co
 ## VPS Configuration
 
 Copy the project DSN from **Sentry > Project Settings > Client Keys (DSN)**. The DSN is a public
-routing key, not an authentication token. Use the same value in both files.
+routing key, not an authentication token.
 
-Add the browser build variable to `.envs/.compose.prod`:
+Add the runtime variables to `.envs/.app.prod`:
 
 ```env
 PUBLIC_SENTRY_DSN=https://PUBLIC_KEY@oORG_ID.ingest.sentry.io/PROJECT_ID
-```
-
-Add the server runtime variables to `.envs/.app.prod`:
-
-```env
-SENTRY_DSN=https://PUBLIC_KEY@oORG_ID.ingest.sentry.io/PROJECT_ID
 SENTRY_ENVIRONMENT=production
 ```
 
-The next normal tagged deployment rebuilds the browser bundle and restarts the server with these
-values. No inbound port or Traefik change is required; the app only needs outbound HTTPS access to
-Sentry.
+The next normal tagged deployment restarts the server with these values. No inbound port or Traefik
+change is required; the app only needs outbound HTTPS access to Sentry.
 
 ## Alerts
 

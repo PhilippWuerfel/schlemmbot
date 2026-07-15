@@ -1,4 +1,1 @@
 APP_DOMAIN=schlemmbot.example.com
-
-# Browser error reporting; baked into the client during the Docker build.
-PUBLIC_SENTRY_DSN=https://PUBLIC_KEY@oORG_ID.ingest.sentry.io/PROJECT_ID

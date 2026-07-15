@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/sveltekit';
 
 Sentry.init({
-	dsn: process.env.SENTRY_DSN,
+	dsn: process.env.PUBLIC_SENTRY_DSN,
 	environment: process.env.SENTRY_ENVIRONMENT ?? process.env.APP_ENV,
 	dataCollection: {
 		cookies: false,

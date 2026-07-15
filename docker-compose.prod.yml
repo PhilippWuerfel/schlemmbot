@@ -15,8 +15,6 @@ services:
     build:
       context: .
       target: runtime
-      args:
-        PUBLIC_SENTRY_DSN: ${PUBLIC_SENTRY_DSN:-}
     image: schlemmbot-app:latest
     env_file:
       - .envs/.app.prod
