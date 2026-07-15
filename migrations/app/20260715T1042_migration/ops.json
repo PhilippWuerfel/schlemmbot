@@ -15,19 +15,26 @@
     "precheck": [
       {
         "description": "ensure table \"recipeShare\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"recipeShare\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipeShare\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"recipeShare\"",
-        "sql": "CREATE TABLE \"public\".\"recipeShare\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"recipeId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"recipeShare\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"recipeId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"recipeShare\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"recipeShare\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipeShare\""
+        ]
       }
     ]
   },
@@ -47,7 +54,12 @@
     "precheck": [
       {
         "description": "ensure constraint \"recipeShare_recipeId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipeShare_recipeId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipeShare\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipeShare_recipeId_key",
+          "public",
+          "\"public\".\"recipeShare\""
+        ]
       }
     ],
     "execute": [
@@ -59,7 +71,12 @@
     "postcheck": [
       {
         "description": "verify constraint \"recipeShare_recipeId_key\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipeShare_recipeId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipeShare\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipeShare_recipeId_key",
+          "public",
+          "\"public\".\"recipeShare\""
+        ]
       }
     ]
   },
@@ -79,7 +96,10 @@
     "precheck": [
       {
         "description": "ensure index \"recipeShare_recipeId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"recipeShare_recipeId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipeShare_recipeId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -91,7 +111,10 @@
     "postcheck": [
       {
         "description": "verify index \"recipeShare_recipeId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"recipeShare_recipeId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipeShare_recipeId_idx\""
+        ]
       }
     ]
   },
@@ -111,7 +134,12 @@
     "precheck": [
       {
         "description": "ensure FK \"recipeShare_recipeId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipeShare_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipeShare\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipeShare_recipeId_fkey",
+          "public",
+          "\"public\".\"recipeShare\""
+        ]
       }
     ],
     "execute": [
@@ -123,7 +151,12 @@
     "postcheck": [
       {
         "description": "verify FK \"recipeShare_recipeId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipeShare_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipeShare\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipeShare_recipeId_fkey",
+          "public",
+          "\"public\".\"recipeShare\""
+        ]
       }
     ]
   }

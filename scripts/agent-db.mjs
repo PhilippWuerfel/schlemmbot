@@ -6,7 +6,7 @@
 
 import { execSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cwd } from "node:process";
+import { cwd, stdout } from "node:process";
 
 function deriveName() {
   if (process.env.PRISMA_DEV_NAME) {
@@ -45,8 +45,10 @@ console.log(`Starting prisma dev: name=${name} db-port=${dbPort}`);
 const result = spawnSync(
   "bunx",
   ["prisma", "dev", "--name", name, "--db-port", String(dbPort), "--detach"],
-  { stdio: "inherit", env: process.env },
+  { encoding: "utf8", stdio: ["inherit", "pipe", "inherit"], env: process.env },
 );
+
+stdout.write(result.stdout ?? "");
 
 if (result.status !== 0) {
   console.error(
@@ -55,7 +57,11 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
-const databaseUrl = `postgresql://postgres:postgres@127.0.0.1:${dbPort}/postgres`;
+const databaseUrl = result.stdout?.match(/postgres(?:ql)?:\/\/\S+/)?.[0];
+if (!databaseUrl) {
+  console.error("\nPrisma Dev started without reporting a TCP database URL.\n");
+  process.exit(1);
+}
 
 console.log("\n--- Agent database ready ---");
 console.log(`PRISMA_DEV_NAME=${name}`);

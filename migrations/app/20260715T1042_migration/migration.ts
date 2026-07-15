@@ -1,14 +1,5 @@
 #!/usr/bin/env -S node
-import {
-  Migration,
-  MigrationCLI,
-  addForeignKey,
-  addUnique,
-  col,
-  createIndex,
-  fn,
-  primaryKey,
-} from '@prisma-next/postgres/migration';
+import { Migration, MigrationCLI, col, fn, primaryKey } from '@prisma-next/postgres/migration';
 
 export default class M extends Migration {
   override describe() {
@@ -30,14 +21,19 @@ export default class M extends Migration {
         ],
         constraints: [primaryKey(['id'])],
       }),
-      addUnique('public', 'recipeShare', 'recipeShare_recipeId_key', ['recipeId']),
-      createIndex('public', 'recipeShare', 'recipeShare_recipeId_idx', ['recipeId']),
-      addForeignKey('public', 'recipeShare', {
+      this.addUnique({
+        schema: 'public',
+        table: 'recipeShare',
+        constraint: 'recipeShare_recipeId_key',
+        columns: ['recipeId'],
+      }),
+      this.createIndex({ schema: 'public', table: 'recipeShare', index: 'recipeShare_recipeId_idx', columns: ['recipeId'] }),
+      this.addForeignKey({ schema: 'public', table: 'recipeShare', foreignKey: {
         name: 'recipeShare_recipeId_fkey',
         columns: ['recipeId'],
         references: { schema: 'public', table: 'recipe', columns: ['id'] },
         onDelete: 'cascade',
-      }),
+      } }),
     ];
   }
 }
