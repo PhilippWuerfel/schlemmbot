@@ -14,7 +14,7 @@ const PROD_PACKAGES = ['@prisma-next/postgres'];
 // `extension-author` omitted: we consume Prisma Next, don't author extensions.
 const PINNED_SKILL_SOURCE = 'prisma/prisma-next/skills'; // pinned to the lib version
 const EXTRA_SKILL_SOURCES = ['prisma/prisma-next/skills/upgrade'];
-const SKILL_AGENTS = ['cursor', 'claude-code', 'codex']; // OpenCode reads the shared dir
+const SKILL_AGENTS = ['universal']; // shared .agents/skills directory for every supported agent
 
 function run(cmd) {
   console.log(`\n$ ${cmd}`);

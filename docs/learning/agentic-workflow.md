@@ -69,7 +69,7 @@ PLANNING      docs/plans/ · docs/specs/ · docs/research/ · docs/product/
 TEACHING      docs/learning/   (this file lives here)
                       │
 SKILLS        .agents/skills/   "executable how-to" (vendor-neutral)
-              ├─ prisma-next-*  (pinned to upstream v0.13.0 via skills-lock.json)
+              ├─ prisma-next-*  (pinned to upstream v0.14.0 via skills-lock.json)
               ├─ playwright-cli (drive a real browser to self-verify UI)
               └─ shadcn-svelte  (add/compose UI primitives)
                       │
@@ -140,7 +140,7 @@ Skills are the one part that is *executable how-to* rather than prose.
   an agent-private skills dir (see §1.6). Why: a skill under one agent's private
   folder is invisible to the others.
 - The Prisma Next skills are **vendored from upstream** (`prisma/prisma-next`) and
-  **pinned** in [`skills-lock.json`](../../skills-lock.json) to `v0.13.0` with a
+  **pinned** in [`skills-lock.json`](../../skills-lock.json) to `v0.14.0` with a
   `computedHash` per skill — a lockfile, exactly like `bun.lock`. This makes the
   guidance reproducible and lets you detect upstream drift.
 - Because they're vendored, the examples sometimes show `npm`/`pnpm`-family

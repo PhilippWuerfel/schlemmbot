@@ -11,6 +11,13 @@ Prisma Next skills are copied from upstream templates. They sometimes show `pnpm
 
 See [`docs/agent-rules/golden-rules.md`](../../docs/agent-rules/golden-rules.md) and [`prisma-next.md`](../../prisma-next.md).
 
+## Prisma Next 0.14 compatibility
+
+The upstream `v0.14.0` skills still contain some pre-0.14 query examples. In this repository:
+
+- Postgres ORM and SQL access is always namespace-qualified: use `db.orm.public.User` and `db.sql.public.user`, including on transaction clients.
+- The emitted 0.14 ORM surface does not expose relation `.include(...)`; query related models explicitly and use a transaction when the reads must be atomic.
+
 ## App skills
 
 - [`shadcn-svelte`](./shadcn-svelte/SKILL.md) — add and compose shadcn-svelte primitives (`bunx shadcn-svelte add`)

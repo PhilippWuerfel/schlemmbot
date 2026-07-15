@@ -119,7 +119,7 @@ Note: scalar lists (e.g. `String[]`) and implicit Prisma-ORM many-to-many (list 
 
 ## Workflow — Edit a model / field / relation (TS builder)
 
-The concept: same model, different authoring surface. The façade re-exports `defineContract`, `field`, `model`, `rel`, plus the `family`/`target` packs as default exports of `@prisma-next/postgres/family` and `@prisma-next/postgres/target`. Use the callback overload (`defineContract({...}, ({ field, model, rel, type }) => ({...}))`) to get the higher-level helpers (`field.text()`, `field.id.uuidv7()`, `field.temporal.createdAt()`, `type.sql.String(35)`).
+The concept: same model, different authoring surface. The façade re-exports `defineContract`, `field`, `model`, `rel`, plus the `family`/`target` packs as default exports of `@prisma-next/postgres/family` and `@prisma-next/postgres/target`. Use the callback overload (`defineContract({...}, ({ field, model, rel, type }) => ({...}))`) to get the higher-level helpers (`field.text()`, `field.id.uuidv7String()`, `field.temporal.createdAt()`, `type.sql.String(35)`).
 
 ```typescript
 import sqlFamily from '@prisma-next/postgres/family';
@@ -135,7 +135,7 @@ export const contract = defineContract(
     models: {
       User: model('User', {
         fields: {
-          id: field.id.uuidv7(),
+          id: field.id.uuidv7String(),
           email: field.text().unique(),
           createdAt: field.temporal.createdAt(),
         },
@@ -242,12 +242,13 @@ Canonical worked example: `examples/prisma-next-demo/src/prisma/contract.prisma`
 
 ## Workflow — Enums
 
-The concept: PSL `enum` blocks declare named value-sets. On Postgres the interpreter lowers them to a Postgres native `CREATE TYPE … AS ENUM` type (`pg/enum@1` codec), which the planner emits DDL for. Use the enum name as a field type on any model in the same contract.
+The concept: PSL `enum` blocks declare a domain enum: a named value-set stored through a declared codec (`@@type("pg/text@1")` → a `text` column) and enforced by a planner-generated CHECK constraint. Each member maps to its database value with `Name = "value"`. Use the enum name as a field type on any model in the same contract.
 
 ```prisma
 enum user_type {
-  admin
-  user
+  @@type("pg/text@1")
+  admin = "admin"
+  user  = "user"
 }
 
 model User {
