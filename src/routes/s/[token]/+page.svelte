@@ -35,9 +35,9 @@
 
 <main class="mx-auto flex min-h-svh max-w-2xl flex-col gap-6 px-4 py-6 sm:px-6">
 	<header class="flex items-center justify-between border-b pb-4">
-		<a href="/" class="text-xl font-semibold tracking-tight">{BRAND}</a>
+		<a href="/" class="inline-flex min-h-11 min-w-11 items-center text-xl font-semibold tracking-tight sm:min-h-0 sm:min-w-0">{BRAND}</a>
 		{#if data.viewer === 'anonymous'}
-			<a class="text-sm font-medium underline-offset-4 hover:underline" href={`/login?next=${encodeURIComponent(page.url.pathname)}`}>{t('login_title')}</a>
+			<a class="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium underline-offset-4 hover:underline sm:min-h-0 sm:min-w-0" href={`/login?next=${encodeURIComponent(page.url.pathname)}`}>{t('login_title')}</a>
 		{/if}
 	</header>
 
