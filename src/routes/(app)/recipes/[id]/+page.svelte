@@ -98,7 +98,7 @@
 </script>
 
 <article class="mx-auto flex max-w-2xl flex-col gap-6">
-	<a href="/recipes" class="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+	<a href="/recipes" class="inline-flex min-h-11 min-w-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-0 sm:min-w-0">
 		<ArrowLeft class="size-4" aria-hidden="true" /> {t('recipe_back_to_recipes')}
 	</a>
 
