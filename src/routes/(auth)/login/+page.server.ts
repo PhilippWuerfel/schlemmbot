@@ -5,11 +5,12 @@ import { getForUser } from '$lib/server/models/userPreferences';
 import { setLocaleCookie } from '$lib/i18n/cookie';
 import { translate } from '$lib/i18n/translate';
 import { loginInput } from '$lib/schemas/account';
+import { safeNextPath } from '$lib/server/auth/next';
 import type { MessageKey } from '$lib/i18n/messages';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
-    default: async ({ request, cookies, locals }) => {
+    default: async ({ request, cookies, locals, url }) => {
         const data = await request.formData();
         // Server is the gate: re-validate even though the client checks too.
         const parsed = loginInput.safeParse({
@@ -41,6 +42,6 @@ export const actions: Actions = {
             const prefs = await getForUser(userId);
             if (prefs?.language) setLocaleCookie(cookies, prefs.language);
         }
-        throw redirect(303, '/recipes');
+		throw redirect(303, safeNextPath(url.searchParams.get('next')));
     },
 };

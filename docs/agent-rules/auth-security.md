@@ -5,6 +5,8 @@
 - every protected action requires an authenticated session on the server
 - every protected read checks session (and owner, when applicable) before data is returned
 - client-side session UI affects presentation only
+- anonymous recipe reads are limited to the token-based `getSharedRecipe` grant (ADR 0012); imports
+  and share management still require a server session and owner checks where applicable
 
 ## Implementation Rules
 

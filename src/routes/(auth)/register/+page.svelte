@@ -9,10 +9,12 @@
 	import { registerInput } from '$lib/schemas/account';
 	import type { MessageKey } from '$lib/i18n/messages';
 	import { useI18n } from '$lib/i18n/context.svelte';
+	import { page } from '$app/state';
 
 	let { form }: { form: ActionData } = $props();
 
 	const { t } = useI18n();
+	let next = $derived(page.url.searchParams.get('next'));
 
 	// Inline validation mirrors the server schema (one source of truth). We compute
 	// errors on blur/submit — not in an $effect — so messages appear only after a
@@ -58,6 +60,7 @@
 			}}
 			class="flex flex-col gap-4"
 		>
+			<input type="hidden" name="next" value={next ?? ''} />
 			<div class="flex flex-col gap-1.5">
 				<Label for="name">{t('register_name')}</Label>
 				<Input
@@ -127,7 +130,7 @@
 	<Card.Footer class="justify-center">
 		<p class="text-sm text-muted-foreground">
 			{t('register_have_account')}
-			<a href="/login" class="text-foreground font-medium underline-offset-4 hover:underline">
+			<a href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} class="text-foreground font-medium underline-offset-4 hover:underline">
 				{t('login_title')}
 			</a>
 		</p>

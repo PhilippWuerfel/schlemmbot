@@ -1,0 +1,45 @@
+#!/usr/bin/env -S node
+import {
+  Migration,
+  MigrationCLI,
+  addForeignKey,
+  addUnique,
+  col,
+  createIndex,
+  fn,
+  primaryKey,
+} from '@prisma-next/postgres/migration';
+
+export default class M extends Migration {
+  override describe() {
+    return {
+      from: 'sha256:f360f32e4d763975d2a8c5731d68ca769329ec4142071105dad712253c6af0aa',
+      to: 'sha256:df89afb8914c31e59fb11faca3c2fc1d95161ce07a321cb239453abeab2cd57b',
+    };
+  }
+
+  override get operations() {
+    return [
+      this.createTable({
+        schema: 'public',
+        table: 'recipeShare',
+        columns: [
+          col('createdAt', 'timestamptz', { notNull: true, default: fn('now()') }),
+          col('id', 'text', { notNull: true }),
+          col('recipeId', 'text', { notNull: true }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      addUnique('public', 'recipeShare', 'recipeShare_recipeId_key', ['recipeId']),
+      createIndex('public', 'recipeShare', 'recipeShare_recipeId_idx', ['recipeId']),
+      addForeignKey('public', 'recipeShare', {
+        name: 'recipeShare_recipeId_fkey',
+        columns: ['recipeId'],
+        references: { schema: 'public', table: 'recipe', columns: ['id'] },
+        onDelete: 'cascade',
+      }),
+    ];
+  }
+}
+
+MigrationCLI.run(import.meta.url, M);

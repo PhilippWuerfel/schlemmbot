@@ -32,6 +32,10 @@
       "model": "RecipeIngredient",
       "namespace": "public"
     },
+    "recipeShare": {
+      "model": "RecipeShare",
+      "namespace": "public"
+    },
     "session": {
       "model": "Session",
       "namespace": "public"
@@ -676,6 +680,21 @@
                   "namespace": "public"
                 }
               },
+              "shares": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "recipeId"
+                  ]
+                },
+                "to": {
+                  "model": "RecipeShare",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "on": {
@@ -814,6 +833,63 @@
               },
               "namespaceId": "public",
               "table": "recipeIngredient"
+            }
+          },
+          "RecipeShare": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recipeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "recipe": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "recipeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Recipe",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "recipeId": {
+                  "column": "recipeId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "recipeShare"
             }
           },
           "Session": {
@@ -1821,6 +1897,63 @@
               },
               "uniques": []
             },
+            "recipeShare": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "recipeId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "constraint": true,
+                  "index": true,
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "recipeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "recipeShare"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "recipe"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "recipeId"
+                  ]
+                }
+              ]
+            },
             "session": {
               "columns": {
                 "createdAt": {
@@ -2123,7 +2256,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "sha256:f360f32e4d763975d2a8c5731d68ca769329ec4142071105dad712253c6af0aa"
+    "storageHash": "sha256:df89afb8914c31e59fb11faca3c2fc1d95161ce07a321cb239453abeab2cd57b"
   },
   "execution": {
     "executionHash": "sha256:17345b57d218a7b0957780d5342423596cc4225357fca521948a1c8bc3e99daf",

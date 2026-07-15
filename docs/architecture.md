@@ -50,6 +50,16 @@ Browser
   -> Prisma Next
 ```
 
+Anonymous sharing is a separate, deliberately narrow read path:
+
+```txt
+Browser -> /s/[token] -> getSharedRecipe(token) -> RecipeShare -> Recipe
+```
+
+It returns only minimized recipe display content. The private recipe loader, conversations, and
+owner-only accessors are never used by this route. An authenticated visitor can explicitly import
+the share into a new owned `Recipe`; that copy follows the normal protected flow above.
+
 The browser must never access the database directly.
 
 ## Server Code Layout
@@ -65,6 +75,7 @@ src/lib/server/
     inventory.ts
     userPreferences.ts
     ingredient.ts    # global reference data — searchForTerm (pg_trgm); NOT owner-scoped (ADR 0008)
+    recipeShare.ts   # unlisted anonymous read grant + explicit private import (ADR 0012)
   auth/              # Better Auth wiring (instance, adapter, passkey plugin) — see ADR 0004
 src/lib/remote-functions/   # typed client↔server CRUD (query/command) — see ADR 0005
   inventory.remote.ts

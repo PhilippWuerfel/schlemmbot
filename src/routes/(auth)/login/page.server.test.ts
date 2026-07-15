@@ -41,7 +41,8 @@ function event(fields: Record<string, string | null>) {
 			body
 		}),
 		cookies: { set: () => {} },
-		locals: { locale: 'en' }
+		locals: { locale: 'en' },
+		url: new URL('http://localhost/login')
 	} as any;
 }
 
@@ -92,6 +93,15 @@ describe('login action', () => {
 		} catch (e: any) {
 			expect(e.status).toBe(303);
 			expect(e.location).toBe('/recipes');
+		}
+	});
+
+	test('redirects to a valid internal next path and rejects an external one', async () => {
+		signInImpl = async () => ({ user: { id: 'u1' } });
+		for (const [target, expected] of [['/s/token', '/s/token'], ['https://evil.test', '/recipes']]) {
+			const requestEvent = event({ email: 'a@b.test', password: 'secret-pw' });
+			requestEvent.url = new URL(`http://localhost/login?next=${encodeURIComponent(target)}`);
+			try { await login(requestEvent); } catch (error: any) { expect(error.location).toBe(expected); }
 		}
 	});
 
