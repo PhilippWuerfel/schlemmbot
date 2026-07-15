@@ -30,8 +30,8 @@ const EMAIL = 'adapter.test@example.com';
 const PASSWORD = 'sup3r-secret-pw';
 
 async function deleteTestUser() {
-	const u = await db.orm.User.where((r: any) => r.email.eq(EMAIL)).first();
-	if (u) await db.orm.User.where((r: any) => r.id.eq(u.id)).delete(); // cascade clears session/account
+	const u = await db.orm.public.User.where((r: any) => r.email.eq(EMAIL)).first();
+	if (u) await db.orm.public.User.where((r: any) => r.id.eq(u.id)).delete(); // cascade clears session/account
 }
 
 describe.skipIf(!hasDb)('Better Auth × Prisma Next adapter', () => {
@@ -54,12 +54,12 @@ describe.skipIf(!hasDb)('Better Auth × Prisma Next adapter', () => {
 	});
 
 	test('sign-up persists a user row and a credential account', async () => {
-		const user = await db.orm.User.where((r: any) => r.email.eq(EMAIL)).first();
+		const user = await db.orm.public.User.where((r: any) => r.email.eq(EMAIL)).first();
 		expect(user).not.toBeNull();
 		if (!user) throw new Error('user not persisted'); // narrows for the rest
 		expect(user.emailVerified).toBe(false);
 
-		const accounts = await db.orm.Account.where((r: any) => r.userId.eq(user.id)).all();
+		const accounts = await db.orm.public.Account.where((r: any) => r.userId.eq(user.id)).all();
 		expect(accounts).toHaveLength(1);
 		expect(accounts[0].providerId).toBe('credential');
 		expect(accounts[0].password).toBeTruthy(); // hashed, never the plaintext

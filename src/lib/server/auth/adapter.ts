@@ -12,13 +12,13 @@ import { db } from '../../../prisma/db';
 function collection(model: string): any {
 	switch (model.toLowerCase()) {
 		case 'user':
-			return db.orm.User;
+			return db.orm.public.User;
 		case 'session':
-			return db.orm.Session;
+			return db.orm.public.Session;
 		case 'account':
-			return db.orm.Account;
+			return db.orm.public.Account;
 		case 'verification':
-			return db.orm.Verification;
+			return db.orm.public.Verification;
 		default:
 			throw new Error(`[auth adapter] unknown model "${model}"`);
 	}

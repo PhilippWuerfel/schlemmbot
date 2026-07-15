@@ -60,7 +60,7 @@ describe.skipIf(!hasDb)('inventory remote functions — authenticated batch add'
 		const { db } = await import('../../prisma/db');
 		const userId = `test-inventory-batch-${crypto.randomUUID()}`;
 		const now = new Date();
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id: userId,
 			name: userId,
 			email: `${userId}@test.local`,
@@ -78,7 +78,7 @@ describe.skipIf(!hasDb)('inventory remote functions — authenticated batch add'
 				]
 			});
 
-			const rows = await db.orm.InventoryItem.select('name', 'userId')
+			const rows = await db.orm.public.InventoryItem.select('name', 'userId')
 				.where((item: any) => item.userId.eq(userId))
 				.orderBy((item: any) => item.name.asc())
 				.all();
@@ -87,7 +87,7 @@ describe.skipIf(!hasDb)('inventory remote functions — authenticated batch add'
 				{ name: 'Milk', userId }
 			]);
 		} finally {
-			await db.orm.User.where((user: any) => user.id.eq(userId)).delete();
+			await db.orm.public.User.where((user: any) => user.id.eq(userId)).delete();
 		}
 	});
 });

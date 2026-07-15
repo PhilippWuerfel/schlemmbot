@@ -16,10 +16,10 @@ const usedIds: string[] = [];
 // InventoryItem now carries a real User FK, so a row's userId must point at an
 // existing user. Create one per synthetic owner id before inserting its rows.
 async function ensureUser(id: string) {
-	const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+	const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 	if (existing) return;
 	const now = new Date();
-	await db.orm.User.create({
+	await db.orm.public.User.create({
 		id,
 		name: id,
 		email: `${id}@test.local`,
@@ -43,7 +43,7 @@ describe.skipIf(!hasDb)('inventory model — owner isolation', () => {
 	// Deleting the user cascades its inventory rows away.
 	afterAll(async () => {
 		for (const id of usedIds) {
-			await db.orm.User.where((u: any) => u.id.eq(id)).delete();
+			await db.orm.public.User.where((u: any) => u.id.eq(id)).delete();
 		}
 	});
 

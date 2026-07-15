@@ -37,7 +37,7 @@ const auth = hasDb ? await makeAuth() : (null as never);
 // preferences). Returns the ids so a test can assert their presence/absence.
 async function seedUser(id: string, email: string) {
 	const now = new Date();
-	await db.orm.User.create({
+	await db.orm.public.User.create({
 		id,
 		name: 'Cascade Test',
 		email,
@@ -45,23 +45,23 @@ async function seedUser(id: string, email: string) {
 		createdAt: now,
 		updatedAt: now
 	});
-	await db.orm.Recipe.create({ id: `${id}-recipe`, title: 'r', userId: id });
-	await db.orm.RecipeIngredient.create({
+	await db.orm.public.Recipe.create({ id: `${id}-recipe`, title: 'r', userId: id });
+	await db.orm.public.RecipeIngredient.create({
 		id: `${id}-ing`,
 		recipeId: `${id}-recipe`,
 		name: 'salt',
 		position: 0
 	});
-	await db.orm.InventoryItem.create({ id: `${id}-inv`, userId: id, name: 'rice' });
-	await db.orm.UserPreferences.create({ id: `${id}-prefs`, userId: id, dietary: 'vegan' });
+	await db.orm.public.InventoryItem.create({ id: `${id}-inv`, userId: id, name: 'rice' });
+	await db.orm.public.UserPreferences.create({ id: `${id}-prefs`, userId: id, dietary: 'vegan' });
 }
 
 async function ownedCounts(id: string) {
 	const [recipes, ingredients, inventory, prefs] = await Promise.all([
-		db.orm.Recipe.where((r: any) => r.userId.eq(id)).all(),
-		db.orm.RecipeIngredient.where((i: any) => i.recipeId.eq(`${id}-recipe`)).all(),
-		db.orm.InventoryItem.where((i: any) => i.userId.eq(id)).all(),
-		db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).all()
+		db.orm.public.Recipe.where((r: any) => r.userId.eq(id)).all(),
+		db.orm.public.RecipeIngredient.where((i: any) => i.recipeId.eq(`${id}-recipe`)).all(),
+		db.orm.public.InventoryItem.where((i: any) => i.userId.eq(id)).all(),
+		db.orm.public.UserPreferences.where((p: any) => p.userId.eq(id)).all()
 	]);
 	return {
 		recipes: recipes.length,
@@ -77,7 +77,7 @@ describe.skipIf(!hasDb)('account deletion — FK cascade', () => {
 
 	afterAll(async () => {
 		// Idempotent cleanup in case an assertion aborted mid-test; cascade clears children.
-		for (const id of [A, B]) await db.orm.User.where((u: any) => u.id.eq(id)).delete();
+		for (const id of [A, B]) await db.orm.public.User.where((u: any) => u.id.eq(id)).delete();
 	});
 
 	test('deleting a user row cascades their data and spares other users', async () => {
@@ -87,7 +87,7 @@ describe.skipIf(!hasDb)('account deletion — FK cascade', () => {
 		// Sanity: both users start fully populated.
 		expect(await ownedCounts(A)).toEqual({ recipes: 1, ingredients: 1, inventory: 1, prefs: 1 });
 
-		await db.orm.User.where((u: any) => u.id.eq(A)).delete();
+		await db.orm.public.User.where((u: any) => u.id.eq(A)).delete();
 
 		// A's rows — including the two-level Recipe → RecipeIngredient — are gone.
 		expect(await ownedCounts(A)).toEqual({ recipes: 0, ingredients: 0, inventory: 0, prefs: 0 });
@@ -103,8 +103,8 @@ describe.skipIf(!hasDb)('account deletion — Better Auth deleteUser', () => {
 	let userId = '';
 
 	async function clear() {
-		const u = await db.orm.User.where((r: any) => r.email.eq(EMAIL)).first();
-		if (u) await db.orm.User.where((r: any) => r.id.eq(u.id)).delete();
+		const u = await db.orm.public.User.where((r: any) => r.email.eq(EMAIL)).first();
+		if (u) await db.orm.public.User.where((r: any) => r.id.eq(u.id)).delete();
 	}
 
 	beforeAll(async () => {
@@ -115,12 +115,12 @@ describe.skipIf(!hasDb)('account deletion — Better Auth deleteUser', () => {
 		});
 		expect(res.status).toBe(200);
 		cookie = (res.headers.get('set-cookie') ?? '').split(';')[0];
-		const u = await db.orm.User.where((r: any) => r.email.eq(EMAIL)).first();
+		const u = await db.orm.public.User.where((r: any) => r.email.eq(EMAIL)).first();
 		userId = u!.id;
 		// Give the account some owned data to prove it cascades away.
-		await db.orm.Recipe.create({ id: `${userId}-recipe`, title: 'doomed', userId });
-		await db.orm.InventoryItem.create({ id: `${userId}-inv`, userId, name: 'flour' });
-		await db.orm.UserPreferences.create({ id: `${userId}-prefs`, userId, dietary: 'vegan' });
+		await db.orm.public.Recipe.create({ id: `${userId}-recipe`, title: 'doomed', userId });
+		await db.orm.public.InventoryItem.create({ id: `${userId}-inv`, userId, name: 'flour' });
+		await db.orm.public.UserPreferences.create({ id: `${userId}-prefs`, userId, dietary: 'vegan' });
 	});
 
 	afterAll(async () => {
@@ -135,7 +135,7 @@ describe.skipIf(!hasDb)('account deletion — Better Auth deleteUser', () => {
 			})
 		).rejects.toThrow();
 
-		const stillThere = await db.orm.User.where((r: any) => r.id.eq(userId)).first();
+		const stillThere = await db.orm.public.User.where((r: any) => r.id.eq(userId)).first();
 		expect(stillThere).not.toBeNull();
 		expect(await ownedCounts(userId)).toMatchObject({ recipes: 1, inventory: 1, prefs: 1 });
 	});
@@ -146,7 +146,7 @@ describe.skipIf(!hasDb)('account deletion — Better Auth deleteUser', () => {
 			headers: new Headers({ cookie })
 		});
 
-		const gone = await db.orm.User.where((r: any) => r.id.eq(userId)).first();
+		const gone = await db.orm.public.User.where((r: any) => r.id.eq(userId)).first();
 		expect(gone).toBeNull();
 		expect(await ownedCounts(userId)).toEqual({
 			recipes: 0,
@@ -155,7 +155,7 @@ describe.skipIf(!hasDb)('account deletion — Better Auth deleteUser', () => {
 			prefs: 0
 		});
 		// Better Auth also clears the user's sessions in its own flow.
-		const sessions = await db.orm.Session.where((s: any) => s.userId.eq(userId)).all();
+		const sessions = await db.orm.public.Session.where((s: any) => s.userId.eq(userId)).all();
 		expect(sessions).toHaveLength(0);
 	});
 });

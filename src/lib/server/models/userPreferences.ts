@@ -26,7 +26,7 @@ function toDto(row: {
 }
 
 export async function getForUser(userId: string): Promise<PreferencesDto | null> {
-	const row = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).first();
+	const row = await db.orm.public.UserPreferences.where((p) => p.userId.eq(userId)).first();
 	return row ? toDto(row) : null;
 }
 
@@ -48,10 +48,10 @@ export async function upsertForUser(
 		timeBudget: input.timeBudget ?? null
 	};
 
-	const updated = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).update(values);
+	const updated = await db.orm.public.UserPreferences.where((p) => p.userId.eq(userId)).update(values);
 	if (updated) return toDto(updated);
 
-	const created = await db.orm.UserPreferences.create({
+	const created = await db.orm.public.UserPreferences.create({
 		id: crypto.randomUUID(),
 		userId,
 		...values,
@@ -65,12 +65,12 @@ export async function upsertForUser(
 // `upsertForUser` (which rewrites every field from its input and would wipe
 // dietary/allergies/etc.). Creates a minimal row if the user has none yet.
 export async function setLanguageForUser(userId: string, language: Locale): Promise<void> {
-	const updated = await db.orm.UserPreferences.where((p) => p.userId.eq(userId)).update({
+	const updated = await db.orm.public.UserPreferences.where((p) => p.userId.eq(userId)).update({
 		language
 	});
 	if (updated) return;
 
-	await db.orm.UserPreferences.create({
+	await db.orm.public.UserPreferences.create({
 		id: crypto.randomUUID(),
 		userId,
 		dietary: null,

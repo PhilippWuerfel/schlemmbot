@@ -6,7 +6,7 @@ import { ownedInventoryItem } from './owner-scope';
 const SELECT = ['id', 'name', 'quantity', 'unit'] as const;
 
 export async function listForUser(userId: string): Promise<InventoryItemDto[]> {
-	return db.orm.InventoryItem.select(...SELECT)
+	return db.orm.public.InventoryItem.select(...SELECT)
 		.where((i) => i.userId.eq(userId))
 		.orderBy((i) => i.name.asc())
 		.all();
@@ -17,7 +17,7 @@ export async function createForUser(
 	input: InventoryItemInput
 ): Promise<InventoryItemDto> {
 	// App-supplied id, matching the repo convention (no DB default).
-	return db.orm.InventoryItem.select(...SELECT).create({
+	return db.orm.public.InventoryItem.select(...SELECT).create({
 		id: crypto.randomUUID(),
 		userId,
 		name: input.name,
@@ -38,7 +38,7 @@ export async function createManyForUser(
 	return db.transaction(async (tx) => {
 		const created: InventoryItemDto[] = [];
 		for (const input of items) {
-			const row = await tx.orm.InventoryItem.select(...SELECT).create({
+			const row = await tx.orm.public.InventoryItem.select(...SELECT).create({
 				id: crypto.randomUUID(),
 				userId,
 				name: input.name,

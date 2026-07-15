@@ -75,7 +75,7 @@
       "source": "prisma/prisma-next",
       "sourceType": "github",
       "skillPath": "skills/upgrade/prisma-next-upgrade/SKILL.md",
-      "computedHash": "74dfe6758a0c343eda342f972200c9d09ca432dcff29b5f7e3715ea5136bef4b"
+      "computedHash": "733833b35eaa4b3a8e23cc4a5f98233156f7304c8c72fa1d7325a99f25dc5a1f"
     }
   }
 }

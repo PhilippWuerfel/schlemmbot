@@ -55,9 +55,9 @@ const draft: RecipeDraft = {
 const usedIds: string[] = [];
 async function userWithRecipe(id: string): Promise<string> {
 	const now = new Date();
-	const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+	const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 	if (!existing) {
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id,
 			name: id,
 			email: `${id}@test.local`,
@@ -93,7 +93,7 @@ describe('chat endpoint — auth enforcement', () => {
 
 describe.skipIf(!hasDb)('chat endpoint — owner scope + persistence', () => {
 	afterAll(async () => {
-		for (const id of usedIds) await db.orm.User.where((u: any) => u.id.eq(id)).delete();
+		for (const id of usedIds) await db.orm.public.User.where((u: any) => u.id.eq(id)).delete();
 	});
 
 	test('a recipe the user does not own is a 404', async () => {
@@ -101,7 +101,7 @@ describe.skipIf(!hasDb)('chat endpoint — owner scope + persistence', () => {
 		const intruder = 'test-chat-404-intruder';
 		const recipeId = await userWithRecipe(owner);
 		const now = new Date();
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id: intruder,
 			name: intruder,
 			email: `${intruder}@test.local`,

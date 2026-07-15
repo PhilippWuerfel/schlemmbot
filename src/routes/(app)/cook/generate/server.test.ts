@@ -66,7 +66,7 @@ describe('cook generate endpoint — auth enforcement', () => {
 describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 	const userId = 'test-cook-stream-503';
 	afterAll(async () => {
-		await db.orm.Recipe.where((r: any) => r.userId.eq(userId)).deleteCount();
+		await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).deleteCount();
 	});
 
 	test('a provider error becomes 503 and nothing is persisted', async () => {
@@ -80,7 +80,7 @@ describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 		} catch (e: any) {
 			expect(e.status).toBe(503);
 		}
-		const rows = await db.orm.Recipe.where((r: any) => r.userId.eq(userId)).all();
+		const rows = await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).all();
 		expect(rows).toHaveLength(0);
 	});
 });
@@ -88,13 +88,13 @@ describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 	const userId = 'test-cook-stream-ok';
 	afterAll(async () => {
-		await db.orm.User.where((u: any) => u.id.eq(userId)).delete(); // cascades recipes
+		await db.orm.public.User.where((u: any) => u.id.eq(userId)).delete(); // cascades recipes
 	});
 
 	test('streams partials, persists the recipes, and emits done', async () => {
 		// The persisted recipes need a real owner (Recipe.userId FK -> User).
 		const now = new Date();
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id: userId,
 			name: userId,
 			email: `${userId}@test.local`,
@@ -117,7 +117,7 @@ describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 		expect(done.recipes.length).toBeGreaterThan(0);
 
 		// The done event's recipes are the persisted rows (ids match the DB).
-		const rows = await db.orm.Recipe.where((r: any) => r.userId.eq(userId)).all();
+		const rows = await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).all();
 		expect(rows.length).toBe(done.recipes.length);
 	});
 });

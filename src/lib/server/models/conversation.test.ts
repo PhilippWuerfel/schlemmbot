@@ -13,10 +13,10 @@ const convo = hasDb ? await import('./conversation') : (null as never);
 const usedIds: string[] = [];
 
 async function ensureUser(id: string) {
-	const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+	const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 	if (existing) return;
 	const now = new Date();
-	await db.orm.User.create({
+	await db.orm.public.User.create({
 		id,
 		name: id,
 		email: `${id}@test.local`,
@@ -44,7 +44,7 @@ async function userWithRecipe(id: string): Promise<string> {
 
 describe.skipIf(!hasDb)('conversation model — per-recipe chat persistence', () => {
 	afterAll(async () => {
-		for (const id of usedIds) await db.orm.User.where((u: any) => u.id.eq(id)).delete();
+		for (const id of usedIds) await db.orm.public.User.where((u: any) => u.id.eq(id)).delete();
 	});
 
 	test('getOrCreateConversation is idempotent per (user, recipe)', async () => {
@@ -93,10 +93,10 @@ describe.skipIf(!hasDb)('conversation model — per-recipe chat persistence', ()
 		const id = await convo.getOrCreateConversation(u, recipeId);
 		await convo.appendMessage(id, 'user', 'hello');
 
-		await db.orm.User.where((x: any) => x.id.eq(u)).delete();
+		await db.orm.public.User.where((x: any) => x.id.eq(u)).delete();
 
-		expect(await db.orm.Conversation.where((c: any) => c.id.eq(id)).all()).toHaveLength(0);
-		expect(await db.orm.Message.where((m: any) => m.conversationId.eq(id)).all()).toHaveLength(0);
+		expect(await db.orm.public.Conversation.where((c: any) => c.id.eq(id)).all()).toHaveLength(0);
+		expect(await db.orm.public.Message.where((m: any) => m.conversationId.eq(id)).all()).toHaveLength(0);
 	});
 
 	test('deleting the recipe cascades its conversation', async () => {
@@ -105,9 +105,9 @@ describe.skipIf(!hasDb)('conversation model — per-recipe chat persistence', ()
 		const id = await convo.getOrCreateConversation(u, recipeId);
 		await convo.appendMessage(id, 'assistant', 'hi');
 
-		await db.orm.Recipe.where((r: any) => r.id.eq(recipeId)).delete();
+		await db.orm.public.Recipe.where((r: any) => r.id.eq(recipeId)).delete();
 
-		expect(await db.orm.Conversation.where((c: any) => c.id.eq(id)).all()).toHaveLength(0);
-		expect(await db.orm.Message.where((m: any) => m.conversationId.eq(id)).all()).toHaveLength(0);
+		expect(await db.orm.public.Conversation.where((c: any) => c.id.eq(id)).all()).toHaveLength(0);
+		expect(await db.orm.public.Message.where((m: any) => m.conversationId.eq(id)).all()).toHaveLength(0);
 	});
 });
