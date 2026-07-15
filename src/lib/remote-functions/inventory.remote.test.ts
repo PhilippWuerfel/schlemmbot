@@ -12,12 +12,16 @@ import { describe, test, expect, mock } from 'bun:test';
 const setLocals = (user: unknown) => ((globalThis as any).__testLocals = { user });
 
 mock.module('$app/server', () => ({
-	query: (fn: any) => fn,
+	query: (fn: any) => (...args: any[]) => {
+		const result = fn(...args);
+		return Object.assign(result, { refresh: () => fn(...args) });
+	},
 	command: (_schema: any, fn: any) => fn,
 	getRequestEvent: () => ({ locals: (globalThis as any).__testLocals ?? { user: null } })
 }));
 
-const { listInventory, addInventoryItem } = await import('./inventory.remote.ts');
+const hasDb = Boolean(process.env['DATABASE_URL']);
+const { listInventory, addInventoryItem, addInventoryItems } = await import('./inventory.remote.ts');
 
 describe('inventory remote functions — auth enforcement', () => {
 	test('listInventory throws 401 when unauthenticated', async () => {
@@ -37,6 +41,53 @@ describe('inventory remote functions — auth enforcement', () => {
 			throw new Error('expected 401');
 		} catch (e: any) {
 			expect(e.status).toBe(401);
+		}
+	});
+
+	test('addInventoryItems (batch) throws 401 when unauthenticated', async () => {
+		setLocals(null);
+		try {
+			await (addInventoryItems as any)({ items: [{ name: 'x' }] });
+			throw new Error('expected 401');
+		} catch (e: any) {
+			expect(e.status).toBe(401);
+		}
+	});
+});
+
+describe.skipIf(!hasDb)('inventory remote functions — authenticated batch add', () => {
+	test('creates every item for the authenticated user', async () => {
+		const { db } = await import('../../prisma/db');
+		const userId = `test-inventory-batch-${crypto.randomUUID()}`;
+		const now = new Date();
+		await db.orm.User.create({
+			id: userId,
+			name: userId,
+			email: `${userId}@test.local`,
+			emailVerified: false,
+			createdAt: now,
+			updatedAt: now
+		});
+
+		try {
+			setLocals({ id: userId });
+			await (addInventoryItems as any)({
+				items: [
+					{ name: 'Apples', quantity: 2, unit: 'pieces' },
+					{ name: 'Milk', quantity: 1, unit: 'l' }
+				]
+			});
+
+			const rows = await db.orm.InventoryItem.select('name', 'userId')
+				.where((item: any) => item.userId.eq(userId))
+				.orderBy((item: any) => item.name.asc())
+				.all();
+			expect(rows).toEqual([
+				{ name: 'Apples', userId },
+				{ name: 'Milk', userId }
+			]);
+		} finally {
+			await db.orm.User.where((user: any) => user.id.eq(userId)).delete();
 		}
 	});
 });

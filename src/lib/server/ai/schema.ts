@@ -30,3 +30,24 @@ export const recipeDraftsSchema = z.object({
 });
 
 export type RecipeDraft = z.infer<typeof recipeDraftSchema>;
+
+/**
+ * One candidate item detected in a fridge photo (ADR 0011). The vision model's
+ * ONLY job is the name; `count` is filled only for clearly countable discrete units
+ * (else null), and `confidence` flags how sure the model is so the UI can surface
+ * low-confidence rows. `quantity`/`unit` are deliberately absent — quantity is the
+ * user's to set on the confirm screen. Array-capped (no min: an empty/unreadable
+ * photo legitimately yields zero items).
+ */
+export const detectedIngredientSchema = z.object({
+	name: z.string().min(1),
+	count: z.number().int().positive().nullable(),
+	confidence: z.enum(['high', 'medium', 'low'])
+});
+
+export const detectedIngredientsSchema = z.object({
+	items: z.array(detectedIngredientSchema).max(40)
+});
+
+export type DetectedIngredient = z.infer<typeof detectedIngredientSchema>;
+export type DetectedIngredients = z.infer<typeof detectedIngredientsSchema>;

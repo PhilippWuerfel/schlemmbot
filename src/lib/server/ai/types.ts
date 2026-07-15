@@ -2,7 +2,7 @@ import type { InventoryItemDto } from '$lib/inventory/types';
 import type { PreferencesDto } from '$lib/preferences/types';
 import type { CookInput } from '$lib/schemas/cook';
 import type { Locale } from '$lib/i18n/locales';
-import type { RecipeDraft } from './schema';
+import type { DetectedIngredient, RecipeDraft } from './schema';
 
 export type GenerateContext = {
 	input: CookInput;
@@ -24,3 +24,11 @@ export type RecipeStream = {
 	recipes: Promise<RecipeDraft[]>;
 	mock: boolean;
 };
+
+/**
+ * Result of a fridge-photo scan (ADR 0011): the schema-validated candidate items
+ * the user reviews, plus `mock` (true when no API key was set — drives the UI's
+ * "Demo scan" badge, mirroring the recipe "Demo" badge). The image itself is never
+ * part of any result — it is processed in memory and discarded.
+ */
+export type DetectionResult = { items: DetectedIngredient[]; mock: boolean };

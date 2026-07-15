@@ -8,7 +8,7 @@ Rules planned for later phases but **not yet added** because the underlying capa
 | **E2E architecture** | Playwright (or equivalent) configured | Fixtures for auth session; unauthenticated paths |
 | **E2E selectors** | E2E suite exists | Stable selectors; avoid brittle CSS |
 | **Deploy production** | Deploy pipeline documented in repo | Per [`../product/tech-stack.md`](../product/tech-stack.md) |
-| **Recipe images / storage** | File uploads introduced | New ADR; server-side access only |
+| **File uploads / image storage** | A **second** upload surface or any *persisted* upload appears (first surface = fridge-photo scan, ADR `0011`, in-memory & discarded) | New ADR; server-side access only; size + MIME guard; keep in-memory unless retention is justified + disclosed. Promote a `docs/agent-rules/uploads.md` guardrail then |
 | **Icon imports** | Icon library chosen (e.g. lucide via shadcn) | Deep per-icon imports if needed |
 | **EMail verification** | Working on CI/CD (first deployment) | SMTP Setup, Email Verification flow |
 | **Passkeys** | Passkey login needed beyond email+password | Better Auth `passkey` plugin + contract tables; UX after the basic auth flow lands |

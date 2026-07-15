@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Bundeslebensmittelschlüssel (BLS) 4.0 → bilingual ingredient seed JSON.
+"""Ingredient reference data ETL — BLS 4.0 + custom entries → merged seed JSON.
 
 NON-RUNTIME ETL. Run once (or whenever a new BLS release lands). The app never
 imports this; it only reads the committed JSON this produces.
 
 Input  : BLS_4_0_Daten_2025_DE.xlsx (7,140 foods x 418 columns).
            col A = BLS Code, col B = German name, col C = English name.
-Output : out/ingredients.json — [{ blsCode, nameDe, nameEn, isRaw, blsGroup }],
-           rule-filtered to a ~3k base pool, deduped by blsCode, sorted by nameDe.
+         out/ingredients-custom.json (optional — manually curated custom entries).
+Output : out/ingredients-bls.json — BLS-only entries (rule-filtered ~3k pool).
+         out/ingredients.json — merged BLS + custom (the file the app seeds from).
 
 Rule filter (deterministic, reproducible):
-  - drop dish-like entries (" mit ", " with ", or a "/" — composite/served-with foods)
+  - drop dish-like entries (" mit ", " with ")
   - drop cooked-marked entries (", gebraten" / ", gekocht" / ... preparation verbs)
 The survivors are simple base ingredients suitable for an autocomplete pool.
 
@@ -18,11 +19,13 @@ isRaw is the raw-first ranking signal: True when the name is explicitly raw
 (", roh" / "raw") OR carries no preparation qualifier at all; False when a
 non-cooked prep qualifier remains (dried, frozen, pickled, ...).
 
+Custom entries live in out/ingredients-custom.json (produced by custom_ingest.py).
+They use the CUSTOM-NNNNNN code namespace and blsGroup "CUSTOM". This script
+merges them into the final out/ingredients.json alongside the BLS pool.
+
   BLS 4.0 data: (c) Max Rubner-Institut, CC BY 4.0.
 
 Usage:
-  uv run --with openpyxl python ingest.py /path/to/BLS_4_0_Daten_2025_DE.xlsx
-  # or, from this directory with the pinned env:
   uv run ingest.py /path/to/BLS_4_0_Daten_2025_DE.xlsx
 """
 
@@ -86,6 +89,31 @@ def bls_group(code: str) -> str | None:
     return code[0] if code and code[0].isalpha() else None
 
 
+def merge_with_custom(bls_items: list[dict], out_dir: Path) -> tuple[list[dict], int]:
+    custom_path = out_dir / "ingredients-custom.json"
+    custom_items: list[dict] = []
+    if custom_path.is_file():
+        custom_items = json.loads(custom_path.read_text(encoding="utf-8"))
+
+    # A BLS refresh can introduce a name that was valid when the custom artifact was
+    # generated. Recheck against this run's source before producing an invalid seed.
+    bls_names = {item["nameDe"].casefold() for item in bls_items}
+    for item in custom_items:
+        if item["nameDe"].casefold() in bls_names:
+            raise ValueError(
+                f"custom nameDe '{item['nameDe']}' now exists in BLS; "
+                "remove it from the custom entries and rerun custom_ingest.py"
+            )
+
+    merged = bls_items + custom_items
+    merged.sort(key=lambda it: it["nameDe"].casefold())
+
+    merged_path = out_dir / "ingredients.json"
+    merged_path.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    return merged, len(custom_items)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -138,13 +166,22 @@ def main() -> int:
 
     out_dir = Path(__file__).resolve().parent / "out"
     out_dir.mkdir(exist_ok=True)
-    out_path = out_dir / "ingredients.json"
-    out_path.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    bls_path = out_dir / "ingredients-bls.json"
+    bls_path.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    try:
+        merged, custom_count = merge_with_custom(items, out_dir)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
 
     print(f"read       {total} data rows")
     print(f"dropped    {dropped_dish} dish-like, {dropped_cooked} cooked-marked")
-    print(f"kept       {len(items)} ingredients ({sum(i['isRaw'] for i in items)} raw)")
-    print(f"wrote      {out_path}")
+    print(f"bls        {len(items)} ingredients ({sum(i['isRaw'] for i in items)} raw)")
+    print(f"custom     {custom_count} ingredients")
+    print(f"merged     {len(merged)} total → {out_dir / 'ingredients.json'}")
+    print(f"wrote      {bls_path}")
     return 0
 
 

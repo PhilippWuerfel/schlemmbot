@@ -93,11 +93,15 @@ steps. Claude pauses for owner review between phases.
 ## Architecture at a glance
 
 ```
-tools/bls-ingest/            # NON-RUNTIME. Python. Run once (or on BLS updates).
+tools/ingredients-ingest/    # NON-RUNTIME. Python. Run once (or on BLS updates).
   ingest.py                  #   xlsx → rule-filter → dedupe → bilingual JSON
+  custom_ingest.py           #   raw LLM output → validated custom entries
+  custom-prompt.md           #   LLM prompt for generating custom entries
   pyproject.toml / .venv     #   .venv git-ignored
   README.md                  #   how to run + CC BY attribution
-  out/ingredients.json       #   COMMITTED seed artifact (~3k items, ~250 KB)
+  out/ingredients-bls.json   #   COMMITTED BLS-only artifact (~3k items)
+  out/ingredients-custom.json#   COMMITTED custom entries (CUSTOM-NNNNNN codes)
+  out/ingredients.json       #   COMMITTED merged seed artifact (BLS + custom)
 
 scripts/seed-ingredients.mjs # bun. Idempotent upsert of out/ingredients.json → DB (all profiles).
 
@@ -124,9 +128,9 @@ re-running on a future BLS release reproduces the same shape.
 
 - 🤖 Create `tools/` (top-level, explicitly outside `src/` runtime) with `tools/README.md` stating:
   Python is **dev/ETL-only, never in the app runtime or CI-required path**.
-- 🤖 `tools/bls-ingest/`: `pyproject.toml` (or `requirements.txt`) pinning `openpyxl`; `README.md`
+- 🤖 `tools/ingredients-ingest/`: `pyproject.toml` (or `requirements.txt`) pinning `openpyxl`; `README.md`
   with run instructions **and the CC BY 4.0 attribution**; a `.venv` (git-ignored).
-- 🤖 `tools/bls-ingest/ingest.py`:
+- 🤖 `tools/ingredients-ingest/ingest.py`:
   - Read `BLS_4_0_Daten_2025_DE.xlsx` (columns A=`BLS Code`, B=German name, C=English name).
   - **Rule filter:** drop dish-like (`… mit …`, `… with …`, contains `/`) and cooked-marked
     (`, gebraten|gekocht|gebacken|gedünstet|gegart|gegrillt|frittiert|gedämpft|geräuchert|blanchiert|paniert|geschmort`)
@@ -136,7 +140,7 @@ re-running on a future BLS release reproduces the same shape.
   - Dedupe by `blsCode`; emit `out/ingredients.json` as
     `[{ blsCode, nameDe, nameEn, isRaw, blsGroup }]`, sorted by `nameDe`.
 - 🤖 `.gitignore`: add `tools/**/.venv/`, `__pycache__/`, `*.pyc`. **Commit** `out/ingredients.json`.
-- 🙋 Run it (`python tools/bls-ingest/ingest.py`), eyeball the output.
+- 🙋 Run it (`python tools/ingredients-ingest/ingest.py`), eyeball the output.
 
 > Django analogy: this is a `manage.py`-style data-prep command that emits a **fixture** — the app
 > never imports it; it just reads the committed JSON it produces.
@@ -144,7 +148,7 @@ re-running on a future BLS release reproduces the same shape.
 **Source path note:** the BLS files live at `/home/heckmeck/dev/local/tmp/BLS_4_0_2025_DE/` (outside
 the repo). The tool takes the xlsx path as an argument; only the *derived* JSON is committed.
 
-**Verify (owner manual test):** `python tools/bls-ingest/ingest.py <path>` produces
+**Verify (owner manual test):** `python tools/ingredients-ingest/ingest.py <path>` produces
 `out/ingredients.json` with **~3,000** items; spot-check that `Tomate roh`/`Tomato raw`, `Mehl`,
 `Olivenöl`, `Tofu` are present and that `Hühnersuppe mit …` is **absent**.
 
@@ -194,7 +198,7 @@ profile (the golden-rule parity requirement).
   (case-insensitive), ranked: exact/prefix match in the active-locale name > word-boundary >
   **trigram similarity** (typo-tolerant), then **`isRaw` first**, then shorter name first. Returns `{ id, nameDe, nameEn, isRaw }[]`.
   Empty/very-short `term` → `[]`.
-- 🤖 `scripts/seed-ingredients.mjs` (mirrors `seed-recipes.mjs`): read `tools/bls-ingest/out/ingredients.json`,
+- 🤖 `scripts/seed-ingredients.mjs` (mirrors `seed-recipes.mjs`): read `tools/ingredients-ingest/out/ingredients.json`,
   idempotent upsert by `blsCode`. Add `"db:seed:ingredients"` to `package.json`. This seed must run
   in **every** profile (reference data is part of a working app).
 - 🙋 (learning rep) thread the new model through `src/lib/server/models/ingredient.ts` following the
@@ -278,11 +282,11 @@ in sync.
   (non-user-owned) reference table; `pg_trgm` trigram search (no `ILIKE` workaround; agent mode →
   Docker Postgres if PGlite lacks it, per ADR 0001); hand-rolled parser; `tools/` Python boundary
   (non-runtime); the one un-owner-scoped read.
-- 🤖 **Attribution (CC BY 4.0):** credit line in `tools/bls-ingest/README.md` **and** a subtle in-app
+- 🤖 **Attribution (CC BY 4.0):** credit line in `tools/ingredients-ingest/README.md` **and** a subtle in-app
   data-source note (e.g. a line in the User tab or a small `/credits`): "Ingredient data:
   Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut, CC BY 4.0."
 - 🤖 Update `docs/architecture.md` (the new reference-data layer + `tools/` home), `AGENTS.md` (new
-  Common Task: "Update the ingredient reference data → `tools/bls-ingest` + `db:seed:ingredients`"),
+  Common Task: "Update the ingredient reference data → `tools/ingredients-ingest` + `db:seed:ingredients`"),
   `docs/agent-rules/database.md` (note the one global, non-user-owned table), and
   `docs/product/roadmap.md` (move the near-term inventory/parser item to **Shipped**).
 - 🤖 `docs/learning/ingredient-parser.md` — why-before-how walkthrough for the owner (reference data
@@ -304,7 +308,7 @@ in sync.
 
 ## End-to-end verification
 
-1. `python tools/bls-ingest/ingest.py <xlsx>` → ~3k-item `out/ingredients.json`.
+1. `python tools/ingredients-ingest/ingest.py <xlsx>` → ~3k-item `out/ingredients.json`.
 2. `bun run db:seed:ingredients` under **agent** (`prisma dev`) and **dev** (Docker) profiles.
 3. `bun run check` + `bun test src/lib` + `bun run test:db`.
 4. `bun run dev`, log in as the seeded demo user → Inventory → type `2 EL Olivenöl`: preview shows

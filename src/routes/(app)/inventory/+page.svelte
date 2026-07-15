@@ -2,10 +2,12 @@
 	import * as Sheet from '$lib/components/ui/sheet';
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
-	import { Pencil, Trash2 } from '@lucide/svelte';
+	import { Camera, Loader2, Pencil, Trash2 } from '@lucide/svelte';
 	import InventoryForm from '$lib/inventory/InventoryForm.svelte';
 	import SmartIngredientInput from '$lib/inventory/SmartIngredientInput.svelte';
-	import type { InventoryItemDto } from '$lib/inventory/types';
+	import ScanReview from '$lib/inventory/ScanReview.svelte';
+	import { scanImage } from '$lib/inventory/scan';
+	import type { InventoryItemDto, ScanResult } from '$lib/inventory/types';
 	import { formatQuantity } from '$lib/format';
 	import { useI18n } from '$lib/i18n/context.svelte';
 	import {
@@ -22,6 +24,31 @@
 	let editing = $state<InventoryItemDto | null>(null);
 
 	const formatQty = (item: InventoryItemDto) => formatQuantity(item.quantity, item.unit);
+
+	// Fridge-photo scan (ADR 0011): a second on-ramp alongside the typed quick-add. The
+	// file input opens the rear camera on mobile (capture) or a picker on desktop; the
+	// chosen photo is downscaled + sent to /inventory/scan, and the candidates open a
+	// review list. The typed SmartIngredientInput flow above is untouched.
+	let fileInput = $state<HTMLInputElement | null>(null);
+	let scanning = $state(false);
+	let scanError = $state<string | null>(null);
+	let review = $state<ScanResult | null>(null);
+
+	async function onFileSelected(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = ''; // allow re-picking the same file
+		if (!file) return;
+		scanning = true;
+		scanError = null;
+		try {
+			review = await scanImage(file);
+		} catch {
+			scanError = t('inventory_scan_error');
+		} finally {
+			scanning = false;
+		}
+	}
 </script>
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
@@ -39,8 +66,46 @@
 					await addInventoryItem(values);
 				}}
 			/>
+
+			<div class="mt-4 flex flex-col gap-2 border-t pt-4">
+				<input
+					bind:this={fileInput}
+					type="file"
+					accept="image/*"
+					capture="environment"
+					class="hidden"
+					onchange={onFileSelected}
+				/>
+				<Button
+					type="button"
+					variant="outline"
+					disabled={scanning}
+					onclick={() => fileInput?.click()}
+				>
+					{#if scanning}
+						<Loader2 class="size-4 animate-spin" aria-hidden="true" />
+						{t('inventory_scan_scanning')}
+					{:else}
+						<Camera class="size-4" aria-hidden="true" />
+						{t('inventory_scan_button')}
+					{/if}
+				</Button>
+				{#if scanError}
+					<p class="text-destructive text-sm">{scanError}</p>
+				{/if}
+			</div>
 		</Card.Content>
 	</Card.Root>
+
+	{#if review}
+		{#key review}
+			<ScanReview
+				result={review}
+				onclose={() => (review = null)}
+				ondone={() => (review = null)}
+			/>
+		{/key}
+	{/if}
 
 	<section class="flex flex-col gap-2">
 		<h2 class="text-lg font-semibold">{t('inventory_your_pantry')}</h2>

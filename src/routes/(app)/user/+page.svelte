@@ -22,6 +22,7 @@
 	const i18n = useI18n();
 	const { t } = i18n;
 	let savingLanguage = $state(false);
+	let deleteDialogOpen = $state(false);
 
 	// Change-password inline validation mirrors login/register: errors computed on
 	// blur/submit (not in an $effect), invalid submits cancelled client-side, server
@@ -234,7 +235,13 @@
 				id="delete-account-form"
 				method="post"
 				action="?/deleteAccount"
-				use:enhance
+				use:enhance={() =>
+					({ result, update }) => {
+						// Close the confirm dialog when the server rejects (e.g. wrong password);
+						// the error renders beneath the form, outside the dialog.
+						if (result.type === 'failure') deleteDialogOpen = false;
+						return update();
+					}}
 				class="flex flex-col gap-3"
 			>
 				<div class="flex flex-col gap-1.5">
@@ -244,7 +251,7 @@
 				{#if form?.deleteError}
 					<p class="text-sm text-destructive">{form.deleteError}</p>
 				{/if}
-				<AlertDialog.Root>
+				<AlertDialog.Root bind:open={deleteDialogOpen}>
 					<AlertDialog.Trigger>
 						{#snippet child({ props })}
 							<Button {...props} type="button" variant="destructive" class="w-fit">

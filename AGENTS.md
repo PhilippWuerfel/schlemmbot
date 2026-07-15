@@ -22,7 +22,7 @@ Build a web application that translates Planetary Health Diet (PHD) science into
 - Use Better Auth (`better-auth`) in server code; persist users/sessions via a custom Prisma Next adapter (see ADR 0004).
 - Use TypeScript, Svelte 5 runes, shadcn-svelte, and `bun` / `bunx` only. Refactor legacy Svelte when touching a file. See `docs/agent-rules/svelte.md`.
 - Update docs and ADRs in the same change when contracts or architectural choices change.
-- Keep docs and skills multi-agent compatible (OpenCode, Codex, Cursor, Claude); run `bun run docs:check` after editing docs, skills, or agent entrypoints. See `docs/agent-rules/multi-agent-compatibility.md`.
+- Keep docs and skills multi-agent compatible (OpenCode, Codex, Pi, Cursor, Claude); run `bun run docs:check` after editing docs, skills, or agent entrypoints. See `docs/agent-rules/multi-agent-compatibility.md`.
 
 ## Don't
 
@@ -71,6 +71,7 @@ Use `bun` for package management and scripts.
 - `docs/agent-rules/` for implementation guardrails.
 - `docs/product/` for mission, stack, and roadmap.
 - `docs/plans/` for adoption and feature planning artifacts.
+- `docs/research/` for feasibility and research studies that inform ADRs and plans.
 
 ## Common Tasks
 
@@ -80,7 +81,7 @@ Use `bun` for package management and scripts.
 - **Load/mutate data from the client** → `remote-functions.md` + `sveltekit-boundaries.md` (no direct DB from browser)
 - **Add a Svelte page or component** → `frontend-architecture.md` + `svelte.md` + `ui-composition.md` + `shadcn-svelte.md` + `responsive-ui.md` (mobile-first; verify both viewports)
 - **Add a localized string** → add the `en` + `de` pair in `src/lib/i18n/messages.ts`, then render with `t('key')` (Svelte, via `useI18n()`) or `translate(locale, 'key')` (server). A forgotten translation fails `bun run check`. See ADR `0007-localization.md`
-- **Update the ingredient reference data** → re-run the non-runtime ETL in `tools/bls-ingest/` (`uv run ingest.py <BLS xlsx>`), commit the regenerated `out/ingredients.json`, then `bun run db:seed:ingredients` (idempotent upsert + prune; runs in every profile). Global, non-user-owned table + `pg_trgm` search — see ADR `0008-ingredient-reference-data.md`
+- **Update the ingredient reference data** → re-run the non-runtime ETL in `tools/ingredients-ingest/` (`uv run ingest.py <BLS xlsx>`), commit the regenerated `out/ingredients.json`, then `bun run db:seed:ingredients` (idempotent upsert + prune; runs in every profile). Global, non-user-owned table + `pg_trgm` search — see ADR `0008-ingredient-reference-data.md`
 - **Add a remote function** → `remote-functions.md` (thin handler: validate → session → owner check → domain)
 - **Self-verify a UI change in a real browser** → `.agents/skills/playwright-cli/SKILL.md` (start `bun run dev`, log in as the seeded demo user, snapshot-and-assert)
 - **Change architecture contracts** → update ADRs and linked docs (`documentation-governance.md`)

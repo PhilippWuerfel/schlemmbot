@@ -1,6 +1,7 @@
 import { RECIPE_COUNT } from './prompt';
 import type { RecipeDraft } from './schema';
-import type { GenerateContext, RecipeStream } from './types';
+import type { DetectionResult, GenerateContext, RecipeStream } from './types';
+import type { Locale } from '$lib/i18n/locales';
 
 /**
  * Offline fallback used whenever no API key is set, so `bun run dev` and agent
@@ -77,4 +78,32 @@ export function mockRecipeStream(ctx: GenerateContext): RecipeStream {
 	}
 
 	return { partialObjectStream: partials(), recipes: Promise.resolve(full), mock: true };
+}
+
+/**
+ * Offline fallback for the fridge-photo scan (ADR 0011): with no API key the vision
+ * service accepts and ignores the image and returns this canned list, flagged
+ * `mock: true` so the review screen shows a "Demo scan" badge. A spread of
+ * confidences exercises the low-confidence flagging in the UI. Fresh copies each
+ * call so callers can mutate the rows safely.
+ */
+const DEMO_DETECTED = {
+	de: [
+	{ name: 'Vollmilch', count: 1, confidence: 'high' },
+	{ name: 'Eier', count: 6, confidence: 'high' },
+	{ name: 'Nudeln', count: null, confidence: 'medium' },
+	{ name: 'Karotten', count: null, confidence: 'medium' },
+	{ name: 'Joghurt', count: 2, confidence: 'low' }
+	],
+	en: [
+		{ name: 'Whole milk', count: 1, confidence: 'high' },
+		{ name: 'Eggs', count: 6, confidence: 'high' },
+		{ name: 'Pasta', count: null, confidence: 'medium' },
+		{ name: 'Carrots', count: null, confidence: 'medium' },
+		{ name: 'Yogurt', count: 2, confidence: 'low' }
+	]
+} satisfies Record<Locale, DetectionResult['items']>;
+
+export function mockDetectedIngredients(locale: Locale): DetectionResult {
+	return { items: DEMO_DETECTED[locale].map((item) => ({ ...item })), mock: true };
 }

@@ -1,5 +1,5 @@
 import type { CookIntent } from '$lib/schemas/cook';
-import { AI_LANGUAGE_NAME } from '$lib/i18n/locales';
+import { AI_LANGUAGE_NAME, type Locale } from '$lib/i18n/locales';
 import { phdSummary } from './reference';
 import type { GenerateContext } from './types';
 
@@ -126,4 +126,28 @@ export function buildSystem(): string {
 /** The volatile part: intent, inventory, preferences, free-text, and the fixed rules. */
 export function buildUser(ctx: GenerateContext): string {
 	return assemble(USER_SNIPPETS.map((s) => s.render(ctx)));
+}
+
+/**
+ * Vision (fridge-photo scan, ADR 0011). Two layers, same split as the recipe prompt:
+ * `buildVisionSystem()` carries the static extraction rules and stays byte-stable
+ * (cacheable prefix); the only per-request part is the locale line, which lives in
+ * `buildVisionUser(locale)`. The model emits NAMES (+ an optional discrete count);
+ * quantity is the user's job, so the rules forbid estimating loose-food weight.
+ */
+const VISION_SYSTEM = [
+	'You identify food items in a photo of a fridge or pantry so the user can stock their kitchen inventory.',
+	'List ONLY food that is clearly visible. Do NOT guess at items that are hidden, stacked behind others, or occluded.',
+	'Read a PRINTED net weight or unit count off a package label only when it is clearly legible.',
+	'NEVER estimate the weight of loose or partially-used food — quantity is the user’s to fill in.',
+	'Give a count ONLY for clearly countable discrete units (e.g. 3 eggs, 2 yoghurt pots); otherwise use null.',
+	'Rate confidence per item: "high", "medium", or "low".'
+].join('\n');
+
+export function buildVisionSystem(): string {
+	return VISION_SYSTEM;
+}
+
+export function buildVisionUser(locale: Locale): string {
+	return `List the food items you can see in this photo. Name each item in ${AI_LANGUAGE_NAME[locale]}.`;
 }

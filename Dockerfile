@@ -24,6 +24,8 @@ WORKDIR /app
 
 ENV PORT=3000
 ENV HOST=0.0.0.0
+# Scan images are capped at 2 MiB; allow multipart framing while rejecting larger bodies.
+ENV BODY_SIZE_LIMIT=3M
 # No anonymous CLI telemetry, and no ~/.config write under the non-root user.
 ENV PRISMA_NEXT_DISABLE_TELEMETRY=1
 
@@ -55,4 +57,4 @@ FROM runtime AS seed
 COPY --from=builder /app/scripts/seed-ingredients.mjs ./scripts/seed-ingredients.mjs
 COPY --from=builder /app/src/lib/server/raw-db.ts ./src/lib/server/raw-db.ts
 COPY --from=builder /app/src/lib/server/models/ingredient.ts ./src/lib/server/models/ingredient.ts
-COPY --from=builder /app/tools/bls-ingest/out/ingredients.json ./tools/bls-ingest/out/ingredients.json
+COPY --from=builder /app/tools/ingredients-ingest/out/ingredients.json ./tools/ingredients-ingest/out/ingredients.json

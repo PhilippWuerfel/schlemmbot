@@ -22,8 +22,9 @@ scoring, scaling, recommendations) can build on, without building any of that no
 **Source: Bundeslebensmittelschlüssel (BLS) 4.0 only, CC BY 4.0.** The only bilingual (de + en)
 option in one file (7,140 foods). FoodData Central is English-only with no shared key — ruled out
 for a bilingual app, kept as a *possible future* nutrient overlay. A one-time Python ETL under
-`tools/bls-ingest/` rule-filters the spreadsheet to a ~3k base pool and emits a committed
-`out/ingredients.json`; the app never runs the tool, only reads the JSON it produces. **The app
+`tools/ingredients-ingest/` rule-filters the spreadsheet to a ~3k base pool and emits a committed
+`out/ingredients-bls.json`; the app never runs the tool, only reads the merged
+`out/ingredients.json` it produces. **The app
 runtime stays pure bun/TypeScript** — `tools/` is the documented non-runtime / future data-prep
 home.
 
@@ -80,13 +81,13 @@ self-contained. Picking a suggestion fills the canonical localized name, keeping
 quantity/unit; nothing is linked or stored beyond the resulting `name`/`quantity`/`unit`. The
 inventory **add** card uses it; the **edit** sheet keeps the explicit three fields.
 
-**Attribution (CC BY 4.0).** A credit line lives in `tools/bls-ingest/README.md` and a subtle in-app
+**Attribution (CC BY 4.0).** A credit line lives in `tools/ingredients-ingest/README.md` and a subtle in-app
 note on the User tab: "Ingredient data: Bundeslebensmittelschlüssel 4.0, © Max Rubner-Institut,
 CC BY 4.0."
 
 ## Consequences
 
-- Updating the reference data is a one-time, reproducible step: re-run `tools/bls-ingest` on a new
+- Updating the reference data is a one-time, reproducible step: re-run `tools/ingredients-ingest` on a new
   BLS release, commit the regenerated JSON, run `bun run db:seed:ingredients`. The seed upserts by
   `blsCode` and **prunes** codes no longer present, so a re-seed fully reflects the committed JSON.
 - A second connection pool exists alongside the ORM's. Justified and contained (one model); the
@@ -94,6 +95,21 @@ CC BY 4.0."
 - The extension/index live in the baseline migration (ADR 0009), tracked as replayable DDL.
   `ensureTrigramSearch()` remains the idempotent fallback for tests and any DB that reached
   tables via a non-migrate path.
+
+**Custom ingredients — bridging everyday language and BLS terminology.** The BLS uses scientific
+names (e.g. "Teigwaren" instead of "Nudeln"), so everyday search terms may return no relevant
+results. Custom entries fill this gap without modifying the BLS data or the search logic. They
+live in a separate pipeline within `tools/ingredients-ingest/`:
+
+- **Code namespace:** `CUSTOM-NNNNNN` (6 digits, `CUSTOM-000001` onwards). Avoids collision with
+  BLS codes (single letter + 6 digits). `blsGroup` is always `"CUSTOM"`, `isRaw` is always `false`.
+- **Source:** free-text notes in `in/missing_ingredients_custom.txt`, converted to JSON via an LLM
+  prompt (`custom-prompt.md`), then validated by `custom_ingest.py` (deterministic guards: code
+  format, unique codes, unique names, and no name already present in BLS).
+- **Output:** `out/ingredients-custom.json` (tracked, validated). Merged with the BLS pool by
+  `ingest.py` into `out/ingredients.json` — the single file the app seeds from.
+- **No schema or search changes needed.** Custom entries are regular `Ingredient` rows; the existing
+  `searchForTerm` finds them via the same ILIKE + trigram matching.
 
 ## Future extension point — canonicalizing pantry + recipe ingredients (deferred)
 
