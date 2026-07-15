@@ -67,7 +67,7 @@
 			await navigator.clipboard.writeText(shareUrl(shareToken));
 			shareFeedback = t('recipe_share_copied');
 		} catch {
-			shareFeedback = t('recipe_share_copy_manually');
+			shareFeedback = t('recipe_share_error');
 		}
 	}
 
@@ -128,14 +128,7 @@
 				</AlertDialog.Root>
 				{#if shareToken}
 					<div class="flex basis-full flex-col gap-2 rounded-lg border p-2 sm:flex-row sm:items-center">
-						<label class="sr-only" for="recipe-share-link">{t('recipe_share_link')}</label>
-						<input
-							id="recipe-share-link"
-							class="h-11 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm"
-							readonly
-							value={`/s/${shareToken}`}
-							onfocus={(event) => event.currentTarget.select()}
-						/>
+						<p class="min-w-0 flex-1 text-sm text-muted-foreground">{t('recipe_share_active')}</p>
 						<Button variant="outline" onclick={handleCopyLink}>{t('recipe_share_copy')}</Button>
 						<AlertDialog.Root>
 							<AlertDialog.Trigger>
