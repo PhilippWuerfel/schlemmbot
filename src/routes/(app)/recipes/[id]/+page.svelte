@@ -1,13 +1,12 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import { goto, invalidateAll } from '$app/navigation';
-	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
-	import { Separator } from '$lib/components/ui/separator';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { ArrowLeft, Clock, MessageSquare, Pencil, Trash2, Users } from '@lucide/svelte';
-	import { formatQuantity } from '$lib/format';
+	import { ArrowLeft, MessageSquare, Pencil, Share2, Trash2 } from '@lucide/svelte';
 	import { deleteRecipe, updateRecipe } from '$lib/remote-functions/recipe.remote';
+	import { getOrCreateRecipeShare, revokeRecipeShare } from '$lib/remote-functions/recipe-share.remote';
+	import RecipeContent from '$lib/recipes/RecipeContent.svelte';
 	import RecipeEditForm from '$lib/recipes/RecipeEditForm.svelte';
 	import ChatPanel from '$lib/recipes/ChatPanel.svelte';
 	import { useI18n } from '$lib/i18n/context.svelte';
@@ -20,8 +19,11 @@
 	let editing = $state(false);
 	let deleting = $state(false);
 	let deleteError = $state<string | null>(null);
+	let shareToken = $derived(data.shareToken);
+	let sharing = $state(false);
+	let revoking = $state(false);
+	let shareFeedback = $state<string | null>(null);
 
-	// Manual edit: a single "Save changes" action that updates in place.
 	const editAction: RecipeEditAction = {
 		label: t('common_save_changes'),
 		run: async (input) => {
@@ -30,6 +32,57 @@
 			await invalidateAll();
 		}
 	};
+
+	function shareUrl(token: string) {
+		return `${window.location.origin}/s/${token}`;
+	}
+
+	async function handleShare() {
+		sharing = true;
+		shareFeedback = null;
+		try {
+			const { token } = await getOrCreateRecipeShare(recipe.id);
+			shareToken = token;
+			const url = shareUrl(token);
+			if (navigator.share) {
+				try {
+					await navigator.share({ title: recipe.title, url });
+					shareFeedback = t('recipe_share_shared');
+				} catch {
+					shareFeedback = t('recipe_share_ready');
+				}
+			} else {
+				shareFeedback = t('recipe_share_ready');
+			}
+		} catch {
+			shareFeedback = t('recipe_share_error');
+		} finally {
+			sharing = false;
+		}
+	}
+
+	async function handleCopyLink() {
+		if (!shareToken) return;
+		try {
+			await navigator.clipboard.writeText(shareUrl(shareToken));
+			shareFeedback = t('recipe_share_copied');
+		} catch {
+			shareFeedback = t('recipe_share_error');
+		}
+	}
+
+	async function handleRevoke() {
+		revoking = true;
+		try {
+			await revokeRecipeShare(recipe.id);
+			shareToken = null;
+			shareFeedback = t('recipe_share_revoked');
+		} catch {
+			shareFeedback = t('recipe_share_error');
+		} finally {
+			revoking = false;
+		}
+	}
 
 	async function handleDelete() {
 		deleting = true;
@@ -45,123 +98,61 @@
 </script>
 
 <article class="mx-auto flex max-w-2xl flex-col gap-6">
-	<a
-		href="/recipes"
-		class="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-	>
-		<ArrowLeft class="size-4" aria-hidden="true" />
-		{t('recipe_back_to_recipes')}
+	<a href="/recipes" class="inline-flex min-h-11 min-w-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-0 sm:min-w-0">
+		<ArrowLeft class="size-4" aria-hidden="true" /> {t('recipe_back_to_recipes')}
 	</a>
 
 	{#if editing}
 		<RecipeEditForm {recipe} action={editAction} onCancel={() => (editing = false)} />
 	{:else}
-		<header class="flex flex-col gap-3">
-			<div class="flex items-start justify-between gap-3">
-				<h1 class="text-2xl font-semibold break-words">{recipe.title}</h1>
-				<div class="flex shrink-0 gap-2">
-					<Button variant="outline" size="sm" onclick={() => (editing = true)}>
-						<Pencil class="size-4" aria-hidden="true" /> {t('recipe_edit')}
-					</Button>
-					<AlertDialog.Root>
-						<AlertDialog.Trigger>
-							{#snippet child({ props })}
-								<Button {...props} variant="outline" size="sm" class="text-destructive">
-									<Trash2 class="size-4" aria-hidden="true" /> {t('recipe_delete')}
-								</Button>
-							{/snippet}
-						</AlertDialog.Trigger>
-						<AlertDialog.Content>
-							<AlertDialog.Header>
-								<AlertDialog.Title>{t('recipe_delete_title')}</AlertDialog.Title>
-								<AlertDialog.Description>
-									{t('recipe_delete_desc', { title: recipe.title })}
-								</AlertDialog.Description>
-							</AlertDialog.Header>
-							<AlertDialog.Footer>
-								<AlertDialog.Cancel disabled={deleting}>{t('common_cancel')}</AlertDialog.Cancel>
-								<AlertDialog.Action
-									type="button"
-									variant="destructive"
-									disabled={deleting}
-									onclick={handleDelete}
-								>
-									{deleting ? t('recipe_deleting') : t('recipe_delete')}
-								</AlertDialog.Action>
-							</AlertDialog.Footer>
-						</AlertDialog.Content>
-					</AlertDialog.Root>
-				</div>
-			</div>
-			{#if recipe.summary}
-				<p class="text-muted-foreground">{recipe.summary}</p>
-			{/if}
-			<div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-				{#if recipe.category}
-					<Badge variant="secondary">{recipe.category}</Badge>
+		<RecipeContent {recipe}>
+			{#snippet actions()}
+				<Button variant="outline" size="sm" disabled={sharing} onclick={handleShare}>
+					<Share2 class="size-4" aria-hidden="true" /> {sharing ? t('recipe_sharing') : t('recipe_share')}
+				</Button>
+				<Button variant="outline" size="sm" onclick={() => (editing = true)}>
+					<Pencil class="size-4" aria-hidden="true" /> {t('recipe_edit')}
+				</Button>
+				<AlertDialog.Root>
+					<AlertDialog.Trigger>
+						{#snippet child({ props })}
+							<Button {...props} variant="outline" size="sm" class="text-destructive">
+								<Trash2 class="size-4" aria-hidden="true" /> {t('recipe_delete')}
+							</Button>
+						{/snippet}
+					</AlertDialog.Trigger>
+					<AlertDialog.Content>
+						<AlertDialog.Header><AlertDialog.Title>{t('recipe_delete_title')}</AlertDialog.Title><AlertDialog.Description>{t('recipe_delete_desc', { title: recipe.title })}</AlertDialog.Description></AlertDialog.Header>
+						<AlertDialog.Footer><AlertDialog.Cancel disabled={deleting}>{t('common_cancel')}</AlertDialog.Cancel><AlertDialog.Action type="button" variant="destructive" disabled={deleting} onclick={handleDelete}>{deleting ? t('recipe_deleting') : t('recipe_delete')}</AlertDialog.Action></AlertDialog.Footer>
+					</AlertDialog.Content>
+				</AlertDialog.Root>
+				{#if shareToken}
+					<div class="flex basis-full flex-col gap-2 rounded-lg border p-2 sm:flex-row sm:items-center">
+						<p class="min-w-0 flex-1 text-sm text-muted-foreground">{t('recipe_share_active')}</p>
+						<Button variant="outline" onclick={handleCopyLink}>{t('recipe_share_copy')}</Button>
+						<AlertDialog.Root>
+							<AlertDialog.Trigger>
+								{#snippet child({ props })}
+									<Button {...props} variant="outline" class="text-destructive">
+										<Trash2 class="size-4" aria-hidden="true" /> {t('recipe_share_revoke')}
+									</Button>
+								{/snippet}
+							</AlertDialog.Trigger>
+							<AlertDialog.Content>
+								<AlertDialog.Header><AlertDialog.Title>{t('recipe_share_revoke_title')}</AlertDialog.Title><AlertDialog.Description>{t('recipe_share_revoke_desc')}</AlertDialog.Description></AlertDialog.Header>
+								<AlertDialog.Footer><AlertDialog.Cancel disabled={revoking}>{t('common_cancel')}</AlertDialog.Cancel><AlertDialog.Action type="button" variant="destructive" disabled={revoking} onclick={handleRevoke}>{revoking ? t('recipe_share_revoking') : t('recipe_share_revoke')}</AlertDialog.Action></AlertDialog.Footer>
+							</AlertDialog.Content>
+						</AlertDialog.Root>
+					</div>
 				{/if}
-				<span class="flex items-center gap-1">
-					<Users class="size-4" aria-hidden="true" />
-					{t('recipe_servings_count', { count: recipe.servings })}
-				</span>
-				{#if recipe.prepMinutes}
-					<span class="flex items-center gap-1">
-						<Clock class="size-4" aria-hidden="true" />
-						{t('common_minutes', { count: recipe.prepMinutes })}
-					</span>
-				{/if}
-			</div>
-			{#if deleteError}
-				<p class="text-sm text-destructive" role="alert">{deleteError}</p>
-			{/if}
-		</header>
+			{/snippet}
+		</RecipeContent>
 
-		<Separator />
+		{#if shareFeedback}<p class="text-sm text-muted-foreground" role="status">{shareFeedback}</p>{/if}
+		{#if deleteError}<p class="text-sm text-destructive" role="alert">{deleteError}</p>{/if}
 
-		<section class="flex flex-col gap-3">
-			<h2 class="text-lg font-semibold">{t('recipe_ingredients')}</h2>
-			{#if recipe.ingredients.length === 0}
-				<p class="text-muted-foreground">{t('recipe_no_ingredients')}</p>
-			{:else}
-				<ul class="flex flex-col gap-1">
-					{#each recipe.ingredients as ingredient (ingredient.id)}
-						<li class="flex justify-between gap-4 border-b py-1 last:border-0">
-							<span class="min-w-0 break-words">{ingredient.name}</span>
-							<span class="shrink-0 text-muted-foreground"
-								>{formatQuantity(ingredient.amount, ingredient.unit)}</span
-							>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
-
-		<section class="flex flex-col gap-3">
-			<h2 class="text-lg font-semibold">{t('recipe_steps')}</h2>
-			{#if recipe.steps.length === 0}
-				<p class="text-muted-foreground">{t('recipe_no_steps')}</p>
-			{:else}
-				<ol class="flex flex-col gap-3">
-					{#each recipe.steps as step, i (i)}
-						<li class="flex gap-3">
-							<span
-								class="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-medium"
-								aria-hidden="true">{i + 1}</span
-							>
-							<span class="min-w-0 break-words">{step}</span>
-						</li>
-					{/each}
-				</ol>
-			{/if}
-		</section>
-
-		<Separator />
-
-		<section class="flex flex-col gap-3">
-			<h2 class="flex items-center gap-2 text-lg font-semibold">
-				<MessageSquare class="size-5" aria-hidden="true" />
-				{t('recipe_ask')}
-			</h2>
+		<section class="flex flex-col gap-3 border-t pt-6">
+			<h2 class="flex items-center gap-2 text-lg font-semibold"><MessageSquare class="size-5" aria-hidden="true" /> {t('recipe_ask')}</h2>
 			<ChatPanel recipeId={recipe.id} initialMessages={data.messages} />
 		</section>
 	{/if}

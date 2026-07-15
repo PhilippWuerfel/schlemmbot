@@ -155,7 +155,7 @@
 							type="button"
 							aria-label={t('pref_remove_allergy', { allergy })}
 							onclick={() => removeAllergy(allergy)}
-							class="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+							class="inline-flex size-11 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-3"
 						>
 							<X class="size-3" />
 						</button>

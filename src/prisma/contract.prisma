@@ -12,8 +12,18 @@ model Recipe {
   steps         Json?
   ingredients   RecipeIngredient[]
   conversations Conversation[]
+  shares        RecipeShare[]
   createdAt     DateTime @default(now())
   updatedAt     temporal.updatedAt()
+}
+
+// An unlisted, revocable anonymous read grant. The UUID primary key is the bearer token;
+// ownership remains transitive through Recipe.
+model RecipeShare {
+  id        String   @id
+  recipeId  String   @unique
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
 }
 
 // Per-recipe chat (ADR 0006). One conversation per (user, recipe); messages are an

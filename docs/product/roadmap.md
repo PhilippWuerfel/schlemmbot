@@ -19,7 +19,6 @@ This roadmap is directional context, not a delivery commitment.
 - shopping lists
 - recipe images and file storage
 - import/export (JSON, common recipe formats)
-- sharing or multi-user access
 - mobile webapp icon
 
 ## Shipped
@@ -44,3 +43,4 @@ This roadmap is directional context, not a delivery commitment.
   with live preview) + typo-tolerant autocomplete over a global BLS 4.0 reference table
   (`pg_trgm`), linking pantry items to canonical ingredients — see ADR 0008
 - CI/CD on VPS (6 vCore, 8 GB RAM, 240 GB SSD) through github actions inspired by the `vps-infra` repo
+- unlisted, revocable recipe sharing with anonymous reading and explicit private import

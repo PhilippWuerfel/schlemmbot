@@ -17,6 +17,7 @@
 
 	let accountDeleted = $derived(page.url.searchParams.get('deleted') === '1');
 	let passwordReset = $derived(page.url.searchParams.get('reset') === '1');
+	let next = $derived(page.url.searchParams.get('next'));
 
 	// Inline validation mirrors the server schema (one source of truth). We compute
 	// errors on blur/submit — not in an $effect — so messages appear only after a
@@ -57,6 +58,7 @@
 			}}
 			class="flex flex-col gap-4"
 		>
+			<input type="hidden" name="next" value={next ?? ''} />
 			{#if accountDeleted}
 				<p class="text-sm text-green-600">{t('login_account_deleted')}</p>
 			{/if}
@@ -108,7 +110,7 @@
 	<Card.Footer class="justify-center">
 		<p class="text-sm text-muted-foreground">
 			{t('login_no_account')}
-			<a href="/register" class="text-foreground font-medium underline-offset-4 hover:underline">
+			<a href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} class="text-foreground font-medium underline-offset-4 hover:underline">
 				{t('register_title')}
 			</a>
 		</p>

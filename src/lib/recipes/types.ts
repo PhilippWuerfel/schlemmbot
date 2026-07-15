@@ -7,18 +7,24 @@ export type RecipeListItem = {
 	category: string | null;
 };
 
-export type Ingredient = {
-	id: string;
+export type RecipeIngredientContent = {
 	name: string;
 	amount: number | null;
 	unit: string | null;
 	position: number;
 };
 
-/** The full read-only detail view: list fields + eager-loaded ingredients + parsed steps. */
-export type RecipeDetail = RecipeListItem & {
-	ingredients: Ingredient[];
+export type RecipeCore = RecipeListItem & {
 	steps: string[];
+};
+
+export type SharedRecipe = RecipeCore & {
+	ingredients: RecipeIngredientContent[];
+};
+
+/** The owner-only detail adds ingredient identifiers required by the edit form. */
+export type RecipeDetail = RecipeCore & {
+	ingredients: Array<RecipeIngredientContent & { id: string }>;
 };
 
 /** One persisted chat turn, as sent to the client (id for keying, role, content). */

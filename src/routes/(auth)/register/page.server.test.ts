@@ -29,7 +29,8 @@ function event(fields: Record<string, string | null>) {
 			headers: { 'content-type': 'application/x-www-form-urlencoded' },
 			body
 		}),
-		locals: { locale: 'en' }
+		locals: { locale: 'en' },
+		url: new URL('http://localhost/register')
 	} as any;
 }
 
@@ -105,6 +106,15 @@ describe('register action', () => {
 			expect(e.location).toBe('/recipes');
 		}
 		expect(receivedBody).toEqual({ name: 'Demo', email: 'demo@x.test', password: 'secret-pw' });
+	});
+
+	test('redirects to a valid internal next path and rejects an external one', async () => {
+		signUpImpl = async () => ({});
+		for (const [target, expected] of [['/s/token', '/s/token'], ['//evil.test', '/recipes']]) {
+			const requestEvent = event(VALID);
+			requestEvent.url = new URL(`http://localhost/register?next=${encodeURIComponent(target)}`);
+			try { await register(requestEvent); } catch (error: any) { expect(error.location).toBe(expected); }
+		}
 	});
 
 	test('rethrows non-APIError failures', async () => {

@@ -3,11 +3,12 @@ import { APIError } from 'better-auth/api';
 import { auth } from '$lib/server/auth';
 import { translate } from '$lib/i18n/translate';
 import { registerInput } from '$lib/schemas/account';
+import { safeNextPath } from '$lib/server/auth/next';
 import type { MessageKey } from '$lib/i18n/messages';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
-    default: async ({ request, locals }) => {
+    default: async ({ request, locals, url }) => {
         const data = await request.formData();
         // Server is the gate: re-validate even though the client checks too.
         const parsed = registerInput.safeParse({
@@ -31,6 +32,6 @@ export const actions: Actions = {
             }
             throw error;
         }
-        throw redirect(303, '/recipes');
+		throw redirect(303, safeNextPath(url.searchParams.get('next')));
     },
 };

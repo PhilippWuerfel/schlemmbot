@@ -31,7 +31,7 @@ import type {
 } from '@prisma-next/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'sha256:f360f32e4d763975d2a8c5731d68ca769329ec4142071105dad712253c6af0aa'>;
+  StorageHashBase<'sha256:df89afb8914c31e59fb11faca3c2fc1d95161ce07a321cb239453abeab2cd57b'>;
 export type ExecutionHash =
   ExecutionHashBase<'sha256:17345b57d218a7b0957780d5342423596cc4225357fca521948a1c8bc3e99daf'>;
 export type ProfileHash =
@@ -111,6 +111,11 @@ export type FieldOutputTypes = {
     readonly amount: CodecTypes['pg/float8@1']['output'] | null;
     readonly unit: CodecTypes['pg/text@1']['output'] | null;
     readonly position: CodecTypes['pg/int4@1']['output'];
+  };
+  readonly RecipeShare: {
+    readonly id: CodecTypes['pg/text@1']['output'];
+    readonly recipeId: CodecTypes['pg/text@1']['output'];
+    readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
   };
   readonly Session: {
     readonly id: CodecTypes['pg/text@1']['output'];
@@ -218,6 +223,11 @@ export type FieldInputTypes = {
     readonly amount: CodecTypes['pg/float8@1']['input'] | null;
     readonly unit: CodecTypes['pg/text@1']['input'] | null;
     readonly position: CodecTypes['pg/int4@1']['input'];
+  };
+  readonly RecipeShare: {
+    readonly id: CodecTypes['pg/text@1']['input'];
+    readonly recipeId: CodecTypes['pg/text@1']['input'];
+    readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
   };
   readonly Session: {
     readonly id: CodecTypes['pg/text@1']['input'];
@@ -707,6 +717,45 @@ type ContractBase = Omit<
                     readonly source: {
                       readonly namespaceId: 'public' & NamespaceId;
                       readonly tableName: 'recipeIngredient';
+                      readonly columns: readonly ['recipeId'];
+                    };
+                    readonly target: {
+                      readonly namespaceId: 'public' & NamespaceId;
+                      readonly tableName: 'recipe';
+                      readonly columns: readonly ['id'];
+                    };
+                    readonly constraint: true;
+                    readonly index: true;
+                  },
+                ];
+              };
+              readonly recipeShare: {
+                columns: {
+                  readonly id: {
+                    readonly nativeType: 'text';
+                    readonly codecId: 'pg/text@1';
+                    readonly nullable: false;
+                  };
+                  readonly recipeId: {
+                    readonly nativeType: 'text';
+                    readonly codecId: 'pg/text@1';
+                    readonly nullable: false;
+                  };
+                  readonly createdAt: {
+                    readonly nativeType: 'timestamptz';
+                    readonly codecId: 'pg/timestamptz@1';
+                    readonly nullable: false;
+                    readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  };
+                };
+                primaryKey: { readonly columns: readonly ['id'] };
+                uniques: readonly [{ readonly columns: readonly ['recipeId'] }];
+                indexes: readonly [];
+                foreignKeys: readonly [
+                  {
+                    readonly source: {
+                      readonly namespaceId: 'public' & NamespaceId;
+                      readonly tableName: 'recipeShare';
                       readonly columns: readonly ['recipeId'];
                     };
                     readonly target: {
@@ -1307,6 +1356,17 @@ type ContractBase = Omit<
               readonly targetFields: readonly ['recipeId'];
             };
           };
+          readonly shares: {
+            readonly to: {
+              readonly namespace: 'public' & NamespaceId;
+              readonly model: 'RecipeShare';
+            };
+            readonly cardinality: '1:N';
+            readonly on: {
+              readonly localFields: readonly ['id'];
+              readonly targetFields: readonly ['recipeId'];
+            };
+          };
           readonly user: {
             readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
             readonly cardinality: 'N:1';
@@ -1380,6 +1440,41 @@ type ContractBase = Omit<
             readonly amount: { readonly column: 'amount' };
             readonly unit: { readonly column: 'unit' };
             readonly position: { readonly column: 'position' };
+          };
+        };
+      };
+      readonly RecipeShare: {
+        readonly fields: {
+          readonly id: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
+          readonly recipeId: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+          };
+          readonly createdAt: {
+            readonly nullable: false;
+            readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+          };
+        };
+        readonly relations: {
+          readonly recipe: {
+            readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Recipe' };
+            readonly cardinality: 'N:1';
+            readonly on: {
+              readonly localFields: readonly ['recipeId'];
+              readonly targetFields: readonly ['id'];
+            };
+          };
+        };
+        readonly storage: {
+          readonly table: 'recipeShare';
+          readonly namespaceId: 'public';
+          readonly fields: {
+            readonly id: { readonly column: 'id' };
+            readonly recipeId: { readonly column: 'recipeId' };
+            readonly createdAt: { readonly column: 'createdAt' };
           };
         };
       };
@@ -1634,6 +1729,10 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly recipe: { readonly namespace: 'public' & NamespaceId; readonly model: 'Recipe' };
+    readonly recipeShare: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RecipeShare';
+    };
     readonly conversation: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Conversation';
@@ -2034,6 +2133,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['recipeId'];
                 };
               };
+              readonly shares: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RecipeShare';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['recipeId'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -2110,6 +2220,44 @@ type ContractBase = Omit<
                 readonly amount: { readonly column: 'amount' };
                 readonly unit: { readonly column: 'unit' };
                 readonly position: { readonly column: 'position' };
+              };
+            };
+          };
+          readonly RecipeShare: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly recipeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamptz@1' };
+              };
+            };
+            readonly relations: {
+              readonly recipe: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Recipe';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['recipeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'recipeShare';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly recipeId: { readonly column: 'recipeId' };
+                readonly createdAt: { readonly column: 'createdAt' };
               };
             };
           };

@@ -14,6 +14,8 @@
   - `+server.ts` endpoints
   - remote-function handlers
 - use `+server.ts` for webhook/callback/binary response scenarios
+- a deliberately public route must use a dedicated minimized accessor; never reuse an owner-only
+  private loader or expose its data simply by omitting UI controls
 - keep page/server loaders thin and delegate data access to `src/lib/server/models/*` (after session resolution)
 - resolve the Better Auth session on the server (`auth.api.getSession({ headers })`) before returning or mutating protected data
 
