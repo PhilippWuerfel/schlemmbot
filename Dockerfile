@@ -2,6 +2,9 @@ FROM oven/bun:1-alpine AS builder
 
 WORKDIR /app
 
+ARG PUBLIC_SENTRY_DSN
+ENV PUBLIC_SENTRY_DSN=$PUBLIC_SENTRY_DSN
+
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 

@@ -19,6 +19,9 @@ const config = {
 		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
 		adapter: adapter(),
 		experimental: {
+			instrumentation: {
+				server: true
+			},
 			// EXPERIMENTAL — enables remote functions (src/lib/remote-functions/*.remote.ts).
 			// Paired with compilerOptions.experimental.async above. See ADR 0005.
 			remoteFunctions: true

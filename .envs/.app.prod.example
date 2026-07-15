@@ -4,6 +4,10 @@ BETTER_AUTH_SECRET=CHANGEME
 BETTER_AUTH_URL=https://schlemmbot.example.com
 BODY_SIZE_LIMIT=3M
 
+# Server error reporting. Use the same project DSN as PUBLIC_SENTRY_DSN in .compose.prod.
+SENTRY_DSN=https://PUBLIC_KEY@oORG_ID.ingest.sentry.io/PROJECT_ID
+SENTRY_ENVIRONMENT=production
+
 # AI cooking companion (optional — mock fallback when unset)
 # ANTHROPIC_API_KEY=sk-ant-...
 # AI_RECIPE_MODEL=claude-sonnet-4-6
