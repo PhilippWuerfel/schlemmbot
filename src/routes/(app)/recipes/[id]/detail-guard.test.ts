@@ -28,14 +28,14 @@ const event = (userId: string, id: string) =>
 describe.skipIf(!hasDb)('recipe detail guard', () => {
 	const u = 'test-detail-guard';
 	afterAll(async () => {
-		await db.orm.User.where((x: any) => x.id.eq(u)).delete();
+		await db.orm.public.User.where((x: any) => x.id.eq(u)).delete();
 	});
 
 	async function ensureUser() {
-		const existing = await db.orm.User.where((x: any) => x.id.eq(u)).first();
+		const existing = await db.orm.public.User.where((x: any) => x.id.eq(u)).first();
 		if (existing) return;
 		const now = new Date();
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id: u,
 			name: u,
 			email: `${u}@test.local`,

@@ -15,14 +15,14 @@ const draft: RecipeDraft = {
 };
 
 async function ensureUser(id: string) {
-	if (await db.orm.User.where((user: any) => user.id.eq(id)).first()) return;
+	if (await db.orm.public.User.where((user: any) => user.id.eq(id)).first()) return;
 	const now = new Date();
-	await db.orm.User.create({ id, name: id, email: `${id}@test.local`, emailVerified: false, createdAt: now, updatedAt: now });
+	await db.orm.public.User.create({ id, name: id, email: `${id}@test.local`, emailVerified: false, createdAt: now, updatedAt: now });
 	usedIds.push(id);
 }
 
 describe.skipIf(!hasDb)('recipe share model', () => {
-	afterAll(async () => { for (const id of usedIds) await db.orm.User.where((user: any) => user.id.eq(id)).delete(); });
+	afterAll(async () => { for (const id of usedIds) await db.orm.public.User.where((user: any) => user.id.eq(id)).delete(); });
 
 	test('creates one active share, exposes minimized content, and revokes it', async () => {
 		const owner = 'test-share-owner';
@@ -48,7 +48,7 @@ describe.skipIf(!hasDb)('recipe share model', () => {
 		const imported = await recipe.getRecipeForUser(visitor, importedId!);
 		expect(imported?.id).not.toBe(source.id);
 		expect(imported?.ingredients.map((ingredient) => ingredient.name)).toEqual(['lentils']);
-		expect(await db.orm.Conversation.where((conversation: any) => conversation.recipeId.eq(importedId!)).all()).toEqual([]);
+		expect(await db.orm.public.Conversation.where((conversation: any) => conversation.recipeId.eq(importedId!)).all()).toEqual([]);
 		await recipe.deleteRecipeForUser(owner, source.id);
 		expect(await share.getSharedRecipe(token!)).toBeNull();
 		expect(await recipe.getRecipeForUser(visitor, importedId!)).not.toBeNull();

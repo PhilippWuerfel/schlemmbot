@@ -8,7 +8,7 @@ import { db } from '../db';
  * by-id access rather than re-spelling the filter inline.
  */
 export const ownedInventoryItem = (userId: string, id: string) =>
-	db.orm.InventoryItem.where({ id, userId });
+	db.orm.public.InventoryItem.where({ id, userId });
 
 export const ownedRecipe = (userId: string, id: string) =>
-	db.orm.Recipe.where({ id, userId });
+	db.orm.public.Recipe.where({ id, userId });

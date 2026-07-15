@@ -18,10 +18,10 @@ const usedIds: string[] = [];
 // UserPreferences now carries a real User FK, so its userId must point at an
 // existing user. Create one per synthetic owner id before inserting its row.
 async function ensureUser(id: string) {
-	const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+	const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 	if (existing) return;
 	const now = new Date();
-	await db.orm.User.create({
+	await db.orm.public.User.create({
 		id,
 		name: id,
 		email: `${id}@test.local`,
@@ -43,7 +43,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 	// Deleting the user cascades its preferences row away.
 	afterAll(async () => {
 		for (const id of usedIds) {
-			await db.orm.User.where((u: any) => u.id.eq(id)).delete();
+			await db.orm.public.User.where((u: any) => u.id.eq(id)).delete();
 		}
 	});
 
@@ -71,7 +71,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		// getForUser reflects the persisted update — and only one row exists.
 		const read = await prefs.getForUser(id);
 		expect(read?.dietary).toBe('vegetarian');
-		const count = await db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).all();
+		const count = await db.orm.public.UserPreferences.where((p: any) => p.userId.eq(id)).all();
 		expect(count.length).toBe(1);
 	});
 
@@ -97,7 +97,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		expect(created.language).toBeNull();
 
 		// A wrong-shape value in the column degrades to null on read, not a throw.
-		await db.orm.UserPreferences.where((p: any) => p.userId.eq(id)).update({
+		await db.orm.public.UserPreferences.where((p: any) => p.userId.eq(id)).update({
 			language: 'fr' as any
 		});
 		expect((await prefs.getForUser(id))?.language).toBeNull();
@@ -153,7 +153,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		// Write values that bypass the input schema, simulating legacy/wrong-shape
 		// data: a dietary outside the enum, and allergies as a (valid JSON) object
 		// rather than a string[]. Both must degrade, not 500 the load.
-		await db.orm.UserPreferences.create({
+		await db.orm.public.UserPreferences.create({
 			id: crypto.randomUUID(),
 			userId: id,
 			dietary: 'bogus-value',

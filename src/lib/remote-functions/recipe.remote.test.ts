@@ -46,9 +46,9 @@ const editDraft = {
 const usedIds: string[] = [];
 async function userWithRecipe(id: string): Promise<string> {
 	const now = new Date();
-	const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+	const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 	if (!existing) {
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id,
 			name: id,
 			email: `${id}@test.local`,
@@ -86,7 +86,7 @@ describe('recipe commands — auth enforcement', () => {
 
 describe.skipIf(!hasDb)('recipe commands — owner scope + mutation', () => {
 	afterAll(async () => {
-		for (const id of usedIds) await db.orm.User.where((u: any) => u.id.eq(id)).delete();
+		for (const id of usedIds) await db.orm.public.User.where((u: any) => u.id.eq(id)).delete();
 	});
 
 	test("updateRecipe on another user's recipe is a 404", async () => {
@@ -94,7 +94,7 @@ describe.skipIf(!hasDb)('recipe commands — owner scope + mutation', () => {
 		const intruder = 'test-update-404-intruder';
 		const recipeId = await userWithRecipe(owner);
 		const now = new Date();
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id: intruder,
 			name: intruder,
 			email: `${intruder}@test.local`,
@@ -133,7 +133,7 @@ describe.skipIf(!hasDb)('recipe commands — owner scope + mutation', () => {
 		const recipeId = await userWithRecipe(owner);
 		const intruder = 'test-delete-404-intruder';
 		const now = new Date();
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id: intruder,
 			name: intruder,
 			email: `${intruder}@test.local`,

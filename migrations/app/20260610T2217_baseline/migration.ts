@@ -1,17 +1,5 @@
 #!/usr/bin/env -S node
-import {
-  Migration,
-  MigrationCLI,
-  addForeignKey,
-  addUnique,
-  col,
-  createExtension,
-  createIndex,
-  fn,
-  lit,
-  primaryKey,
-  rawSql,
-} from '@prisma-next/postgres/migration';
+import { Migration, MigrationCLI, col, createExtension, fn, lit, primaryKey, rawSql } from '@prisma-next/postgres/migration';
 
 export default class M extends Migration {
   override describe() {
@@ -183,78 +171,100 @@ export default class M extends Migration {
         ],
         constraints: [primaryKey(['id'])],
       }),
-      addUnique('public', 'conversation', 'conversation_userId_recipeId_key', [
-        'userId',
-        'recipeId',
-      ]),
-      addUnique('public', 'ingredient', 'ingredient_blsCode_key', ['blsCode']),
-      addUnique('public', 'session', 'session_token_key', ['token']),
-      addUnique('public', 'user', 'user_email_key', ['email']),
-      addUnique('public', 'userPreferences', 'userPreferences_userId_key', ['userId']),
-      createIndex('public', 'account', 'account_userId_idx', ['userId']),
-      createIndex('public', 'conversation', 'conversation_recipeId_idx', ['recipeId']),
-      createIndex('public', 'conversation', 'conversation_userId_idx', ['userId']),
-      createIndex('public', 'inventoryItem', 'inventoryItem_userId_idx', ['userId']),
-      createIndex('public', 'message', 'message_conversationId_idx', ['conversationId']),
-      createIndex('public', 'recipe', 'recipe_userId_idx', ['userId']),
-      createIndex('public', 'recipeIngredient', 'recipeIngredient_recipeId_idx', ['recipeId']),
-      createIndex('public', 'session', 'session_userId_idx', ['userId']),
-      createIndex('public', 'userPreferences', 'userPreferences_userId_idx', ['userId']),
-      createIndex('public', 'verification', 'verification_identifier_idx', ['identifier']),
-      addForeignKey('public', 'account', {
+      this.addUnique({
+        schema: 'public',
+        table: 'conversation',
+        constraint: 'conversation_userId_recipeId_key',
+        columns: ['userId', 'recipeId'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'ingredient',
+        constraint: 'ingredient_blsCode_key',
+        columns: ['blsCode'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'session',
+        constraint: 'session_token_key',
+        columns: ['token'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'user',
+        constraint: 'user_email_key',
+        columns: ['email'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'userPreferences',
+        constraint: 'userPreferences_userId_key',
+        columns: ['userId'],
+      }),
+      this.createIndex({ schema: 'public', table: 'account', index: 'account_userId_idx', columns: ['userId'] }),
+      this.createIndex({ schema: 'public', table: 'conversation', index: 'conversation_recipeId_idx', columns: ['recipeId'] }),
+      this.createIndex({ schema: 'public', table: 'conversation', index: 'conversation_userId_idx', columns: ['userId'] }),
+      this.createIndex({ schema: 'public', table: 'inventoryItem', index: 'inventoryItem_userId_idx', columns: ['userId'] }),
+      this.createIndex({ schema: 'public', table: 'message', index: 'message_conversationId_idx', columns: ['conversationId'] }),
+      this.createIndex({ schema: 'public', table: 'recipe', index: 'recipe_userId_idx', columns: ['userId'] }),
+      this.createIndex({ schema: 'public', table: 'recipeIngredient', index: 'recipeIngredient_recipeId_idx', columns: ['recipeId'] }),
+      this.createIndex({ schema: 'public', table: 'session', index: 'session_userId_idx', columns: ['userId'] }),
+      this.createIndex({ schema: 'public', table: 'userPreferences', index: 'userPreferences_userId_idx', columns: ['userId'] }),
+      this.createIndex({ schema: 'public', table: 'verification', index: 'verification_identifier_idx', columns: ['identifier'] }),
+      this.addForeignKey({ schema: 'public', table: 'account', foreignKey: {
         name: 'account_userId_fkey',
         columns: ['userId'],
         references: { schema: 'public', table: 'user', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'conversation', {
+      } }),
+      this.addForeignKey({ schema: 'public', table: 'conversation', foreignKey: {
         name: 'conversation_userId_fkey',
         columns: ['userId'],
         references: { schema: 'public', table: 'user', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'conversation', {
+      } }),
+      this.addForeignKey({ schema: 'public', table: 'conversation', foreignKey: {
         name: 'conversation_recipeId_fkey',
         columns: ['recipeId'],
         references: { schema: 'public', table: 'recipe', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'inventoryItem', {
+      } }),
+      this.addForeignKey({ schema: 'public', table: 'inventoryItem', foreignKey: {
         name: 'inventoryItem_userId_fkey',
         columns: ['userId'],
         references: { schema: 'public', table: 'user', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'message', {
+      } }),
+      this.addForeignKey({ schema: 'public', table: 'message', foreignKey: {
         name: 'message_conversationId_fkey',
         columns: ['conversationId'],
         references: { schema: 'public', table: 'conversation', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'recipe', {
+      } }),
+      this.addForeignKey({ schema: 'public', table: 'recipe', foreignKey: {
         name: 'recipe_userId_fkey',
         columns: ['userId'],
         references: { schema: 'public', table: 'user', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'recipeIngredient', {
+      } }),
+      this.addForeignKey({ schema: 'public', table: 'recipeIngredient', foreignKey: {
         name: 'recipeIngredient_recipeId_fkey',
         columns: ['recipeId'],
         references: { schema: 'public', table: 'recipe', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'session', {
+      } }),
+      this.addForeignKey({ schema: 'public', table: 'session', foreignKey: {
         name: 'session_userId_fkey',
         columns: ['userId'],
         references: { schema: 'public', table: 'user', columns: ['id'] },
         onDelete: 'cascade',
-      }),
-      addForeignKey('public', 'userPreferences', {
+      } }),
+      this.addForeignKey({ schema: 'public', table: 'userPreferences', foreignKey: {
         name: 'userPreferences_userId_fkey',
         columns: ['userId'],
         references: { schema: 'public', table: 'user', columns: ['id'] },
         onDelete: 'cascade',
-      }),
+      } }),
       // --- HAND-ADDED pg_trgm search (NOT in the PSL contract) -------------------
       // These ops carry the trigram extension + GIN indexes that PSL cannot express
       // (gin_trgm_ops). They live on the baseline edge on purpose: a standalone

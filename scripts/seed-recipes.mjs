@@ -28,20 +28,20 @@ const auth = betterAuth({
 });
 
 // Sign-up is the only path that writes a hashed credential account.
-let user = await db.orm.User.where((r) => r.email.eq(DEMO_ACCOUNT.email)).first();
+let user = await db.orm.public.User.where((r) => r.email.eq(DEMO_ACCOUNT.email)).first();
 if (user) {
 	console.log(`Demo account ${DEMO_ACCOUNT.email} already exists`);
 } else {
 	await auth.api.signUpEmail({ body: DEMO_ACCOUNT });
-	user = await db.orm.User.where((r) => r.email.eq(DEMO_ACCOUNT.email)).first();
+	user = await db.orm.public.User.where((r) => r.email.eq(DEMO_ACCOUNT.email)).first();
 	console.log(`Created demo account ${DEMO_ACCOUNT.email} (password: ${DEMO_ACCOUNT.password})`);
 }
 
 // Mark demo user as verified (ADR 0010): the seed fixture represents an already-onboarded
 // user, not a fresh signup. Keeps the demo login banner-free.
 if (!user.emailVerified) {
-	await db.orm.User.where((r) => r.id.eq(user.id)).update({ emailVerified: true });
-	user = await db.orm.User.where((r) => r.id.eq(user.id)).first();
+	await db.orm.public.User.where((r) => r.id.eq(user.id)).update({ emailVerified: true });
+	user = await db.orm.public.User.where((r) => r.id.eq(user.id)).first();
 	console.log(`Marked demo account as email-verified`);
 }
 
@@ -153,11 +153,11 @@ const recipes = [
 // behind by an earlier demo seed onto the real demo user. Deleting a recipe
 // cascades to its RecipeIngredient rows (onDelete: Cascade).
 for (const { ingredients, ...recipe } of recipes) {
-	await db.orm.Recipe.where((r) => r.id.eq(recipe.id)).delete();
-	await db.orm.Recipe.create({ ...recipe, userId: user.id });
+	await db.orm.public.Recipe.where((r) => r.id.eq(recipe.id)).delete();
+	await db.orm.public.Recipe.create({ ...recipe, userId: user.id });
 	let position = 0;
 	for (const ing of ingredients) {
-		await db.orm.RecipeIngredient.create({
+		await db.orm.public.RecipeIngredient.create({
 			id: `${recipe.id}-ing-${position}`,
 			recipeId: recipe.id,
 			name: ing.name,
@@ -179,14 +179,14 @@ const inventory = [
 	{ id: 'inv-onions', name: 'onions', quantity: 4, unit: 'Stück' }
 ];
 for (const item of inventory) {
-	await db.orm.InventoryItem.where((i) => i.id.eq(item.id)).delete();
-	await db.orm.InventoryItem.create({ ...item, userId: user.id });
+	await db.orm.public.InventoryItem.where((i) => i.id.eq(item.id)).delete();
+	await db.orm.public.InventoryItem.create({ ...item, userId: user.id });
 }
 console.log(`Seeded ${inventory.length} demo inventory items`);
 
 // A default preferences row so the User tab shows real content on first login.
-await db.orm.UserPreferences.where((p) => p.userId.eq(user.id)).delete();
-await db.orm.UserPreferences.create({
+await db.orm.public.UserPreferences.where((p) => p.userId.eq(user.id)).delete();
+await db.orm.public.UserPreferences.create({
 	id: `prefs-${user.id}`,
 	userId: user.id,
 	dietary: 'vegetarian',

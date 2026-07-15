@@ -30,7 +30,7 @@ Every model you define in your contract can be queried from your app. Your edito
 ```typescript
 import { db } from './src/prisma/db';
 
-const recipes = await db.orm.Recipe
+const recipes = await db.orm.public.Recipe
   .where((r) => r.userId.eq('demo-user'))
   .orderBy((r) => r.title.asc())
   .all();

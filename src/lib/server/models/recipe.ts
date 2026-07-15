@@ -5,6 +5,8 @@ import { db } from '../db';
 import { ownedRecipe } from './owner-scope';
 
 const LIST_SELECT = ['id', 'title', 'summary', 'servings', 'prepMinutes', 'category'] as const;
+const DETAIL_SELECT = [...LIST_SELECT, 'steps'] as const;
+const INGREDIENT_SELECT = ['id', 'name', 'amount', 'unit', 'position'] as const;
 
 /**
  * Persist AI-generated drafts as ordinary owner-scoped Recipe rows (+ their
@@ -20,7 +22,7 @@ export async function createAiRecipesForUser(
 		const created: RecipeListItem[] = [];
 		for (const draft of drafts) {
 			const recipeId = crypto.randomUUID();
-			const row = await tx.orm.Recipe.select(...LIST_SELECT).create({
+			const row = await tx.orm.public.Recipe.select(...LIST_SELECT).create({
 				id: recipeId,
 				userId,
 				title: draft.title,
@@ -32,7 +34,7 @@ export async function createAiRecipesForUser(
 			});
 			for (let position = 0; position < draft.ingredients.length; position++) {
 				const ingredient = draft.ingredients[position];
-				await tx.orm.RecipeIngredient.create({
+				await tx.orm.public.RecipeIngredient.create({
 					id: crypto.randomUUID(),
 					recipeId,
 					name: ingredient.name,
@@ -48,7 +50,7 @@ export async function createAiRecipesForUser(
 }
 
 export async function listRecipesForUser(userId: string): Promise<RecipeListItem[]> {
-	return db.orm.Recipe.select(...LIST_SELECT)
+	return db.orm.public.Recipe.select(...LIST_SELECT)
 		.where((r) => r.userId.eq(userId))
 		.orderBy((r) => r.title.asc())
 		.all();
@@ -59,10 +61,12 @@ export async function getRecipeForUser(
 	userId: string,
 	recipeId: string
 ): Promise<RecipeDetail | null> {
-	const recipe = await ownedRecipe(userId, recipeId)
-		.include('ingredients', (i) => i.orderBy((row) => row.position.asc()))
-		.first();
+	const recipe = await ownedRecipe(userId, recipeId).select(...DETAIL_SELECT).first();
 	if (!recipe) return null;
+	const ingredients = await db.orm.public.RecipeIngredient.select(...INGREDIENT_SELECT)
+		.where({ recipeId })
+		.orderBy((ingredient) => ingredient.position.asc())
+		.all();
 
 	return {
 		id: recipe.id,
@@ -71,7 +75,7 @@ export async function getRecipeForUser(
 		servings: recipe.servings,
 		prepMinutes: recipe.prepMinutes,
 		category: recipe.category,
-		ingredients: recipe.ingredients.map((ing) => ({
+		ingredients: ingredients.map((ing) => ({
 			id: ing.id,
 			name: ing.name,
 			amount: ing.amount,
@@ -95,7 +99,7 @@ export async function updateRecipeForUser(
 	input: RecipeEditInput
 ): Promise<RecipeDetail | null> {
 	const ok = await db.transaction(async (tx) => {
-		const row = await tx.orm.Recipe.where({ id: recipeId, userId }).update({
+		const row = await tx.orm.public.Recipe.where({ id: recipeId, userId }).update({
 			title: input.title,
 			summary: input.summary,
 			servings: input.servings,
@@ -105,10 +109,10 @@ export async function updateRecipeForUser(
 		if (!row) return false;
 
 		// deleteCount() removes ALL matching rows; delete() would drop only the first.
-		await tx.orm.RecipeIngredient.where({ recipeId }).deleteCount();
+		await tx.orm.public.RecipeIngredient.where({ recipeId }).deleteCount();
 		for (let position = 0; position < input.ingredients.length; position++) {
 			const ingredient = input.ingredients[position];
-			await tx.orm.RecipeIngredient.create({
+			await tx.orm.public.RecipeIngredient.create({
 				id: crypto.randomUUID(),
 				recipeId,
 				name: ingredient.name,

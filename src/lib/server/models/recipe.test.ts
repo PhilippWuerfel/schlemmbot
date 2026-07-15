@@ -13,10 +13,10 @@ const recipe = hasDb ? await import('./recipe') : (null as never);
 const usedIds: string[] = [];
 
 async function ensureUser(id: string) {
-	const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+	const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 	if (existing) return;
 	const now = new Date();
-	await db.orm.User.create({
+	await db.orm.public.User.create({
 		id,
 		name: id,
 		email: `${id}@test.local`,
@@ -53,7 +53,7 @@ function drafts(): RecipeDraft[] {
 
 describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 	afterAll(async () => {
-		for (const id of usedIds) await db.orm.User.where((u: any) => u.id.eq(id)).delete();
+		for (const id of usedIds) await db.orm.public.User.where((u: any) => u.id.eq(id)).delete();
 	});
 
 	test('createAiRecipesForUser persists owner-scoped recipes with ingredients + steps', async () => {
@@ -88,12 +88,12 @@ describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 		const created = await recipe.createAiRecipesForUser(a, drafts());
 		const recipeIds = created.map((r) => r.id);
 
-		await db.orm.User.where((u: any) => u.id.eq(a)).delete();
+		await db.orm.public.User.where((u: any) => u.id.eq(a)).delete();
 
-		const recipes = await db.orm.Recipe.where((r: any) => r.userId.eq(a)).all();
+		const recipes = await db.orm.public.Recipe.where((r: any) => r.userId.eq(a)).all();
 		expect(recipes).toHaveLength(0);
 		for (const id of recipeIds) {
-			const ings = await db.orm.RecipeIngredient.where((i: any) => i.recipeId.eq(id)).all();
+			const ings = await db.orm.public.RecipeIngredient.where((i: any) => i.recipeId.eq(id)).all();
 			expect(ings).toHaveLength(0);
 		}
 	});
@@ -122,7 +122,7 @@ describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 		expect(updated?.steps).toEqual(['Drain', 'Toast spices', 'Combine']);
 
 		// No orphaned ingredients from the original draft survive the replace.
-		const ings = await db.orm.RecipeIngredient.where((i: any) => i.recipeId.eq(created.id)).all();
+		const ings = await db.orm.public.RecipeIngredient.where((i: any) => i.recipeId.eq(created.id)).all();
 		expect(ings).toHaveLength(2);
 	});
 
@@ -162,7 +162,7 @@ describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 		// The owner can; ingredients cascade away.
 		expect(await recipe.deleteRecipeForUser(a, created.id)).toBe(true);
 		expect(await recipe.getRecipeForUser(a, created.id)).toBeNull();
-		const ings = await db.orm.RecipeIngredient.where((i: any) => i.recipeId.eq(created.id)).all();
+		const ings = await db.orm.public.RecipeIngredient.where((i: any) => i.recipeId.eq(created.id)).all();
 		expect(ings).toHaveLength(0);
 	});
 });

@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      routine-updates:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # These move together with generated contracts, skills, and API migrations.
+      - dependency-name: prisma-next
+      - dependency-name: '@prisma-next/*'
+      - dependency-name: '@prisma/dev'

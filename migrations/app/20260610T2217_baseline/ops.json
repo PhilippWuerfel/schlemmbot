@@ -15,19 +15,26 @@
     "precheck": [
       {
         "description": "ensure table \"account\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"account\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"account\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"account\"",
-        "sql": "CREATE TABLE \"public\".\"account\" (\n  \"accessToken\" text,\n  \"accessTokenExpiresAt\" timestamptz,\n  \"accountId\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"idToken\" text,\n  \"password\" text,\n  \"providerId\" text NOT NULL,\n  \"refreshToken\" text,\n  \"refreshTokenExpiresAt\" timestamptz,\n  \"scope\" text,\n  \"updatedAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"account\" (\n  \"accessToken\" text,\n  \"accessTokenExpiresAt\" timestamptz,\n  \"accountId\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"idToken\" text,\n  \"password\" text,\n  \"providerId\" text NOT NULL,\n  \"refreshToken\" text,\n  \"refreshTokenExpiresAt\" timestamptz,\n  \"scope\" text,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"account\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"account\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"account\""
+        ]
       }
     ]
   },
@@ -47,19 +54,26 @@
     "precheck": [
       {
         "description": "ensure table \"conversation\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"conversation\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"conversation\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"conversation\"",
-        "sql": "CREATE TABLE \"public\".\"conversation\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"recipeId\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"conversation\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"recipeId\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"conversation\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"conversation\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"conversation\""
+        ]
       }
     ]
   },
@@ -79,19 +93,26 @@
     "precheck": [
       {
         "description": "ensure table \"ingredient\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"ingredient\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ingredient\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"ingredient\"",
-        "sql": "CREATE TABLE \"public\".\"ingredient\" (\n  \"blsCode\" text NOT NULL,\n  \"blsGroup\" text,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"isRaw\" bool NOT NULL,\n  \"nameDe\" text NOT NULL,\n  \"nameEn\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"ingredient\" (\n  \"blsCode\" text NOT NULL,\n  \"blsGroup\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"isRaw\" bool NOT NULL,\n  \"nameDe\" text NOT NULL,\n  \"nameEn\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"ingredient\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"ingredient\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ingredient\""
+        ]
       }
     ]
   },
@@ -111,19 +132,26 @@
     "precheck": [
       {
         "description": "ensure table \"inventoryItem\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"inventoryItem\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventoryItem\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"inventoryItem\"",
-        "sql": "CREATE TABLE \"public\".\"inventoryItem\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"quantity\" float8,\n  \"unit\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"inventoryItem\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"quantity\" float8,\n  \"unit\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"inventoryItem\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"inventoryItem\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventoryItem\""
+        ]
       }
     ]
   },
@@ -143,19 +171,26 @@
     "precheck": [
       {
         "description": "ensure table \"message\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"message\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"message\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"message\"",
-        "sql": "CREATE TABLE \"public\".\"message\" (\n  \"content\" text NOT NULL,\n  \"conversationId\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"role\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"message\" (\n  \"content\" text NOT NULL,\n  \"conversationId\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"role\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"message\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"message\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"message\""
+        ]
       }
     ]
   },
@@ -175,19 +210,26 @@
     "precheck": [
       {
         "description": "ensure table \"recipe\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"recipe\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipe\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"recipe\"",
-        "sql": "CREATE TABLE \"public\".\"recipe\" (\n  \"category\" text,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"id\" text NOT NULL,\n  \"prepMinutes\" int4,\n  \"servings\" int4 NOT NULL DEFAULT 2,\n  \"steps\" jsonb,\n  \"summary\" text,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"recipe\" (\n  \"category\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"prepMinutes\" int4,\n  \"servings\" int4 DEFAULT 2 NOT NULL,\n  \"steps\" jsonb,\n  \"summary\" text,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"recipe\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"recipe\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipe\""
+        ]
       }
     ]
   },
@@ -207,19 +249,26 @@
     "precheck": [
       {
         "description": "ensure table \"recipeIngredient\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"recipeIngredient\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipeIngredient\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"recipeIngredient\"",
-        "sql": "CREATE TABLE \"public\".\"recipeIngredient\" (\n  \"amount\" float8,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"position\" int4 NOT NULL DEFAULT 0,\n  \"recipeId\" text NOT NULL,\n  \"unit\" text,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"recipeIngredient\" (\n  \"amount\" float8,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"position\" int4 DEFAULT 0 NOT NULL,\n  \"recipeId\" text NOT NULL,\n  \"unit\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"recipeIngredient\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"recipeIngredient\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipeIngredient\""
+        ]
       }
     ]
   },
@@ -239,19 +288,26 @@
     "precheck": [
       {
         "description": "ensure table \"session\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"session\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"session\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"session\"",
-        "sql": "CREATE TABLE \"public\".\"session\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"ipAddress\" text,\n  \"token\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"userAgent\" text,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"session\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"ipAddress\" text,\n  \"token\" text NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"userAgent\" text,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"session\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"session\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"session\""
+        ]
       }
     ]
   },
@@ -271,19 +327,26 @@
     "precheck": [
       {
         "description": "ensure table \"user\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"user\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"user\"",
-        "sql": "CREATE TABLE \"public\".\"user\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"email\" text NOT NULL,\n  \"emailVerified\" bool NOT NULL,\n  \"id\" text NOT NULL,\n  \"image\" text,\n  \"name\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL DEFAULT (now()),\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"user\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"emailVerified\" bool NOT NULL,\n  \"id\" text NOT NULL,\n  \"image\" text,\n  \"name\" text NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"user\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"user\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user\""
+        ]
       }
     ]
   },
@@ -303,19 +366,26 @@
     "precheck": [
       {
         "description": "ensure table \"userPreferences\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"userPreferences\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userPreferences\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"userPreferences\"",
-        "sql": "CREATE TABLE \"public\".\"userPreferences\" (\n  \"allergies\" jsonb,\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"dietary\" text,\n  \"householdSize\" int4,\n  \"id\" text NOT NULL,\n  \"language\" text,\n  \"timeBudget\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"userPreferences\" (\n  \"allergies\" jsonb,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"dietary\" text,\n  \"householdSize\" int4,\n  \"id\" text NOT NULL,\n  \"language\" text,\n  \"timeBudget\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"userPreferences\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"userPreferences\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userPreferences\""
+        ]
       }
     ]
   },
@@ -335,19 +405,26 @@
     "precheck": [
       {
         "description": "ensure table \"verification\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"verification\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"verification\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create table \"verification\"",
-        "sql": "CREATE TABLE \"public\".\"verification\" (\n  \"createdAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"identifier\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL DEFAULT (now()),\n  \"value\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+        "sql": "CREATE TABLE \"public\".\"verification\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"identifier\" text NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"value\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
         "description": "verify table \"verification\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"verification\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"verification\""
+        ]
       }
     ]
   },
@@ -367,7 +444,12 @@
     "precheck": [
       {
         "description": "ensure constraint \"conversation_userId_recipeId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_userId_recipeId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "conversation_userId_recipeId_key",
+          "public",
+          "\"public\".\"conversation\""
+        ]
       }
     ],
     "execute": [
@@ -379,7 +461,12 @@
     "postcheck": [
       {
         "description": "verify constraint \"conversation_userId_recipeId_key\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_userId_recipeId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "conversation_userId_recipeId_key",
+          "public",
+          "\"public\".\"conversation\""
+        ]
       }
     ]
   },
@@ -399,7 +486,12 @@
     "precheck": [
       {
         "description": "ensure constraint \"ingredient_blsCode_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'ingredient_blsCode_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"ingredient\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ingredient_blsCode_key",
+          "public",
+          "\"public\".\"ingredient\""
+        ]
       }
     ],
     "execute": [
@@ -411,7 +503,12 @@
     "postcheck": [
       {
         "description": "verify constraint \"ingredient_blsCode_key\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'ingredient_blsCode_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"ingredient\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ingredient_blsCode_key",
+          "public",
+          "\"public\".\"ingredient\""
+        ]
       }
     ]
   },
@@ -431,7 +528,12 @@
     "precheck": [
       {
         "description": "ensure constraint \"session_token_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'session_token_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"session\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "session_token_key",
+          "public",
+          "\"public\".\"session\""
+        ]
       }
     ],
     "execute": [
@@ -443,7 +545,12 @@
     "postcheck": [
       {
         "description": "verify constraint \"session_token_key\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'session_token_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"session\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "session_token_key",
+          "public",
+          "\"public\".\"session\""
+        ]
       }
     ]
   },
@@ -463,7 +570,12 @@
     "precheck": [
       {
         "description": "ensure constraint \"user_email_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'user_email_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"user\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_email_key",
+          "public",
+          "\"public\".\"user\""
+        ]
       }
     ],
     "execute": [
@@ -475,7 +587,12 @@
     "postcheck": [
       {
         "description": "verify constraint \"user_email_key\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'user_email_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"user\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_email_key",
+          "public",
+          "\"public\".\"user\""
+        ]
       }
     ]
   },
@@ -495,7 +612,12 @@
     "precheck": [
       {
         "description": "ensure constraint \"userPreferences_userId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'userPreferences_userId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"userPreferences\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userPreferences_userId_key",
+          "public",
+          "\"public\".\"userPreferences\""
+        ]
       }
     ],
     "execute": [
@@ -507,7 +629,12 @@
     "postcheck": [
       {
         "description": "verify constraint \"userPreferences_userId_key\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'userPreferences_userId_key'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"userPreferences\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userPreferences_userId_key",
+          "public",
+          "\"public\".\"userPreferences\""
+        ]
       }
     ]
   },
@@ -527,7 +654,10 @@
     "precheck": [
       {
         "description": "ensure index \"account_userId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"account_userId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"account_userId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -539,7 +669,10 @@
     "postcheck": [
       {
         "description": "verify index \"account_userId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"account_userId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"account_userId_idx\""
+        ]
       }
     ]
   },
@@ -559,7 +692,10 @@
     "precheck": [
       {
         "description": "ensure index \"conversation_recipeId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"conversation_recipeId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"conversation_recipeId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -571,7 +707,10 @@
     "postcheck": [
       {
         "description": "verify index \"conversation_recipeId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"conversation_recipeId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"conversation_recipeId_idx\""
+        ]
       }
     ]
   },
@@ -591,7 +730,10 @@
     "precheck": [
       {
         "description": "ensure index \"conversation_userId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"conversation_userId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"conversation_userId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -603,7 +745,10 @@
     "postcheck": [
       {
         "description": "verify index \"conversation_userId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"conversation_userId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"conversation_userId_idx\""
+        ]
       }
     ]
   },
@@ -623,7 +768,10 @@
     "precheck": [
       {
         "description": "ensure index \"inventoryItem_userId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"inventoryItem_userId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventoryItem_userId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -635,7 +783,10 @@
     "postcheck": [
       {
         "description": "verify index \"inventoryItem_userId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"inventoryItem_userId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventoryItem_userId_idx\""
+        ]
       }
     ]
   },
@@ -655,7 +806,10 @@
     "precheck": [
       {
         "description": "ensure index \"message_conversationId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"message_conversationId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"message_conversationId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -667,7 +821,10 @@
     "postcheck": [
       {
         "description": "verify index \"message_conversationId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"message_conversationId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"message_conversationId_idx\""
+        ]
       }
     ]
   },
@@ -687,7 +844,10 @@
     "precheck": [
       {
         "description": "ensure index \"recipe_userId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"recipe_userId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipe_userId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -699,7 +859,10 @@
     "postcheck": [
       {
         "description": "verify index \"recipe_userId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"recipe_userId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipe_userId_idx\""
+        ]
       }
     ]
   },
@@ -719,7 +882,10 @@
     "precheck": [
       {
         "description": "ensure index \"recipeIngredient_recipeId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"recipeIngredient_recipeId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipeIngredient_recipeId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -731,7 +897,10 @@
     "postcheck": [
       {
         "description": "verify index \"recipeIngredient_recipeId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"recipeIngredient_recipeId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipeIngredient_recipeId_idx\""
+        ]
       }
     ]
   },
@@ -751,7 +920,10 @@
     "precheck": [
       {
         "description": "ensure index \"session_userId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"session_userId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"session_userId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -763,7 +935,10 @@
     "postcheck": [
       {
         "description": "verify index \"session_userId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"session_userId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"session_userId_idx\""
+        ]
       }
     ]
   },
@@ -783,7 +958,10 @@
     "precheck": [
       {
         "description": "ensure index \"userPreferences_userId_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"userPreferences_userId_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userPreferences_userId_idx\""
+        ]
       }
     ],
     "execute": [
@@ -795,7 +973,10 @@
     "postcheck": [
       {
         "description": "verify index \"userPreferences_userId_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"userPreferences_userId_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userPreferences_userId_idx\""
+        ]
       }
     ]
   },
@@ -815,7 +996,10 @@
     "precheck": [
       {
         "description": "ensure index \"verification_identifier_idx\" does not exist",
-        "sql": "SELECT to_regclass('\"public\".\"verification_identifier_idx\"') IS NULL"
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"verification_identifier_idx\""
+        ]
       }
     ],
     "execute": [
@@ -827,7 +1011,10 @@
     "postcheck": [
       {
         "description": "verify index \"verification_identifier_idx\" exists",
-        "sql": "SELECT to_regclass('\"public\".\"verification_identifier_idx\"') IS NOT NULL"
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"verification_identifier_idx\""
+        ]
       }
     ]
   },
@@ -847,7 +1034,12 @@
     "precheck": [
       {
         "description": "ensure FK \"account_userId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'account_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"account\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "account_userId_fkey",
+          "public",
+          "\"public\".\"account\""
+        ]
       }
     ],
     "execute": [
@@ -859,7 +1051,12 @@
     "postcheck": [
       {
         "description": "verify FK \"account_userId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'account_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"account\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "account_userId_fkey",
+          "public",
+          "\"public\".\"account\""
+        ]
       }
     ]
   },
@@ -879,7 +1076,12 @@
     "precheck": [
       {
         "description": "ensure FK \"conversation_userId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "conversation_userId_fkey",
+          "public",
+          "\"public\".\"conversation\""
+        ]
       }
     ],
     "execute": [
@@ -891,7 +1093,12 @@
     "postcheck": [
       {
         "description": "verify FK \"conversation_userId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "conversation_userId_fkey",
+          "public",
+          "\"public\".\"conversation\""
+        ]
       }
     ]
   },
@@ -911,7 +1118,12 @@
     "precheck": [
       {
         "description": "ensure FK \"conversation_recipeId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "conversation_recipeId_fkey",
+          "public",
+          "\"public\".\"conversation\""
+        ]
       }
     ],
     "execute": [
@@ -923,7 +1135,12 @@
     "postcheck": [
       {
         "description": "verify FK \"conversation_recipeId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'conversation_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"conversation\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "conversation_recipeId_fkey",
+          "public",
+          "\"public\".\"conversation\""
+        ]
       }
     ]
   },
@@ -943,7 +1160,12 @@
     "precheck": [
       {
         "description": "ensure FK \"inventoryItem_userId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'inventoryItem_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"inventoryItem\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventoryItem_userId_fkey",
+          "public",
+          "\"public\".\"inventoryItem\""
+        ]
       }
     ],
     "execute": [
@@ -955,7 +1177,12 @@
     "postcheck": [
       {
         "description": "verify FK \"inventoryItem_userId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'inventoryItem_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"inventoryItem\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventoryItem_userId_fkey",
+          "public",
+          "\"public\".\"inventoryItem\""
+        ]
       }
     ]
   },
@@ -975,7 +1202,12 @@
     "precheck": [
       {
         "description": "ensure FK \"message_conversationId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'message_conversationId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"message\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "message_conversationId_fkey",
+          "public",
+          "\"public\".\"message\""
+        ]
       }
     ],
     "execute": [
@@ -987,7 +1219,12 @@
     "postcheck": [
       {
         "description": "verify FK \"message_conversationId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'message_conversationId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"message\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "message_conversationId_fkey",
+          "public",
+          "\"public\".\"message\""
+        ]
       }
     ]
   },
@@ -1007,7 +1244,12 @@
     "precheck": [
       {
         "description": "ensure FK \"recipe_userId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipe_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipe\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipe_userId_fkey",
+          "public",
+          "\"public\".\"recipe\""
+        ]
       }
     ],
     "execute": [
@@ -1019,7 +1261,12 @@
     "postcheck": [
       {
         "description": "verify FK \"recipe_userId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipe_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipe\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipe_userId_fkey",
+          "public",
+          "\"public\".\"recipe\""
+        ]
       }
     ]
   },
@@ -1039,7 +1286,12 @@
     "precheck": [
       {
         "description": "ensure FK \"recipeIngredient_recipeId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipeIngredient_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipeIngredient\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipeIngredient_recipeId_fkey",
+          "public",
+          "\"public\".\"recipeIngredient\""
+        ]
       }
     ],
     "execute": [
@@ -1051,7 +1303,12 @@
     "postcheck": [
       {
         "description": "verify FK \"recipeIngredient_recipeId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'recipeIngredient_recipeId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"recipeIngredient\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipeIngredient_recipeId_fkey",
+          "public",
+          "\"public\".\"recipeIngredient\""
+        ]
       }
     ]
   },
@@ -1071,7 +1328,12 @@
     "precheck": [
       {
         "description": "ensure FK \"session_userId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'session_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"session\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "session_userId_fkey",
+          "public",
+          "\"public\".\"session\""
+        ]
       }
     ],
     "execute": [
@@ -1083,7 +1345,12 @@
     "postcheck": [
       {
         "description": "verify FK \"session_userId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'session_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"session\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "session_userId_fkey",
+          "public",
+          "\"public\".\"session\""
+        ]
       }
     ]
   },
@@ -1103,7 +1370,12 @@
     "precheck": [
       {
         "description": "ensure FK \"userPreferences_userId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'userPreferences_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"userPreferences\"')\n)"
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userPreferences_userId_fkey",
+          "public",
+          "\"public\".\"userPreferences\""
+        ]
       }
     ],
     "execute": [
@@ -1115,7 +1387,12 @@
     "postcheck": [
       {
         "description": "verify FK \"userPreferences_userId_fkey\" exists",
-        "sql": "SELECT EXISTS (\n  SELECT 1 FROM pg_constraint c\n  JOIN pg_namespace n ON c.connamespace = n.oid\n  WHERE c.conname = 'userPreferences_userId_fkey'\n  AND n.nspname = 'public'\n  AND c.conrelid = to_regclass('\"public\".\"userPreferences\"')\n)"
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userPreferences_userId_fkey",
+          "public",
+          "\"public\".\"userPreferences\""
+        ]
       }
     ]
   },

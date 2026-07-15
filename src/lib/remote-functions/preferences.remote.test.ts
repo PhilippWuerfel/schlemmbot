@@ -57,10 +57,10 @@ describe.skipIf(!hasDb)('setLanguage — persists and reconciles the cookie', ()
 	const userId = 'test-set-language-remote';
 
 	async function ensureUser(id: string) {
-		const existing = await db.orm.User.where((u: any) => u.id.eq(id)).first();
+		const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 		if (existing) return;
 		const now = new Date();
-		await db.orm.User.create({
+		await db.orm.public.User.create({
 			id,
 			name: id,
 			email: `${id}@test.local`,
@@ -86,6 +86,6 @@ describe.skipIf(!hasDb)('setLanguage — persists and reconciles the cookie', ()
 		expect(value).toBe('de');
 		expect(opts).toMatchObject({ path: '/', sameSite: 'lax' });
 
-		await db.orm.User.where((u: any) => u.id.eq(userId)).delete();
+		await db.orm.public.User.where((u: any) => u.id.eq(userId)).delete();
 	});
 });
