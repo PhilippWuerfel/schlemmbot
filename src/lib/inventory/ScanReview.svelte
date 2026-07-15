@@ -26,6 +26,10 @@
 		rows = rows.filter((r) => r.key !== key);
 	}
 
+	function update(updated: ReviewRow) {
+		rows = rows.map((row) => (row.key === updated.key ? updated : row));
+	}
+
 	async function addAll() {
 		error = null;
 		if (rows.some((row) => !isValidQuantity(row.quantity))) {
@@ -68,7 +72,7 @@
 			<p class="text-muted-foreground text-sm">{t('inventory_scan_hint')}</p>
 			<ul class="flex flex-col divide-y rounded-lg border">
 				{#each rows as row (row.key)}
-					<ScanReviewRow {row} onremove={() => remove(row.key)} />
+					<ScanReviewRow {row} onChange={update} onRemove={() => remove(row.key)} />
 				{/each}
 			</ul>
 			{#if hasLow}

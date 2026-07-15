@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
 	import { X } from '@lucide/svelte';
@@ -7,10 +8,8 @@
 	import { searchIngredients } from '$lib/remote-functions/ingredient.remote';
 	import type { ReviewRow } from './types';
 
-	// `row` is a reactive item from the parent's $state array; we mutate its fields in
-	// place (Svelte 5 deep proxies propagate it back) so "Add all" reads the edits.
-	type Props = { row: ReviewRow; onremove: () => void };
-	let { row, onremove }: Props = $props();
+	type Props = { row: ReviewRow; onChange: (row: ReviewRow) => void; onRemove: () => void };
+	let { row, onChange, onRemove }: Props = $props();
 
 	type Suggestion = { id: string; nameDe: string; nameEn: string; isRaw: boolean };
 
@@ -24,12 +23,18 @@
 
 	const nameOf = (s: Suggestion) => (i18n.locale === 'de' ? s.nameDe : s.nameEn);
 	const inputId = $derived(`scan-name-${row.key}`);
+	const quantityId = $derived(`scan-quantity-${row.key}`);
+	const unitId = $derived(`scan-unit-${row.key}`);
 	const listboxId = $derived(`scan-listbox-${row.key}`);
+
+	function update(patch: Partial<ReviewRow>) {
+		onChange({ ...row, ...patch });
+	}
 
 	// Same autocomplete path as SmartIngredientInput — the detected name is searched
 	// against the BLS table (pg_trgm) so a correction snaps to a canonical spelling.
 	function onNameInput(value: string) {
-		row.name = value;
+		update({ name: value });
 		activeIndex = -1;
 		clearTimeout(debounce);
 		const term = value.trim();
@@ -51,7 +56,7 @@
 	}
 
 	function pick(s: Suggestion) {
-		row.name = nameOf(s);
+		update({ name: nameOf(s) });
 		suggestions = [];
 		open = false;
 		activeIndex = -1;
@@ -76,7 +81,8 @@
 </script>
 
 <li class="flex flex-wrap items-start gap-2 p-3">
-	<div class="relative min-w-0 flex-1 basis-full sm:basis-48">
+	<div class="relative flex min-w-0 flex-1 basis-full flex-col gap-1 sm:basis-48">
+		<Label for={inputId}>{t('form_name')}</Label>
 		<Input
 			id={inputId}
 			role="combobox"
@@ -84,7 +90,6 @@
 			aria-controls={listboxId}
 			aria-autocomplete="list"
 			aria-activedescendant={open && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined}
-			aria-label={t('form_name')}
 			autocomplete="off"
 			value={row.name}
 			oninput={(e) => onNameInput(e.currentTarget.value)}
@@ -122,19 +127,23 @@
 		{/if}
 	</div>
 
-	<Input
-		class="w-20"
-		inputmode="decimal"
-		aria-label={t('form_quantity')}
-		placeholder={t('form_quantity')}
-		bind:value={row.quantity}
-	/>
-	<Input
-		class="w-20"
-		aria-label={t('form_unit')}
-		placeholder={t('form_unit')}
-		bind:value={row.unit}
-	/>
+	<div class="flex w-24 flex-col gap-1">
+		<Label for={quantityId}>{t('form_quantity')}</Label>
+		<Input
+			id={quantityId}
+			inputmode="decimal"
+			value={row.quantity}
+			oninput={(event) => update({ quantity: event.currentTarget.value })}
+		/>
+	</div>
+	<div class="flex w-24 flex-col gap-1">
+		<Label for={unitId}>{t('form_unit')}</Label>
+		<Input
+			id={unitId}
+			value={row.unit}
+			oninput={(event) => update({ unit: event.currentTarget.value })}
+		/>
+	</div>
 
 	{#if row.confidence === 'low'}
 		<Badge variant="outline" class="self-center text-muted-foreground">
@@ -148,7 +157,7 @@
 		size="icon"
 		class="size-11 self-center"
 		aria-label={t('inventory_scan_remove_aria', { name: row.name })}
-		onclick={onremove}
+		onclick={onRemove}
 	>
 		<X class="size-4" />
 	</Button>
