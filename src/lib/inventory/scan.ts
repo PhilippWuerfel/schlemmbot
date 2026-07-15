@@ -95,13 +95,13 @@ const CONFIDENCE_RANK: Record<Confidence, number> = { high: 0, medium: 1, low: 2
  * stays empty for the user (the model never weighs it). Low-confidence rows sort last
  * so the shakiest reads land at the bottom of the list.
  */
-export function buildReviewRows(items: DetectedItem[]): ReviewRow[] {
+export function buildReviewRows(items: DetectedItem[], countUnit: string): ReviewRow[] {
 	return items
 		.map((item, index) => ({
 			key: `${index}`,
 			name: item.name,
 			quantity: item.count != null ? String(item.count) : '',
-			unit: item.count != null ? 'Stück' : '',
+			unit: item.count != null ? countUnit : '',
 			confidence: item.confidence
 		}))
 		.sort((a, b) => CONFIDENCE_RANK[a.confidence] - CONFIDENCE_RANK[b.confidence]);
@@ -113,6 +113,11 @@ export function parseQuantity(raw: string): number | null {
 	if (!s) return null;
 	const n = Number(s.replace(',', '.'));
 	return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/** A blank quantity is intentional; any non-blank quantity must parse before saving. */
+export function isValidQuantity(raw: string): boolean {
+	return raw.trim() === '' || parseQuantity(raw) !== null;
 }
 
 /**

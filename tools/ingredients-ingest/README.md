@@ -92,8 +92,9 @@ Custom entries use the `CUSTOM-NNNNNN` code namespace (6 digits, starting from
    ```sh
    uv run ingest.py in/BLS_4_0_Daten_2025_DE.xlsx
    ```
-   This reads `out/ingredients-custom.json` and merges it with the BLS pool
-   into `out/ingredients.json`.
+   This revalidates custom names against the refreshed BLS pool, then merges
+   `out/ingredients-custom.json` into `out/ingredients.json`. A collision fails
+   rather than producing a seed with redundant entries.
 
 5. **Seed** — load into the database:
    ```sh

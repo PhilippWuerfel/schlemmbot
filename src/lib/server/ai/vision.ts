@@ -21,7 +21,7 @@ export async function extractIngredients(
 	locale: Locale,
 	mediaType = 'image/jpeg'
 ): Promise<DetectionResult> {
-	if (!hasApiKey) return mockDetectedIngredients();
+	if (!hasApiKey) return mockDetectedIngredients(locale);
 
 	const result = await generateText({
 		model: visionModel,

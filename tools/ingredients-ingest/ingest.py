@@ -95,6 +95,16 @@ def merge_with_custom(bls_items: list[dict], out_dir: Path) -> tuple[list[dict],
     if custom_path.is_file():
         custom_items = json.loads(custom_path.read_text(encoding="utf-8"))
 
+    # A BLS refresh can introduce a name that was valid when the custom artifact was
+    # generated. Recheck against this run's source before producing an invalid seed.
+    bls_names = {item["nameDe"].casefold() for item in bls_items}
+    for item in custom_items:
+        if item["nameDe"].casefold() in bls_names:
+            raise ValueError(
+                f"custom nameDe '{item['nameDe']}' now exists in BLS; "
+                "remove it from the custom entries and rerun custom_ingest.py"
+            )
+
     merged = bls_items + custom_items
     merged.sort(key=lambda it: it["nameDe"].casefold())
 
@@ -160,7 +170,11 @@ def main() -> int:
     bls_path = out_dir / "ingredients-bls.json"
     bls_path.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    merged, custom_count = merge_with_custom(items, out_dir)
+    try:
+        merged, custom_count = merge_with_custom(items, out_dir)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
 
     print(f"read       {total} data rows")
     print(f"dropped    {dropped_dish} dish-like, {dropped_cooked} cooked-marked")

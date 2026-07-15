@@ -7,6 +7,7 @@ import {
 	buildReviewRows,
 	downscaleImage,
 	fitImageDimensions,
+	isValidQuantity,
 	MAX_IMAGE_BYTES,
 	parseQuantity,
 	toInventoryItems
@@ -112,12 +113,12 @@ describe('downscaleImage — bounded browser upload', () => {
 });
 
 describe('buildReviewRows — candidates become editable rows', () => {
-	const rows = buildReviewRows(detected);
+	const rows = buildReviewRows(detected, 'pieces');
 
 	test('a discrete count pre-fills quantity + countable unit', () => {
 		const eggs = rows.find((r) => r.name === 'Eier')!;
 		expect(eggs.quantity).toBe('6');
-		expect(eggs.unit).toBe('Stück');
+		expect(eggs.unit).toBe('pieces');
 	});
 
 	test('loose food (no count) gets an empty quantity', () => {
@@ -139,6 +140,16 @@ describe('parseQuantity — de-DE comma + guards', () => {
 		expect(parseQuantity('')).toBeNull();
 		expect(parseQuantity('abc')).toBeNull();
 		expect(parseQuantity('-3')).toBeNull();
+	});
+});
+
+describe('isValidQuantity — blank or a nonnegative number', () => {
+	test('allows blank and valid decimal input but rejects invalid nonempty input', () => {
+		expect(isValidQuantity('')).toBe(true);
+		expect(isValidQuantity('  ')).toBe(true);
+		expect(isValidQuantity('1,5')).toBe(true);
+		expect(isValidQuantity('abc')).toBe(false);
+		expect(isValidQuantity('-3')).toBe(false);
 	});
 });
 

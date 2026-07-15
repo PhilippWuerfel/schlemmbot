@@ -19,17 +19,22 @@ const { buildVisionUser } = await import('./prompt');
 const { detectedIngredientSchema, detectedIngredientsSchema } = await import('./schema');
 
 describe('vision mock fallback — agent-mode contract', () => {
-	test('mockDetectedIngredients returns flagged items that satisfy the schema', () => {
-		const result = mockDetectedIngredients();
-		expect(result.mock).toBe(true);
-		expect(result.items.length).toBeGreaterThan(0);
-		expect(detectedIngredientsSchema.safeParse({ items: result.items }).success).toBe(true);
+	test('mockDetectedIngredients returns localized, schema-valid flagged items', () => {
+		for (const [locale, expectedFirstName] of [
+			['de', 'Vollmilch'],
+			['en', 'Whole milk']
+		] as const) {
+			const result = mockDetectedIngredients(locale);
+			expect(result.mock).toBe(true);
+			expect(result.items[0]?.name).toBe(expectedFirstName);
+			expect(detectedIngredientsSchema.safeParse({ items: result.items }).success).toBe(true);
+		}
 	});
 
-	test('with no API key, extractIngredients ignores the image and returns the mock list', async () => {
-		const result = await extractIngredients(new Uint8Array([0xff, 0xd8, 0xff]), 'de');
-		expect(result.mock).toBe(true);
-		expect(result.items.length).toBeGreaterThan(0);
+	test('with no API key, extractIngredients returns mock candidates in the requested locale', async () => {
+		const image = new Uint8Array([0xff, 0xd8, 0xff]);
+		expect((await extractIngredients(image, 'de')).items[0]?.name).toBe('Vollmilch');
+		expect((await extractIngredients(image, 'en')).items[0]?.name).toBe('Whole milk');
 	});
 });
 

@@ -18,7 +18,8 @@ All model access lives behind `src/lib/server/ai/` (server-only — never import
 - `chat.ts` — the per-recipe chat (`streamText`) and its byte-stable, cacheable recipe-context
   prefix; mock canned stream.
 - `vision.ts` — the fridge-photo scan: `extractIngredients(image, locale)` (non-streaming
-  `generateText` + `Output.object` + Zod); names-only output; mock canned list.
+  `generateText` + `Output.object` + Zod); localized candidate names, optional discrete
+  counts, and confidence; mock canned list.
 - `schema.ts` — the Zod schema: single source of truth for structured output *and* validation.
 - `prompt.ts` — composable prompt **snippets**: static SYSTEM snippets (`buildSystem()`,
   frozen prefix + PHD grounding) and per-request USER snippets (`buildUser(ctx)`). Add/remove
@@ -36,10 +37,10 @@ function — see the vision sub-section.
 ## Vision (fridge-photo scan)
 
 The third model surface (ADR [`0011-fridge-photo-ingredient-scan.md`](../decisions/0011-fridge-photo-ingredient-scan.md)).
-A photo is scanned into candidate item *names* the user confirms; it never writes inventory.
+A photo is scanned into structured candidates the user confirms; it never writes inventory.
 
-- **Names only; the user owns quantity.** The model returns names (+ an optional discrete
-  `count` for clearly countable units) and never estimates the weight of loose food. The
+- **The user owns quantity.** The model returns localized names, optional discrete `count`s
+  for clearly countable units, and confidence; it never estimates loose-food weight. The
   confirm screen is the only write path, through the owner-scoped `addInventoryItems` command.
 - **The image is transient.** Upload via `multipart/form-data` to the `inventory/scan` endpoint;
   the bytes are held only for the model call and are **never written to disk or the DB**. The
@@ -63,10 +64,10 @@ A photo is scanned into candidate item *names* the user confirms; it never write
   trusts; treat a parse failure as an error. Never persist unvalidated drafts. For streaming
   generation, persist only the **final** validated object — mid-stream partials are display-only.
 - **Stay behind the server boundary.** Every AI surface — a remote function **or** a streaming
-  `+server.ts` endpoint — uses the same guardrails: validate → `requireUser()` → owner-scoped
-  models → AI service → owner-scoped write. Map a provider failure to a clean `503`; do not leak
-  provider internals. Non-streaming mutations stay on remote functions; only streaming needs an
-  endpoint.
+  `+server.ts` endpoint — validates and resolves `requireUser()` before calling AI services.
+  Any persistence remains in an owner-scoped model or command after validation. Map a provider
+  failure to a clean `503`; do not leak provider internals. Non-streaming mutations stay on
+  remote functions; only streaming or binary input needs an endpoint.
 - **Never auto-mutate from the model.** The chat only answers and suggests changes in prose;
   recipe writes happen only through the manual edit form (validated, owner-scoped commands). The
   chat has no edit tool.

@@ -22,7 +22,7 @@ Build a web application that translates Planetary Health Diet (PHD) science into
 - Use Better Auth (`better-auth`) in server code; persist users/sessions via a custom Prisma Next adapter (see ADR 0004).
 - Use TypeScript, Svelte 5 runes, shadcn-svelte, and `bun` / `bunx` only. Refactor legacy Svelte when touching a file. See `docs/agent-rules/svelte.md`.
 - Update docs and ADRs in the same change when contracts or architectural choices change.
-- Keep docs and skills multi-agent compatible (OpenCode, Codex, Cursor, Claude); run `bun run docs:check` after editing docs, skills, or agent entrypoints. See `docs/agent-rules/multi-agent-compatibility.md`.
+- Keep docs and skills multi-agent compatible (OpenCode, Codex, Pi, Cursor, Claude); run `bun run docs:check` after editing docs, skills, or agent entrypoints. See `docs/agent-rules/multi-agent-compatibility.md`.
 
 ## Don't
 

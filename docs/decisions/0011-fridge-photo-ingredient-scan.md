@@ -42,11 +42,11 @@ populate inventory, not a replacement. `SmartIngredientInput` stays the primary 
 its behavior untouched; the scan only adds an entry point that funnels its candidates into
 the same confirm-and-save step. A user who never opens the camera sees no change.
 
-**Reuse the existing ingredient pipeline; add only name candidates.** The vision step's
-sole output is a list of food *names* (in the user's locale). Those names flow through the
-*same* `parse → searchIngredients (pg_trgm) → SmartIngredientInput` path that typed input
-uses today (ADR 0008). No new matching, ranking, or storage logic — the scan simply
-front-loads the field the user would otherwise type. `InventoryItem` is unchanged
+**Reuse the existing ingredient pipeline; add structured candidates.** The vision step
+returns localized food *names*, optional discrete `count`s, and confidence. Names use the
+same `searchIngredients` (pg_trgm) autocomplete path as typed input (ADR 0008); a count only
+pre-fills a localized countable unit, while loose-food quantities remain empty for the user.
+No new matching, ranking, or storage logic is introduced. `InventoryItem` is unchanged
 (free-text `name`, nullable `quantity`/`unit`), so there is **no schema change**.
 
 **Model: Claude Haiku 4.5, provider-agnostic.** `provider.ts` gains a third export
@@ -60,7 +60,7 @@ field accuracy warrants it.
 **Uploads go to a `+server.ts` endpoint; the image is processed in memory and discarded.**
 The photo is sent as `multipart/form-data` to `inventory/scan/+server.ts` (binary input
 belongs on an endpoint, not a remote-function `command`), upheld by the same guardrails as
-the other AI surfaces (`validate → requireUser() → AI service → owner-scoped write`). The
+the other AI surfaces (`validate → requireUser() → AI service → return candidates`). The
 image is **never written to disk or the database** — it is held only for the duration of
 the model call and dropped. This is the privacy-minimizing default for home photos: with
 nothing stored, there is nothing to leak, export, or retain. The client downscales to
@@ -74,11 +74,9 @@ framing, and the endpoint independently enforces the 2 MiB image cap and MIME al
 validates the response, exactly as `schema.ts` does for recipes. Raw model output is never
 trusted; a parse failure is an error, not a partial save.
 
-**Quantities are user-owned.** The prompt instructs the model to read a *printed* weight
-or count when legible and to give a discrete count only when units are clearly countable —
-and to **never** estimate the weight of loose or partially-used food. Anything it cannot
-read with confidence comes back with an empty quantity for the user to fill. The confirm
-screen is where quantity is set, every time.
+**Quantities are user-owned.** The model may give a discrete count only when units are
+clearly countable and must **never** estimate loose or partially-used food. Counts prefill a
+countable unit; anything else stays empty for the user to set on the confirm screen.
 
 **Mock fallback keeps agent mode offline.** With no `ANTHROPIC_API_KEY`, the vision
 service returns a small canned item list flagged `mock: true` (the image is accepted and
@@ -103,10 +101,11 @@ the BLS column the autocomplete searches.
 - Validate model output with the same Zod schema the UI consumes; never persist unvalidated
   output.
 - No key → canned items flagged `mock: true`; the full flow runs offline.
-- Names are the model's job; quantity is the user's. The model may read a printed
-  weight/count but never estimates loose-food weight.
+- Names are the model's job; quantity is the user's. The model may return only a
+  clearly countable discrete count and never estimates loose-food weight.
 - The vision endpoint uses the standard AI server boundary: `validate → requireUser() → AI
-  service → owner-scoped write`; a provider failure maps to a clean `503`.
+  service → return candidates`; the subsequent `addInventoryItems` command validates and
+  performs the owner-scoped write. A provider failure maps to a clean `503`.
 
 ## Consequences
 

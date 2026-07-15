@@ -5,7 +5,7 @@
 	import { useI18n } from '$lib/i18n/context.svelte';
 	import { addInventoryItems } from '$lib/remote-functions/inventory.remote';
 	import ScanReviewRow from './ScanReviewRow.svelte';
-	import { buildReviewRows, toInventoryItems } from './scan';
+	import { buildReviewRows, isValidQuantity, toInventoryItems } from './scan';
 	import type { ReviewRow, ScanResult } from './types';
 
 	type Props = { result: ScanResult; onclose: () => void; ondone: () => void };
@@ -15,7 +15,7 @@
 
 	// Seed editable rows once from the candidates; the parent remounts via {#key} per scan.
 	// svelte-ignore state_referenced_locally
-	let rows = $state<ReviewRow[]>(buildReviewRows(result.items));
+	let rows = $state<ReviewRow[]>(buildReviewRows(result.items, t('inventory_scan_count_unit')));
 
 	let saving = $state(false);
 	let error = $state<string | null>(null);
@@ -28,6 +28,11 @@
 
 	async function addAll() {
 		error = null;
+		if (rows.some((row) => !isValidQuantity(row.quantity))) {
+			error = t('form_quantity_nan');
+			return;
+		}
+
 		const items = toInventoryItems(rows);
 
 		if (items.length === 0) {
@@ -76,8 +81,8 @@
 		{/if}
 
 		<div class="flex justify-end gap-2">
-			<Button type="button" variant="ghost" onclick={onclose}>{t('common_cancel')}</Button>
-			<Button type="button" disabled={saving || rows.length === 0} onclick={addAll}>
+			<Button type="button" variant="ghost" class="h-11" onclick={onclose}>{t('common_cancel')}</Button>
+			<Button type="button" class="h-11" disabled={saving || rows.length === 0} onclick={addAll}>
 				{saving ? t('inventory_scan_adding') : t('inventory_scan_add_all')}
 			</Button>
 		</div>
