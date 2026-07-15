@@ -104,6 +104,8 @@ curl https://${APP_DOMAIN}/healthz      # App responding
 
 Log in at `https://${APP_DOMAIN}` with the demo account (or register a new one).
 
+Configure and verify production error alerts using [Sentry error monitoring](./sentry.md).
+
 ## 7. Rollback
 
 Redeploy a prior tag:

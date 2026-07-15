@@ -1,3 +1,5 @@
+import { sequence } from '@sveltejs/kit/hooks';
+import * as Sentry from '@sentry/sveltekit';
 import type { Handle } from '@sveltejs/kit';
 import { auth } from '$lib/server/auth';
 import { svelteKitHandler } from "better-auth/svelte-kit";
@@ -5,7 +7,7 @@ import { building } from "$app/environment";
 import { isLocale, resolveLocale } from '$lib/i18n/locales';
 import { LOCALE_COOKIE } from '$lib/i18n/cookie';
 
-export const handle: Handle = async ({ event, resolve }) => {
+const appHandle: Handle = async ({ event, resolve }) => {
 
 	const session = await auth.api.getSession({
 		headers: event.request.headers
@@ -39,3 +41,6 @@ export const handle: Handle = async ({ event, resolve }) => {
     // set locals before svelteKitHandler — it calls resolve() internally
 	return svelteKitHandler({ event, resolve: resolveWithLang, auth, building });
 };
+
+export const handle = sequence(Sentry.sentryHandle(), appHandle);
+export const handleError = Sentry.handleErrorWithSentry();
