@@ -62,10 +62,10 @@
 			title: title.trim(),
 			summary: summary.trim() || null,
 			servings: servings === null ? Number.NaN : Number(servings),
-			prepMinutes: prepMinutes === null ? null : Number(prepMinutes),
+			prepMinutes: prepMinutes == null ? null : Number(prepMinutes),
 			ingredients: ingredients.map((i) => ({
 					name: i.name.trim(),
-					amount: i.amount === null ? null : Number(i.amount),
+					amount: i.amount == null ? null : Number(i.amount),
 					unit: i.unit.trim() || null
 				})),
 			steps: steps.map((s) => s.trim())

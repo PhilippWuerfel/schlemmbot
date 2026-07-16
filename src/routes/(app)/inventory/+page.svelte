@@ -28,6 +28,7 @@
 	const formatQty = (item: InventoryItemDto) => formatQuantity(item.quantity, item.unit);
 
 	async function onDelete(id: string) {
+		if (deletingId !== null) return;
 		deletingId = id;
 		deleteError = null;
 		try {
@@ -151,7 +152,7 @@
 						<Button
 							variant="ghost"
 							size="icon"
-							disabled={deletingId === item.id}
+							disabled={deletingId !== null}
 							aria-label={t('inventory_delete_aria', { name: item.name })}
 							onclick={() => onDelete(item.id)}
 						>

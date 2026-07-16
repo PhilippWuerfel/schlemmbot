@@ -65,7 +65,7 @@
 		const parsed = preferencesInput.safeParse({
 			dietary: dietary === '' ? null : dietary,
 			timeBudget: timeBudget === '' ? null : timeBudget,
-			householdSize: householdSize === null ? null : Number(householdSize),
+			householdSize: householdSize == null ? null : Number(householdSize),
 			allergies
 		});
 		if (!parsed.success) {
