@@ -8,6 +8,11 @@ import type { RecipeStream } from '$lib/server/ai/types';
 import * as inventory from '$lib/server/models/inventory';
 import * as recipe from '$lib/server/models/recipe';
 import * as preferences from '$lib/server/models/userPreferences';
+import {
+	generationPartialEvent,
+	type GenerationStreamEvent
+} from '$lib/stream-events';
+import { reportUnexpectedError } from '$lib/server/monitoring';
 
 /**
  * Streaming recipe generation. The streaming sibling of the old `generateRecipes`
@@ -41,20 +46,23 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	let stream: RecipeStream;
 	try {
 		stream = ai.streamRecipes({ input, prefs, inventory: items, locale });
-	} catch {
+	} catch (cause) {
+		reportUnexpectedError(cause);
 		error(503, 'Recipe generation is temporarily unavailable. Please try again.');
 	}
 
-	return ndjsonResponse(async (send) => {
+	return ndjsonResponse<GenerationStreamEvent>(async (send) => {
 		try {
 			for await (const partial of stream.partialObjectStream) {
-				send({ type: 'partial', recipes: partial?.recipes ?? [] });
+				if (partial.recipes === undefined) continue;
+				send(generationPartialEvent.parse({ type: 'partial', recipes: partial.recipes }));
 			}
-			const drafts = await stream.recipes;
+			const [drafts] = await Promise.all([stream.recipes, stream.completion]);
 			const created = await recipe.createAiRecipesForUser(userId, drafts);
 			send({ type: 'done', recipes: created, mock: stream.mock });
-		} catch {
+		} catch (cause) {
 			// Mid-stream failure: nothing was persisted (persistence is the last step).
+			reportUnexpectedError(cause);
 			send({ type: 'error', message: 'Recipe generation failed. Please try again.' });
 		}
 	});

@@ -96,11 +96,11 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		const created = await prefs.upsertForUser(fresh, { allergies: [] });
 		expect(created.language).toBeNull();
 
-		// A wrong-shape value in the column degrades to null on read, not a throw.
+		// A wrong-shape non-null value is not equivalent to an unset language.
 		await db.orm.public.UserPreferences.where((p: any) => p.userId.eq(id)).update({
 			language: 'fr' as any
 		});
-		expect((await prefs.getForUser(id))?.language).toBeNull();
+		await expect(prefs.getForUser(id)).rejects.toThrow();
 	});
 
 	test('setLanguageForUser updates only language, preserving the other fields', async () => {
@@ -147,12 +147,12 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		expect(readA?.dietary).toBe('vegan');
 	});
 
-	test('getForUser degrades wrong-shaped Json/enum columns instead of throwing', async () => {
+	test('getForUser rejects wrong-shaped non-null persisted values', async () => {
 		const id = await owner('degrade');
 
 		// Write values that bypass the input schema, simulating legacy/wrong-shape
 		// data: a dietary outside the enum, and allergies as a (valid JSON) object
-		// rather than a string[]. Both must degrade, not 500 the load.
+		// rather than a string[]. Neither is equivalent to an absent preference.
 		await db.orm.public.UserPreferences.create({
 			id: crypto.randomUUID(),
 			userId: id,
@@ -162,8 +162,6 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 			timeBudget: null
 		});
 
-		const read = await prefs.getForUser(id);
-		expect(read?.dietary).toBeNull(); // enum .catch(null)
-		expect(read?.allergies).toEqual([]); // array .catch([])
+		await expect(prefs.getForUser(id)).rejects.toThrow();
 	});
 });

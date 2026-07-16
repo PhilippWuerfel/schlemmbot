@@ -9,7 +9,7 @@ import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const preferences = await getForUser(locals.user!.id);
-	return { preferences, emailVerified: locals.user!.emailVerified ?? true };
+	return { preferences, emailVerified: locals.user!.emailVerified ?? false };
 };
 
 // The (app) layout guard runs on page loads, not before form actions, so each

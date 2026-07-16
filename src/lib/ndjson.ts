@@ -3,34 +3,41 @@
 // framing parse and the not-OK error extraction live in one place. Client-safe — only
 // web APIs (ReadableStream, TextDecoder), no server imports.
 
-/** Yield one parsed JSON event per line as the response body streams in. */
-export async function* readNdjson(body: ReadableStream<Uint8Array>): AsyncGenerator<any> {
+import type { z } from 'zod';
+
+export class UserVisibleError extends Error {}
+
+/** Yield validated events immediately while requiring one terminal outcome. */
+export async function* readNdjson<Event extends { type: string }>(
+	body: ReadableStream<Uint8Array>,
+	schema: z.ZodType<Event>
+): AsyncGenerator<Event> {
 	const reader = body.getReader();
 	const decoder = new TextDecoder();
 	let buffer = '';
-	let done = false;
-	while (!done) {
+	let terminal = false;
+
+	function parse(line: string): Event {
+		const event = schema.parse(JSON.parse(line));
+		if (terminal) throw new Error('Received an event after the stream terminated');
+		if (event.type === 'done' || event.type === 'error') terminal = true;
+		return event;
+	}
+
+	while (true) {
 		const chunk = await reader.read();
-		done = chunk.done;
-		buffer += decoder.decode(chunk.value, { stream: !done });
+		if (chunk.done) break;
+		buffer += decoder.decode(chunk.value, { stream: true });
 		let nl: number;
 		while ((nl = buffer.indexOf('\n')) !== -1) {
 			const line = buffer.slice(0, nl).trim();
 			buffer = buffer.slice(nl + 1);
-			if (line) yield JSON.parse(line);
+			if (line) yield parse(line);
 		}
 	}
-}
 
-/**
- * Pull a server-supplied `{ message }` out of a non-OK response body, or return null
- * when the body isn't that JSON shape — the caller supplies its own localized default.
- */
-export async function errorMessage(res: Response): Promise<string | null> {
-	try {
-		const data = await res.json();
-		return typeof data?.message === 'string' ? data.message : null;
-	} catch {
-		return null;
-	}
+	buffer += decoder.decode();
+	const finalLine = buffer.trim();
+	if (finalLine) yield parse(finalLine);
+	if (!terminal) throw new Error('Stream ended without a terminal event');
 }

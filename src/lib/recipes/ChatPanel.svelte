@@ -4,8 +4,9 @@
 	import { Loader2, Send } from '@lucide/svelte';
 	import { CHAT_MESSAGE_MAX } from '$lib/schemas/chat';
 	import { useI18n } from '$lib/i18n/context.svelte';
-	import { readNdjson, errorMessage } from '$lib/ndjson';
+	import { readNdjson, UserVisibleError } from '$lib/ndjson';
 	import type { ChatMessageDto } from '$lib/recipes/types';
+	import { chatStreamEvent } from '$lib/stream-events';
 
 	let {
 		recipeId,
@@ -30,8 +31,9 @@
 		input = '';
 		errorMsg = null;
 		streamingText = '';
+		const optimisticId = `local-${crypto.randomUUID()}`;
 		// Optimistically show the user's turn (id is local-only until reload).
-		messages = [...messages, { id: `local-${messages.length}`, role: 'user', content: message }];
+		messages = [...messages, { id: optimisticId, role: 'user', content: message }];
 		sending = true;
 		try {
 			const res = await fetch(`/recipes/${recipeId}/chat`, {
@@ -40,10 +42,10 @@
 				body: JSON.stringify({ message })
 			});
 			if (!res.ok || !res.body) {
-				throw new Error((await errorMessage(res)) ?? t('chat_error'));
+				throw new UserVisibleError(t('chat_error'));
 			}
 
-			for await (const event of readNdjson(res.body)) {
+			for await (const event of readNdjson(res.body, chatStreamEvent)) {
 				if (event.type === 'text') {
 					streamingText += event.delta;
 				} else if (event.type === 'done') {
@@ -55,12 +57,13 @@
 					}
 					streamingText = '';
 				} else if (event.type === 'error') {
-					throw new Error(event.message || t('chat_error_failed'));
+					throw new UserVisibleError(t('chat_error_failed'));
 				}
 			}
 		} catch (e) {
-			errorMsg = (e instanceof Error && e.message) || t('chat_error_failed');
+			errorMsg = e instanceof UserVisibleError ? e.message : t('chat_error_failed');
 			streamingText = '';
+			messages = messages.filter((item) => item.id !== optimisticId);
 		} finally {
 			sending = false;
 		}

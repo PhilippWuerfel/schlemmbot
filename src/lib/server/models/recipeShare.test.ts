@@ -53,4 +53,19 @@ describe.skipIf(!hasDb)('recipe share model', () => {
 		expect(await share.getSharedRecipe(token!)).toBeNull();
 		expect(await recipe.getRecipeForUser(visitor, importedId!)).not.toBeNull();
 	});
+
+	test('rejects malformed shared steps and imports no partial copy', async () => {
+		const owner = 'test-share-malformed-owner';
+		const visitor = 'test-share-malformed-visitor';
+		await ensureUser(owner); await ensureUser(visitor);
+		const [source] = await recipe.createAiRecipesForUser(owner, [draft]);
+		const token = await share.getOrCreateForUser(owner, source.id);
+		await db.orm.public.Recipe.where({ id: source.id, userId: owner }).update({
+			steps: { unexpected: 'shape' }
+		});
+
+		await expect(share.getSharedRecipe(token!)).rejects.toThrow();
+		await expect(share.importSharedRecipeForUser(visitor, token!)).rejects.toThrow();
+		expect(await db.orm.public.Recipe.where({ userId: visitor }).all()).toHaveLength(0);
+	});
 });

@@ -6,6 +6,6 @@ export const load: LayoutServerLoad = ({ locals }) => {
 	if (!locals.user) throw redirect(303, '/login');
 	return {
 		user: { id: locals.user.id, name: locals.user.name, email: locals.user.email },
-		emailVerified: locals.user.emailVerified ?? true
+		emailVerified: locals.user.emailVerified ?? false
 	};
 };

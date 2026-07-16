@@ -9,6 +9,8 @@ recipe management — see
 and maintainability; the chat now suggests changes in prose and recipes are changed only
 through the manual edit form. The original decisions below stand; the 2026-06-08 sections
 are marked *(2026-06-08)*.
+**Revised 2026-07-16:** generation and chat now use validated terminal stream events; chat
+persists a completed exchange atomically.
 
 ## Context
 
@@ -68,6 +70,13 @@ persisted). We do not trust raw model output. For streaming generation, only the
 validated object is persisted (mid-stream partials are display-only). A provider failure surfaces
 as a clean `503` — provider internals never leak to the client.
 
+**Streaming success is explicit and terminal.** Generation and chat NDJSON events are validated
+against shared client-safe Zod discriminated unions. Progressive events remain display-only and are
+yielded immediately. Success requires exactly one `done`; malformed events, events after a terminal
+event, and EOF without `done` or `error` are failures. Clients commit new completed state only after
+`done` and remove failed optimistic chat state. A failed live provider request is never replaced by
+mock output.
+
 **The prompt is composable, and PHD is default guidance — not a hard rule.** The prompt is
 assembled from named, optional **snippets** (`prompt.ts`) split across two layers: static
 SYSTEM snippets (role + the PHD reference) that keep `buildSystem()` byte-stable/cacheable,
@@ -87,8 +96,9 @@ replaces the ingredient set; delete cascades to `RecipeIngredient` via the exist
 
 **Per-recipe chat is persisted *(2026-06-08)*.** A `Conversation` (owner-scoped to `userId` +
 `recipeId`) holds `Message` rows (`role`, `content`). Both cascade-delete from `User` *and* the
-`Recipe`, joining the account-deletion cascade (ADR 0005-era work). The chat endpoint persists the
-user message, streams the assistant reply, and persists it on completion. Cost is bounded by
+`Recipe`, joining the account-deletion cascade (ADR 0005-era work). The chat endpoint streams the
+assistant reply, validates successful non-empty completion, then persists the user and assistant
+messages in one transaction before emitting `done`. Cost is bounded by
 `maxOutputTokens`, a windowed history (only the last N turns are sent), and Zod input caps.
 
 **Chat-driven edits were removed *(2026-06-09)*.** An earlier iteration (2026-06-08) routed
@@ -123,6 +133,10 @@ editing. *(Now in scope as of 2026-06-08, previously excluded: recipe management
   `mock: true` where surfaced.
 - Validate model output with the same Zod schema the UI consumes; never persist unvalidated
   drafts. For streaming generation, persist only the final validated object.
+- A stream succeeds only with one validated terminal `done`; EOF, malformed events, unacceptable
+  provider finish states, and persistence failures cannot commit completed client state.
+- Persist each completed chat exchange atomically, and never recover a failed live provider request
+  with mock output.
 - Every AI surface lives behind the same server boundary — a remote function **or** a streaming
   `+server.ts` endpoint — with identical guardrails: validate → `requireUser()` → owner-scoped
   models → AI service → owner-scoped write; a provider error maps to `503`.

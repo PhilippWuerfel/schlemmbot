@@ -63,6 +63,10 @@ A photo is scanned into structured candidates the user confirms; it never writes
 - **Validate model output.** Parse every model response with the same Zod schema the UI
   trusts; treat a parse failure as an error. Never persist unvalidated drafts. For streaming
   generation, persist only the **final** validated object — mid-stream partials are display-only.
+- **Require terminal stream success.** Generation and chat use shared client-safe Zod event schemas.
+  Progressive events remain immediate and provisional; success requires exactly one `done`. Reject
+  malformed or unknown events, duplicate/post-terminal events, and EOF without `done` or `error`.
+  Commit completed client state only after `done`, and remove failed optimistic chat state.
 - **Stay behind the server boundary.** Every AI surface — a remote function **or** a streaming
   `+server.ts` endpoint — validates and resolves `requireUser()` before calling AI services.
   Any persistence remains in an owner-scoped model or command after validation. Map a provider
@@ -71,6 +75,13 @@ A photo is scanned into structured candidates the user confirms; it never writes
 - **Never auto-mutate from the model.** The chat only answers and suggests changes in prose;
   recipe writes happen only through the manual edit form (validated, owner-scoped commands). The
   chat has no edit tool.
+- **Persist chat turns atomically.** Require a successful provider finish and non-empty assistant
+  text, then insert the user and assistant messages in one transaction. Emit `done` only after the
+  transaction commits. A failed live provider request remains a failure and never switches to mock.
+- **Report caught unexpected failures.** When an AI endpoint catches a provider, structured-output,
+  persistence, or programming exception to sanitize the client response, capture the original
+  exception once with Sentry. Do not capture expected validation/auth/not-found/rate-limit paths and
+  never attach prompts, messages, recipes, images, request data, or user-identifying context.
 - **Bound chat cost.** The chat runs the cheaper `chatModel` with `maxOutputTokens`, a windowed
   history (only the last N turns sent), Zod input caps, and a byte-stable cacheable recipe prefix.
 - **Keep the system prefix byte-stable.** `buildSystem()` must not interpolate anything

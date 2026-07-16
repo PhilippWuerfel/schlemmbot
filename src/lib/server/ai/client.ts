@@ -4,6 +4,7 @@ import { mockRecipeStream } from './mock';
 import { hasApiKey, recipeModel } from './provider';
 import { recipeDraftsSchema } from './schema';
 import type { GenerateContext, RecipeStream } from './types';
+import { assertSuccessfulFinish } from './completion';
 
 /**
  * Turn inventory + preferences + intent into validated recipe drafts, streamed.
@@ -30,6 +31,9 @@ export function streamRecipes(ctx: GenerateContext): RecipeStream {
 	return {
 		partialObjectStream: result.partialOutputStream,
 		recipes: Promise.resolve(result.output).then((object) => object.recipes),
+		completion: Promise.resolve(result.finishReason).then((reason) => {
+			assertSuccessfulFinish(reason, 'Recipe generation');
+		}),
 		mock: false
 	};
 }

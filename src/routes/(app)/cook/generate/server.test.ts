@@ -11,6 +11,8 @@
 
 import { describe, test, expect, afterAll, mock } from 'bun:test';
 import { mockRecipeStream } from '../../../../lib/server/ai/mock';
+import { readNdjson } from '../../../../lib/ndjson';
+import { generationStreamEvent } from '../../../../lib/stream-events';
 
 // Shared-global locals (see preferences.remote.test.ts) — requireUser caches
 // getRequestEvent from the first loader, so per-file closures don't reach it.
@@ -20,6 +22,7 @@ const setLocals = (user: unknown) => ((globalThis as any).__testLocals = { user 
 let streamImpl: (ctx: any) => any = () => {
 	throw new Error('provider down');
 };
+const capturedErrors: unknown[] = [];
 
 mock.module('$app/server', () => ({
 	getRequestEvent: () => ({ locals: (globalThis as any).__testLocals ?? { user: null } })
@@ -27,6 +30,9 @@ mock.module('$app/server', () => ({
 
 mock.module('$lib/server/ai/client', () => ({
 	streamRecipes: (ctx: any) => streamImpl(ctx)
+}));
+mock.module('$lib/server/monitoring', () => ({
+	reportUnexpectedError: (error: unknown) => capturedErrors.push(error)
 }));
 
 const hasDb = Boolean(process.env['DATABASE_URL']);
@@ -43,12 +49,8 @@ const makeRequest = (body: unknown) =>
 // The endpoint reads locals.locale (the AI-output locale fallback) after auth.
 const locals = { locale: 'en' as const };
 
-async function drain(res: Response): Promise<any[]> {
-	const text = await res.text();
-	return text
-		.split('\n')
-		.filter((l) => l.trim() !== '')
-		.map((l) => JSON.parse(l));
+async function drain(res: Response) {
+	return Array.fromAsync(readNdjson(res.body!, generationStreamEvent));
 }
 
 describe('cook generate endpoint — auth enforcement', () => {
@@ -70,8 +72,10 @@ describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 	});
 
 	test('a provider error becomes 503 and nothing is persisted', async () => {
+		capturedErrors.length = 0;
+		const providerError = new Error('provider down');
 		streamImpl = () => {
-			throw new Error('provider down');
+			throw providerError;
 		};
 		setLocals({ id: userId });
 		try {
@@ -82,7 +86,30 @@ describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 		}
 		const rows = await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).all();
 		expect(rows).toHaveLength(0);
+		expect(capturedErrors).toEqual([providerError]);
 	});
+
+	test('an asynchronous stream failure emits error, captures once, and persists nothing', async () => {
+		capturedErrors.length = 0;
+		const streamError = new Error('stream failed');
+		streamImpl = () => ({
+			partialObjectStream: (async function* () {
+				throw streamError;
+			})(),
+			recipes: Promise.resolve([]),
+			completion: Promise.resolve(),
+			mock: false
+		});
+		setLocals({ id: userId });
+
+		const res = await (POST as any)({ request: makeRequest({ intent: 'explore' }), locals });
+		expect(await drain(res)).toEqual([
+			{ type: 'error', message: 'Recipe generation failed. Please try again.' }
+		]);
+		expect(capturedErrors).toEqual([streamError]);
+		expect(await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).all()).toHaveLength(0);
+	});
+
 });
 
 describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
@@ -93,6 +120,7 @@ describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 
 	test('streams partials, persists the recipes, and emits done', async () => {
 		// The persisted recipes need a real owner (Recipe.userId FK -> User).
+		await db.orm.public.User.where((u: any) => u.id.eq(userId)).deleteCount();
 		const now = new Date();
 		await db.orm.public.User.create({
 			id: userId,
@@ -112,7 +140,7 @@ describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 
 		expect(events.some((e) => e.type === 'partial')).toBe(true);
 		const done = events.at(-1);
-		expect(done.type).toBe('done');
+		if (done?.type !== 'done') throw new Error('Expected terminal done event');
 		expect(done.mock).toBe(true);
 		expect(done.recipes.length).toBeGreaterThan(0);
 

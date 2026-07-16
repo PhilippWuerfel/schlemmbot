@@ -100,13 +100,16 @@ const en = {
 	inventory_edit_item: 'Edit item',
 	inventory_edit_aria: 'Edit {name}',
 	inventory_delete_aria: 'Delete {name}',
+	inventory_delete_error: 'Could not delete the item. Please try again.',
 
 	// Inventory form
 	form_name: 'Name',
 	form_name_placeholder: 'e.g. tomatoes',
+	form_name_required: 'Enter an item name.',
 	form_quantity: 'Quantity',
 	form_unit: 'Unit',
 	form_quantity_nan: 'Quantity must be a number.',
+	form_quantity_nonnegative: 'Quantity cannot be negative.',
 
 	// Inventory smart input (ADR 0008)
 	inventory_smart_label: 'Quick add',
@@ -139,6 +142,7 @@ const en = {
 	pref_no_preference: 'No preference',
 	pref_time_budget: 'Time budget',
 	pref_household: 'Household size',
+	pref_household_invalid: 'Household size must be between 1 and 12.',
 	pref_allergies: 'Allergies',
 	pref_allergy_placeholder: 'e.g. peanuts',
 	pref_add: 'Add',
@@ -202,6 +206,11 @@ const en = {
 	edit_remove_step: 'Remove step',
 	edit_add_step: 'Add step',
 	edit_check_fields: 'Please check the recipe fields.',
+	edit_title_invalid: 'Enter a recipe title.',
+	edit_servings_invalid: 'Servings must be a whole number between 1 and 100.',
+	edit_prep_invalid: 'Preparation time must be a positive whole number.',
+	edit_ingredient_invalid: 'Complete or remove the highlighted ingredient row.',
+	edit_step_invalid: 'Complete or remove the highlighted recipe step.',
 
 	// Footer / legal
 	footer_about: 'About',
@@ -359,13 +368,16 @@ const de: Record<MessageKey, string> = {
 	inventory_edit_item: 'Eintrag bearbeiten',
 	inventory_edit_aria: '{name} bearbeiten',
 	inventory_delete_aria: '{name} löschen',
+	inventory_delete_error: 'Der Eintrag konnte nicht gelöscht werden. Bitte erneut versuchen.',
 
 	// Inventory form
 	form_name: 'Name',
 	form_name_placeholder: 'z. B. Tomaten',
+	form_name_required: 'Gib einen Namen für den Eintrag ein.',
 	form_quantity: 'Menge',
 	form_unit: 'Einheit',
 	form_quantity_nan: 'Menge muss eine Zahl sein.',
+	form_quantity_nonnegative: 'Die Menge darf nicht negativ sein.',
 
 	// Inventory smart input (ADR 0008)
 	inventory_smart_label: 'Schnell hinzufügen',
@@ -398,6 +410,7 @@ const de: Record<MessageKey, string> = {
 	pref_no_preference: 'Keine Präferenz',
 	pref_time_budget: 'Zeitbudget',
 	pref_household: 'Haushaltsgröße',
+	pref_household_invalid: 'Die Haushaltsgröße muss zwischen 1 und 12 liegen.',
 	pref_allergies: 'Allergien',
 	pref_allergy_placeholder: 'z. B. Erdnüsse',
 	pref_add: 'Hinzufügen',
@@ -461,6 +474,11 @@ const de: Record<MessageKey, string> = {
 	edit_remove_step: 'Schritt entfernen',
 	edit_add_step: 'Schritt hinzufügen',
 	edit_check_fields: 'Bitte überprüfe die Rezeptfelder.',
+	edit_title_invalid: 'Gib einen Rezepttitel ein.',
+	edit_servings_invalid: 'Portionen müssen eine ganze Zahl zwischen 1 und 100 sein.',
+	edit_prep_invalid: 'Die Zubereitungszeit muss eine positive ganze Zahl sein.',
+	edit_ingredient_invalid: 'Vervollständige oder entferne die markierte Zutatenzeile.',
+	edit_step_invalid: 'Vervollständige oder entferne den markierten Rezeptschritt.',
 
 	// Footer / legal
 	footer_about: 'Über',

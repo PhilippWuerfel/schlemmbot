@@ -4,10 +4,11 @@ import { z } from 'zod';
  * Runtime validators for the parts of a Recipe stored as `Json` columns.
  *
  * `steps` is a `Json?` column in the contract, so the DB hands it back as
- * `unknown`. We parse it on read so the rest of the app sees a real `string[]`;
- * an unexpected/malformed value degrades to `[]` rather than throwing.
+ * `unknown`. We parse it on read so the rest of the app sees a real `string[]`.
+ * The model maps the documented database null to `[]`; malformed non-null data
+ * is rejected.
  */
-export const recipeStepsSchema = z.array(z.string()).catch([]);
+export const recipeStepsSchema = z.array(z.string());
 
 export const ingredientSchema = z.object({
 	name: z.string().min(1),

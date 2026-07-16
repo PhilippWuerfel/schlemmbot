@@ -21,7 +21,9 @@ mock.module('$app/server', () => ({
 }));
 
 const hasDb = Boolean(process.env['DATABASE_URL']);
-const { listInventory, addInventoryItem, addInventoryItems } = await import('./inventory.remote.ts');
+const { listInventory, addInventoryItem, addInventoryItems, deleteInventoryItem } = await import(
+	'./inventory.remote.ts'
+);
 
 describe('inventory remote functions — auth enforcement', () => {
 	test('listInventory throws 401 when unauthenticated', async () => {
@@ -48,6 +50,16 @@ describe('inventory remote functions — auth enforcement', () => {
 		setLocals(null);
 		try {
 			await (addInventoryItems as any)({ items: [{ name: 'x' }] });
+			throw new Error('expected 401');
+		} catch (e: any) {
+			expect(e.status).toBe(401);
+		}
+	});
+
+	test('deleteInventoryItem throws 401 when unauthenticated', async () => {
+		setLocals(null);
+		try {
+			await (deleteInventoryItem as any)({ id: crypto.randomUUID() });
 			throw new Error('expected 401');
 		} catch (e: any) {
 			expect(e.status).toBe(401);
@@ -86,6 +98,43 @@ describe.skipIf(!hasDb)('inventory remote functions — authenticated batch add'
 				{ name: 'Apples', userId },
 				{ name: 'Milk', userId }
 			]);
+		} finally {
+			await db.orm.public.User.where((user: any) => user.id.eq(userId)).delete();
+		}
+	});
+
+	test('delete reports missing items and removes an owned item', async () => {
+		const { db } = await import('../../prisma/db');
+		const userId = `test-inventory-delete-${crypto.randomUUID()}`;
+		const itemId = crypto.randomUUID();
+		const now = new Date();
+		await db.orm.public.User.create({
+			id: userId,
+			name: userId,
+			email: `${userId}@test.local`,
+			emailVerified: false,
+			createdAt: now,
+			updatedAt: now
+		});
+		await db.orm.public.InventoryItem.create({
+			id: itemId,
+			userId,
+			name: 'Apples',
+			quantity: 2,
+			unit: 'pieces'
+		});
+
+		try {
+			setLocals({ id: userId });
+			await (deleteInventoryItem as any)({ id: itemId });
+			expect(await db.orm.public.InventoryItem.where({ id: itemId, userId }).first()).toBeNull();
+
+			try {
+				await (deleteInventoryItem as any)({ id: itemId });
+				throw new Error('expected 404');
+			} catch (error: any) {
+				expect(error.status).toBe(404);
+			}
 		} finally {
 			await db.orm.public.User.where((user: any) => user.id.eq(userId)).delete();
 		}

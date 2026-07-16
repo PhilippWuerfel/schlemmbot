@@ -6,13 +6,13 @@
  * is closed and applies the shared NDJSON headers. Used by the streaming AI endpoints
  * (recipe generation + chat) so the wire framing lives in one place.
  */
-export function ndjsonResponse(
-	produce: (send: (event: unknown) => void) => Promise<void>
+export function ndjsonResponse<Event>(
+	produce: (send: (event: Event) => void) => Promise<void>
 ): Response {
 	const encoder = new TextEncoder();
 	const body = new ReadableStream<Uint8Array>({
 		async start(controller) {
-			const send = (event: unknown) =>
+			const send = (event: Event) =>
 				controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
 			try {
 				await produce(send);

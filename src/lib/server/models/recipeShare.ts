@@ -2,6 +2,7 @@ import type { SharedRecipe } from '$lib/recipes/types';
 import { recipeStepsSchema } from '$lib/schemas/recipe';
 import { db } from '../db';
 import { ownedRecipe } from './owner-scope';
+import { isExpectedUniqueViolation } from '../sql-errors';
 
 const RECIPE_SELECT = ['id', 'title', 'summary', 'servings', 'prepMinutes', 'category', 'steps'] as const;
 const INGREDIENT_SELECT = ['name', 'amount', 'unit', 'position'] as const;
@@ -54,9 +55,14 @@ export async function getOrCreateForUser(userId: string, recipeId: string): Prom
 	try {
 		await db.orm.public.RecipeShare.create({ id, recipeId });
 		return id;
-	} catch {
+	} catch (error) {
+		if (
+			!isExpectedUniqueViolation(error, 'recipeShare', 'recipeShare_recipeId_key')
+		) {
+			throw error;
+		}
 		const winner = await db.orm.public.RecipeShare.select('id').where({ recipeId }).first();
-		if (!winner) throw new Error('Failed to create recipe share');
+		if (!winner) throw new Error('Failed to read recipe share created concurrently', { cause: error });
 		return winner.id;
 	}
 }

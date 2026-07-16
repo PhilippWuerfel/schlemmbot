@@ -7,10 +7,11 @@
 	import StreamingRecipeCard from '$lib/components/recipes/StreamingRecipeCard.svelte';
 	import { Loader2, Sparkles } from '@lucide/svelte';
 	import { useI18n } from '$lib/i18n/context.svelte';
-	import { readNdjson, errorMessage } from '$lib/ndjson';
+	import { readNdjson, UserVisibleError } from '$lib/ndjson';
 	import type { MessageKey } from '$lib/i18n/messages';
 	import type { CookIntent } from '$lib/schemas/cook';
 	import type { RecipeDraftPartial, RecipeListItem } from '$lib/recipes/types';
+	import { generationStreamEvent } from '$lib/stream-events';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -44,23 +45,23 @@
 				body: JSON.stringify({ intent, prompt: prompt.trim() || undefined })
 			});
 			if (!res.ok || !res.body) {
-				throw new Error((await errorMessage(res)) ?? t('cook_error'));
+				throw new UserVisibleError(t('cook_error'));
 			}
 
-			for await (const event of readNdjson(res.body)) {
+			for await (const event of readNdjson(res.body, generationStreamEvent)) {
 				if (event.type === 'partial') {
-					streaming = event.recipes ?? [];
+					streaming = event.recipes;
 				} else if (event.type === 'done') {
 					results = event.recipes;
 					isMock = event.mock;
 					streaming = [];
 				} else if (event.type === 'error') {
-					throw new Error(event.message || t('cook_error_failed'));
+					throw new UserVisibleError(t('cook_error_failed'));
 				}
 			}
 		} catch (e) {
 			// Keep any previously shown results; surface a clean inline message.
-			errorMsg = (e instanceof Error && e.message) || t('cook_error');
+			errorMsg = e instanceof UserVisibleError ? e.message : t('cook_error_failed');
 		} finally {
 			loading = false;
 			streaming = [];
