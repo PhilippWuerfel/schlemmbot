@@ -23,12 +23,13 @@ export const actions: Actions = {
         }
         const { email, password } = parsed.data;
 
-        let userId: string | undefined;
+		let userId: string;
         try {
             const result = await auth.api.signInEmail({
                 body: { email, password }
             });
-            userId = result?.user?.id;
+			if (!result?.user?.id) throw new Error('Better Auth sign-in succeeded without a user id');
+			userId = result.user.id;
         } catch (error) {
             if (error instanceof APIError) {
                 return fail(400, { error: error.message });
@@ -38,10 +39,8 @@ export const actions: Actions = {
         // Reconcile the SSR cookie with the durable DB record: a returning user gets
         // their saved language on the next request, even on a fresh browser. If they
         // never set one, the cookie/Accept-Language fallback in hooks.server.ts stands.
-        if (userId) {
-            const prefs = await getForUser(userId);
-            if (prefs?.language) setLocaleCookie(cookies, prefs.language);
-        }
+		const prefs = await getForUser(userId);
+		if (prefs?.language) setLocaleCookie(cookies, prefs.language);
 		throw redirect(303, safeNextPath(url.searchParams.get('next')));
     },
 };

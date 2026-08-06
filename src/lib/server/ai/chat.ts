@@ -5,6 +5,7 @@ import type { ChatRole } from '$lib/schemas/chat';
 import type { PreferencesDto } from '$lib/preferences/types';
 import type { RecipeDetail } from '$lib/recipes/types';
 import { AI_LANGUAGE_NAME, type Locale } from '$lib/i18n/locales';
+import { assertSuccessfulFinish } from './completion';
 
 /** Cap each reply — the first of the chat cost controls (with windowed history + input caps). */
 const CHAT_MAX_OUTPUT_TOKENS = 1024;
@@ -86,14 +87,22 @@ export function streamChat(
 
 	async function* events(): AsyncIterable<ChatEvent> {
 		let acc = '';
+		let finished = false;
 		for await (const part of result.fullStream) {
 			if (part.type === 'text-delta') {
 				acc += part.text;
 				yield { type: 'text', delta: part.text };
 			} else if (part.type === 'error') {
 				throw part.error ?? new Error('chat stream error');
+			} else if (part.type === 'abort') {
+				throw new Error('Chat stream aborted');
+			} else if (part.type === 'finish') {
+				assertSuccessfulFinish(part.finishReason, 'Chat');
+				finished = true;
 			}
 		}
+		if (!finished) throw new Error('Chat stream ended without a finish event');
+		if (!acc.trim()) throw new Error('Chat response is empty');
 		resolveText(acc);
 	}
 

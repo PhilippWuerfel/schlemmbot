@@ -5,6 +5,7 @@ import { extractIngredients } from '$lib/server/ai/vision';
 import { getForUser } from '$lib/server/models/userPreferences';
 import { checkCooldown } from '$lib/server/throttle';
 import { MAX_IMAGE_BYTES } from '$lib/inventory/scan';
+import { reportUnexpectedError } from '$lib/server/monitoring';
 
 /**
  * Fridge-photo ingredient scan (ADR 0011). Binary input belongs on an endpoint, not a
@@ -46,7 +47,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	try {
 		const result = await extractIngredients(bytes, locale, image.type);
 		return json(result);
-	} catch {
+	} catch (cause) {
+		reportUnexpectedError(cause);
 		error(503, 'Ingredient scan is temporarily unavailable. Please try again.');
 	}
 };

@@ -10,6 +10,8 @@
 
 import { describe, test, expect, afterAll, mock } from 'bun:test';
 import type { RecipeDraft } from '../../../../../lib/server/ai/schema';
+import { readNdjson } from '../../../../../lib/ndjson';
+import { chatStreamEvent } from '../../../../../lib/stream-events';
 
 // Shared-global locals (see preferences.remote.test.ts) — requireUser caches
 // getRequestEvent from the first loader, so per-file closures don't reach it.
@@ -71,12 +73,8 @@ async function userWithRecipe(id: string): Promise<string> {
 	return created.id;
 }
 
-async function drain(res: Response): Promise<any[]> {
-	const text = await res.text();
-	return text
-		.split('\n')
-		.filter((l) => l.trim() !== '')
-		.map((l) => JSON.parse(l));
+async function drain(res: Response) {
+	return Array.fromAsync(readNdjson(res.body!, chatStreamEvent));
 }
 
 describe('chat endpoint — auth enforcement', () => {
@@ -134,7 +132,7 @@ describe.skipIf(!hasDb)('chat endpoint — owner scope + persistence', () => {
 
 		expect(events.some((e) => e.type === 'text')).toBe(true);
 		const done = events.at(-1);
-		expect(done.type).toBe('done');
+		if (done?.type !== 'done') throw new Error('Expected terminal done event');
 
 		const messages = await convo.getMessagesForRecipe(u, recipeId);
 		expect(messages.map((m) => m.role)).toEqual(['user', 'assistant']);

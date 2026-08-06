@@ -77,7 +77,12 @@ export function mockRecipeStream(ctx: GenerateContext): RecipeStream {
 		yield { recipes: full };
 	}
 
-	return { partialObjectStream: partials(), recipes: Promise.resolve(full), mock: true };
+	return {
+		partialObjectStream: partials(),
+		recipes: Promise.resolve(full),
+		completion: Promise.resolve(),
+		mock: true
+	};
 }
 
 /**

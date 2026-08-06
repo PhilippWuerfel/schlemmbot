@@ -30,6 +30,7 @@ export const updateInventoryItem = command(inventoryUpdateInput, async ({ id, ..
 });
 
 export const deleteInventoryItem = command(inventoryDeleteInput, async ({ id }) => {
-	await inventory.deleteForUser(requireUser().id, id);
+	const deleted = await inventory.deleteForUser(requireUser().id, id);
+	if (!deleted) error(404, 'Item not found');
 	return listInventory().refresh();
 });

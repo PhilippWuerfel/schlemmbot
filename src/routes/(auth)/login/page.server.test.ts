@@ -127,4 +127,12 @@ describe('login action', () => {
 			'db exploded'
 		);
 	});
+
+	test('rejects an incomplete successful sign-in result', async () => {
+		signInImpl = async () => ({ user: {} });
+
+		await expect(login(event({ email: 'a@b.test', password: 'secret-pw' }))).rejects.toThrow(
+			'Better Auth sign-in succeeded without a user id'
+		);
+	});
 });

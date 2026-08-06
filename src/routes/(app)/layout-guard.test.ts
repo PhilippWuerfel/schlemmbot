@@ -25,5 +25,6 @@ describe('(app) layout guard', () => {
 		);
 		expect(result.user).toEqual({ id: 'user-1', name: 'Demo', email: 'demo@x.test' });
 		expect(result.user).not.toHaveProperty('extraSecret');
+		expect(result.emailVerified).toBe(false);
 	});
 });

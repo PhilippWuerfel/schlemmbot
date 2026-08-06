@@ -71,6 +71,20 @@ describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 		expect(detail?.steps).toEqual(['Rinse lentils', 'Simmer until tender']);
 	});
 
+	test('getRecipeForUser preserves null steps but rejects malformed non-null steps', async () => {
+		const a = 'test-airecipe-strict-steps';
+		await ensureUser(a);
+		const [created] = await recipe.createAiRecipesForUser(a, drafts());
+
+		await db.orm.public.Recipe.where({ id: created.id, userId: a }).update({ steps: null });
+		expect((await recipe.getRecipeForUser(a, created.id))?.steps).toEqual([]);
+
+		await db.orm.public.Recipe.where({ id: created.id, userId: a }).update({
+			steps: { unexpected: 'shape' }
+		});
+		await expect(recipe.getRecipeForUser(a, created.id)).rejects.toThrow();
+	});
+
 	test('generated recipes are invisible to other users', async () => {
 		const a = 'test-airecipe-scope-a';
 		const b = 'test-airecipe-scope-b';

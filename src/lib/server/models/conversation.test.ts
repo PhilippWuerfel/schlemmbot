@@ -3,6 +3,7 @@
 // per (user, recipe), ordered, and cascade away with the user or the recipe.
 
 import { describe, test, expect, afterAll } from 'bun:test';
+import pg from 'pg';
 import type { RecipeDraft } from '../ai/schema';
 
 const hasDb = Boolean(process.env['DATABASE_URL']);
@@ -42,7 +43,7 @@ async function userWithRecipe(id: string): Promise<string> {
 	return created.id;
 }
 
-describe.skipIf(!hasDb)('conversation model — per-recipe chat persistence', () => {
+describe.skipIf(!hasDb).serial('conversation model — per-recipe chat persistence', () => {
 	afterAll(async () => {
 		for (const id of usedIds) await db.orm.public.User.where((u: any) => u.id.eq(id)).delete();
 	});
@@ -62,8 +63,7 @@ describe.skipIf(!hasDb)('conversation model — per-recipe chat persistence', ()
 		await ensureUser(other);
 
 		const id = await convo.getOrCreateConversation(u, recipeId);
-		await convo.appendMessage(id, 'user', 'Can I use brown rice?');
-		await convo.appendMessage(id, 'assistant', 'Yes — it pairs well.');
+		await convo.appendExchange(id, 'Can I use brown rice?', 'Yes — it pairs well.');
 
 		const messages = await convo.getMessagesForRecipe(u, recipeId);
 		expect(messages.map((m) => `${m.role}:${m.content}`)).toEqual([
@@ -73,6 +73,53 @@ describe.skipIf(!hasDb)('conversation model — per-recipe chat persistence', ()
 
 		// Another user sees no transcript for the same recipe id.
 		expect(await convo.getMessagesForRecipe(other, recipeId)).toHaveLength(0);
+	});
+
+	test('appendExchange rejects empty assistant output without persisting the user message', async () => {
+		const u = 'test-convo-empty-exchange';
+		const recipeId = await userWithRecipe(u);
+		const id = await convo.getOrCreateConversation(u, recipeId);
+
+		await expect(convo.appendExchange(id, 'Question', '   ')).rejects.toThrow(
+			'Assistant response is empty'
+		);
+		expect(await convo.listMessages(id)).toHaveLength(0);
+	});
+
+	test('appendExchange rolls back the user message when the assistant insert fails', async () => {
+		const u = 'test-convo-exchange-rollback';
+		const recipeId = await userWithRecipe(u);
+		const id = await convo.getOrCreateConversation(u, recipeId);
+		const client = new pg.Client({ connectionString: process.env['DATABASE_URL'] });
+		await client.connect();
+		try {
+			await client.query(`
+				ALTER TABLE "message"
+				ADD CONSTRAINT "message_test_assistant_failure"
+				CHECK ("role" <> 'assistant' OR "content" <> '__FAIL_ASSISTANT__')
+			`);
+			await expect(convo.appendExchange(id, 'Question', '__FAIL_ASSISTANT__')).rejects.toThrow();
+		} finally {
+			await client.query(
+				'ALTER TABLE "message" DROP CONSTRAINT IF EXISTS "message_test_assistant_failure"'
+			);
+			await client.end();
+		}
+		expect(await convo.listMessages(id)).toHaveLength(0);
+	});
+
+	test('rejects an invalid persisted message role', async () => {
+		const u = 'test-convo-invalid-role';
+		const recipeId = await userWithRecipe(u);
+		const id = await convo.getOrCreateConversation(u, recipeId);
+		await db.orm.public.Message.create({
+			id: crypto.randomUUID(),
+			conversationId: id,
+			role: 'system',
+			content: 'invalid persisted role'
+		});
+
+		await expect(convo.getMessagesForRecipe(u, recipeId)).rejects.toThrow();
 	});
 
 	test('windowForPrompt keeps only the most recent turns', () => {
@@ -91,7 +138,7 @@ describe.skipIf(!hasDb)('conversation model — per-recipe chat persistence', ()
 		const u = 'test-convo-cascade';
 		const recipeId = await userWithRecipe(u);
 		const id = await convo.getOrCreateConversation(u, recipeId);
-		await convo.appendMessage(id, 'user', 'hello');
+		await convo.appendExchange(id, 'hello', 'hi');
 
 		await db.orm.public.User.where((x: any) => x.id.eq(u)).delete();
 
@@ -103,7 +150,7 @@ describe.skipIf(!hasDb)('conversation model — per-recipe chat persistence', ()
 		const u = 'test-convo-recipe-cascade';
 		const recipeId = await userWithRecipe(u);
 		const id = await convo.getOrCreateConversation(u, recipeId);
-		await convo.appendMessage(id, 'assistant', 'hi');
+		await convo.appendExchange(id, 'hello', 'hi');
 
 		await db.orm.public.Recipe.where((r: any) => r.id.eq(recipeId)).delete();
 

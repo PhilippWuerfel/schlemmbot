@@ -13,11 +13,15 @@ import { describe, test, expect, mock } from 'bun:test';
 import { MAX_IMAGE_BYTES } from '$lib/inventory/scan';
 
 const setLocals = (user: unknown) => ((globalThis as any).__testLocals = { user });
+const capturedErrors: unknown[] = [];
 
 mock.module('$app/server', () => ({
 	getRequestEvent: () => ({ locals: (globalThis as any).__testLocals ?? { user: null } })
 }));
 mock.module('$env/dynamic/private', () => ({ env: {} }));
+mock.module('$lib/server/monitoring', () => ({
+	reportUnexpectedError: (error: unknown) => capturedErrors.push(error)
+}));
 
 const hasDb = Boolean(process.env['DATABASE_URL']);
 const { POST } = await import('./+server.ts');
@@ -42,14 +46,18 @@ async function expectStatus(call: Promise<unknown>, status: number) {
 
 describe('scan endpoint — auth + input guards', () => {
 	test('POST throws 401 when unauthenticated', async () => {
+		capturedErrors.length = 0;
 		setLocals(null);
 		await expectStatus((POST as any)({ request: fileRequest(jpeg()), locals }), 401);
+		expect(capturedErrors).toHaveLength(0);
 	});
 
 	test('a non-image upload is rejected with 415', async () => {
+		capturedErrors.length = 0;
 		setLocals({ id: 'scan-guard-user' });
 		const txt = new File(['hello'], 'notes.txt', { type: 'text/plain' });
 		await expectStatus((POST as any)({ request: fileRequest(txt), locals }), 415);
+		expect(capturedErrors).toHaveLength(0);
 	});
 
 	test('an oversized image is rejected with 413', async () => {

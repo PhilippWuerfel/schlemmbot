@@ -22,6 +22,7 @@ export type RecipeStream = {
 	// snapshots (the SDK yields a deeply-partial shape); the endpoint just forwards them.
 	partialObjectStream: AsyncIterable<{ recipes?: unknown }>;
 	recipes: Promise<RecipeDraft[]>;
+	completion: Promise<void>;
 	mock: boolean;
 };
 

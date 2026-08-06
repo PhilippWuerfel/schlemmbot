@@ -7,7 +7,7 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
+		"prepare": "svelte-kit sync",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"contract:emit": "prisma-next contract emit",
@@ -24,7 +24,7 @@
 		"migration:plan": "prisma-next migration plan",
 		"migration:new": "prisma-next migration new",
 		"migration:show": "prisma-next migration show",
-		"test:db": "bun test src/lib/server",
+		"test:db": "bun scripts/test-db.mjs",
 		"docs:check": "bun scripts/check-multi-agent-docs.mjs"
 	},
 	"devDependencies": {
@@ -58,6 +58,7 @@
 	"dependencies": {
 		"@ai-sdk/anthropic": "^4.0.15",
 		"@prisma-next/postgres": "0.14.0",
+		"@prisma-next/sql-errors": "0.14.0",
 		"@sentry/sveltekit": "^10.65.0",
 		"ai": "^7.0.28",
 		"better-auth": "^1.6.23",

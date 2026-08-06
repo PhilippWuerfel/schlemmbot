@@ -45,6 +45,7 @@
 	let error = $state<string | null>(null);
 	let saved = $state(false);
 	let saving = $state(false);
+	let invalidField = $state<string | null>(null);
 
 	function addAllergy() {
 		const value = allergyDraft.trim();
@@ -59,16 +60,22 @@
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
+		invalidField = null;
 		saved = false;
 		const parsed = preferencesInput.safeParse({
 			dietary: dietary === '' ? null : dietary,
 			timeBudget: timeBudget === '' ? null : timeBudget,
-			householdSize: householdSize === null ? null : Number(householdSize),
+			householdSize: householdSize == null ? null : Number(householdSize),
 			allergies
 		});
 		if (!parsed.success) {
-			// Show the localized message, not the raw (English-only) Zod issue text.
-			error = t('common_invalid_input');
+			const field = String(parsed.error.issues[0]?.path[0] ?? '');
+			invalidField = field;
+			error =
+				field === 'householdSize'
+					? t('pref_household_invalid')
+					: t('common_invalid_input');
+			queueMicrotask(() => document.getElementById(field)?.focus());
 			return;
 		}
 		saving = true;
@@ -127,6 +134,8 @@
 			bind:value={householdSize}
 			placeholder="2"
 			class="w-28"
+			aria-invalid={invalidField === 'householdSize'}
+			aria-describedby={invalidField === 'householdSize' ? 'preferences-error' : undefined}
 		/>
 	</div>
 
@@ -166,7 +175,7 @@
 	</div>
 
 	{#if error}
-		<p class="text-sm text-destructive">{error}</p>
+		<p id="preferences-error" class="text-sm text-destructive" role="alert">{error}</p>
 	{/if}
 	{#if saved}
 		<p class="text-sm text-green-600">{t('pref_saved')}</p>

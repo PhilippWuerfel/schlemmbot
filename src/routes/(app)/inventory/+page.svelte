@@ -22,8 +22,23 @@
 	const items = listInventory();
 
 	let editing = $state<InventoryItemDto | null>(null);
+	let deletingId = $state<string | null>(null);
+	let deleteError = $state<string | null>(null);
 
 	const formatQty = (item: InventoryItemDto) => formatQuantity(item.quantity, item.unit);
+
+	async function onDelete(id: string) {
+		if (deletingId !== null) return;
+		deletingId = id;
+		deleteError = null;
+		try {
+			await deleteInventoryItem({ id });
+		} catch {
+			deleteError = t('inventory_delete_error');
+		} finally {
+			deletingId = null;
+		}
+	}
 
 	// Fridge-photo scan (ADR 0011): a second on-ramp alongside the typed quick-add. The
 	// file input opens the rear camera on mobile (capture) or a picker on desktop; the
@@ -109,6 +124,9 @@
 
 	<section class="flex flex-col gap-2">
 		<h2 class="text-lg font-semibold">{t('inventory_your_pantry')}</h2>
+		{#if deleteError}
+			<p class="text-destructive text-sm" role="alert">{deleteError}</p>
+		{/if}
 		{#if items.loading && !items.current}
 			<p class="text-muted-foreground">{t('common_loading')}</p>
 		{:else if (items.current ?? []).length === 0}
@@ -134,8 +152,9 @@
 						<Button
 							variant="ghost"
 							size="icon"
+							disabled={deletingId !== null}
 							aria-label={t('inventory_delete_aria', { name: item.name })}
-							onclick={() => deleteInventoryItem({ id: item.id })}
+							onclick={() => onDelete(item.id)}
 						>
 							<Trash2 class="size-4" />
 						</Button>

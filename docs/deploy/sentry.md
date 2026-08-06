@@ -10,6 +10,12 @@ Performance tracing, logs, session replay, user information, cookies, HTTP bodie
 query parameters, local stack variables, and AI prompt/output content are not collected. Expected
 4xx responses are not reported by Sentry's SvelteKit error handler.
 
+Generation, chat, and image-scan endpoints intentionally catch provider and persistence failures to
+return sanitized HTTP or stream errors. Those paths explicitly capture the original exception once
+because caught errors do not reach SvelteKit's unhandled-error hook. They attach no prompt, message,
+recipe, image, request, header, query, or user-identifying context. Controlled 4xx outcomes remain
+uncaptured.
+
 ## VPS Configuration
 
 Copy the project DSN from **Sentry > Project Settings > Client Keys (DSN)**. The DSN is a public
