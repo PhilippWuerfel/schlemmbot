@@ -1,10 +1,14 @@
-export type RecipeListItem = {
+export type RecipeSummary = {
 	id: string;
 	title: string;
 	summary: string | null;
 	servings: number;
 	prepMinutes: number | null;
 	category: string | null;
+};
+
+export type RecipeListItem = RecipeSummary & {
+	isFavorite: boolean;
 };
 
 export type RecipeIngredientContent = {
@@ -14,7 +18,7 @@ export type RecipeIngredientContent = {
 	position: number;
 };
 
-export type RecipeCore = RecipeListItem & {
+export type RecipeCore = RecipeSummary & {
 	steps: string[];
 };
 
@@ -24,6 +28,7 @@ export type SharedRecipe = RecipeCore & {
 
 /** The owner-only detail adds ingredient identifiers required by the edit form. */
 export type RecipeDetail = RecipeCore & {
+	isFavorite: boolean;
 	ingredients: Array<RecipeIngredientContent & { id: string }>;
 };
 

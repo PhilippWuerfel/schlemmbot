@@ -28,7 +28,8 @@ const recipeListItem = z
 		summary: z.string().nullable(),
 		servings: z.number(),
 		prepMinutes: z.number().nullable(),
-		category: z.string().nullable()
+		category: z.string().nullable(),
+		isFavorite: z.boolean()
 	})
 	.strict();
 

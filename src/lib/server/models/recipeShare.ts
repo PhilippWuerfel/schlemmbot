@@ -110,6 +110,7 @@ export async function importSharedRecipeForUser(
 			servings: source.servings,
 			prepMinutes: source.prepMinutes,
 			category: source.category,
+			isFavorite: false,
 			steps: source.steps
 		});
 		for (const ingredient of source.ingredients) {

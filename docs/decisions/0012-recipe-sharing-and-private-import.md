@@ -24,6 +24,9 @@ recipe fields and ingredients into a new ordinary `Recipe` owned by that visitor
 conversations, messages, owner data, or source relation; the copy subsequently uses existing
 owner-only edit, delete, and chat paths.
 
+Favorite status is private owner metadata: it is excluded from the anonymous DTO and every
+imported recipe starts non-favorite.
+
 Login and registration accept only validated internal `next` paths and never auto-import.
 
 ## Consequences
