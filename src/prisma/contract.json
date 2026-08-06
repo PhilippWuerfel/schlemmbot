@@ -1138,13 +1138,6 @@
           },
           "UserPreferences": {
             "fields": {
-              "allergies": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/jsonb@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1156,6 +1149,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "excludedIngredients": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
                   "kind": "scalar"
                 }
               },
@@ -1221,14 +1221,14 @@
             },
             "storage": {
               "fields": {
-                "allergies": {
-                  "column": "allergies"
-                },
                 "createdAt": {
                   "column": "createdAt"
                 },
                 "dietary": {
                   "column": "dietary"
+                },
+                "excludedIngredients": {
+                  "column": "excludedIngredients"
                 },
                 "householdSize": {
                   "column": "householdSize"
@@ -2117,11 +2117,6 @@
             },
             "userPreferences": {
               "columns": {
-                "allergies": {
-                  "codecId": "pg/jsonb@1",
-                  "nativeType": "jsonb",
-                  "nullable": true
-                },
                 "createdAt": {
                   "codecId": "pg/timestamptz@1",
                   "default": {
@@ -2134,6 +2129,11 @@
                 "dietary": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": true
+                },
+                "excludedIngredients": {
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
                   "nullable": true
                 },
                 "householdSize": {
@@ -2264,7 +2264,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "sha256:6d06c5db738f766301cb8616807700ddfdc0e12726f32dd6d6461d8d7cc5d8c7"
+    "storageHash": "sha256:2a586d727d35791e1e450865d5c1342256a335d09ff85ba15c023ebb4e6e5dc1"
   },
   "execution": {
     "executionHash": "sha256:a9ca21307507b0223526c104c3e6213046b46265b33c2a828e6c825a528eed60",

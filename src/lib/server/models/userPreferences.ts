@@ -1,7 +1,7 @@
 import type { PreferencesDto } from '$lib/preferences/types';
 import type { Locale } from '$lib/i18n/locales';
 import {
-	allergiesSchema,
+	excludedIngredientsSchema,
 	dietaryValue,
 	languageValue,
 	timeBudgetValue,
@@ -11,14 +11,14 @@ import { db } from '../db';
 
 function toDto(row: {
 	dietary: string | null;
-	allergies: unknown;
+	excludedIngredients: unknown;
 	householdSize: number | null;
 	timeBudget: string | null;
 	language: string | null;
 }): PreferencesDto {
 	return {
 		dietary: dietaryValue.parse(row.dietary),
-		allergies: allergiesSchema.parse(row.allergies ?? []),
+		excludedIngredients: excludedIngredientsSchema.parse(row.excludedIngredients ?? []),
 		householdSize: row.householdSize,
 		timeBudget: timeBudgetValue.parse(row.timeBudget),
 		language: languageValue.parse(row.language)
@@ -43,7 +43,7 @@ export async function upsertForUser(
 	// never carries language, so writing it here would null it out).
 	const values = {
 		dietary: input.dietary ?? null,
-		allergies: input.allergies,
+		excludedIngredients: input.excludedIngredients,
 		householdSize: input.householdSize ?? null,
 		timeBudget: input.timeBudget ?? null
 	};
@@ -63,7 +63,7 @@ export async function upsertForUser(
 // Update ONLY the language column, leaving the other preferences untouched. The
 // language toggle lives apart from the preferences form, so it must not go through
 // `upsertForUser` (which rewrites every field from its input and would wipe
-// dietary/allergies/etc.). Creates a minimal row if the user has none yet.
+// dietary/excluded ingredients/etc.). Creates a minimal row if the user has none yet.
 export async function setLanguageForUser(userId: string, language: Locale): Promise<void> {
 	const updated = await db.orm.public.UserPreferences.where((p) => p.userId.eq(userId)).update({
 		language
@@ -74,7 +74,7 @@ export async function setLanguageForUser(userId: string, language: Locale): Prom
 		id: crypto.randomUUID(),
 		userId,
 		dietary: null,
-		allergies: [],
+		excludedIngredients: [],
 		householdSize: null,
 		timeBudget: null,
 		language

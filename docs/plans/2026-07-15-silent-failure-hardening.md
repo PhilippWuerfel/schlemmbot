@@ -8,7 +8,8 @@
 
 The application has several paths where invalid data, incomplete protocols, database failures, or
 tooling failures can become valid-looking empty values or successful outcomes. This hides defects
-from users and operators. In the most serious cases, malformed allergies become "no allergies" and
+from users and operators. In the most serious cases, malformed excluded ingredients become "no
+excluded ingredients" and
 malformed recipe steps become an empty recipe that can be shared or imported.
 
 This plan is intentionally limited to two workstreams:
@@ -77,11 +78,11 @@ an undeclared transitive package.
 
 ### 1. Strict preference parsing
 
-**When it occurs:** A non-null allergies or enum-like preference value exists in the database but no
+**When it occurs:** A non-null `excludedIngredients` or enum-like preference value exists in the database but no
 longer matches the application schema.
 
-**Example:** Stored allergies contain malformed JSON. `allergiesSchema.catch([])` currently turns
-that corruption into "no allergies," which can remove a user safety constraint from recipe
+**Example:** Stored excluded ingredients contain malformed JSON. `excludedIngredientsSchema.catch([])`
+currently turns that corruption into "no excluded ingredients," which can remove a user constraint from recipe
 generation.
 
 **Why fix it:** Corrupted persisted data is not the same as an absent optional value. Treating it as
@@ -330,7 +331,8 @@ workstreams above:
 - Centralize and eagerly validate all runtime configuration.
 - Enforce exactly `RECIPE_COUNT` generated recipes.
 - Align all AI output bounds with persisted and editable field bounds.
-- Make every recipe mock locale-aware and fully enforce dietary, allergy, and inventory constraints.
+- Make every recipe mock locale-aware and fully enforce constraints for dietary preference, excluded
+  ingredients, and inventory.
 - Add database enums or CHECK constraints for persisted enum-like strings.
 
 These items should get their own plan because they change runtime or product contracts rather than

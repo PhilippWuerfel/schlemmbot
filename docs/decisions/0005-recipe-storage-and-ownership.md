@@ -38,7 +38,7 @@ A touching user B's rows; the FK is the **integrity** guarantee that every `user
 `onDelete: Cascade` is the **lifecycle** rule that erases a user's data on deletion.
 
 **Json shapes are validated in app code, not the DB.** Enum-like fields
-(`dietary`, `timeBudget`) are `String?` validated by Zod; `steps`/`allergies` are `Json?`
+(`dietary`, `timeBudget`) are `String?` validated by Zod; `steps`/`excludedIngredients` are `Json?`
 parsed by Zod on read into real arrays.
 
 **Favorite status is private recipe metadata.** `Recipe.isFavorite` is a required Boolean,

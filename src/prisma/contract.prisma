@@ -69,16 +69,16 @@ model RecipeIngredient {
 }
 
 model UserPreferences {
-  id            String   @id
-  userId        String   @unique
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  dietary       String?
-  allergies     Json?
-  householdSize Int?
-  timeBudget    String?
-  language      String?
-  createdAt     DateTime @default(now())
-  updatedAt     temporal.updatedAt()
+  id                  String   @id
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dietary             String?
+  excludedIngredients Json?
+  householdSize       Int?
+  timeBudget          String?
+  language            String?
+  createdAt           DateTime @default(now())
+  updatedAt           temporal.updatedAt()
 }
 
 model InventoryItem {

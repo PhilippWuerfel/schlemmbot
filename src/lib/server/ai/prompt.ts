@@ -65,7 +65,7 @@ const USER_SNIPPETS: UserSnippet[] = [
 		render: ({ input }) =>
 			input.prompt
 				? `The user explicitly asked: "${input.prompt}". Honour this request — it may ` +
-					'override the planetary-health-diet defaults, but never the allergy or dietary ' +
+					'override the planetary-health-diet defaults, but never the excluded ingredient or dietary ' +
 					'constraints below.'
 				: null
 	},
@@ -91,8 +91,10 @@ function renderPreferences(prefs: GenerateContext['prefs']): string | null {
 	// 'omnivore' is the absence of a dietary restriction — no need to state it as a constraint.
 	if (prefs.dietary && prefs.dietary !== 'omnivore')
 		lines.push(`Dietary preference (HARD constraint): ${prefs.dietary}.`);
-	if (prefs.allergies.length)
-		lines.push(`Allergies (HARD constraint — never include): ${prefs.allergies.join(', ')}.`);
+	if (prefs.excludedIngredients.length)
+		lines.push(
+			`Excluded ingredients (HARD constraint — never include): ${prefs.excludedIngredients.join(', ')}.`
+		);
 	if (prefs.timeBudget) lines.push(`Time budget: ${prefs.timeBudget}.`);
 	return lines.length ? lines.join('\n') : null;
 }
@@ -103,7 +105,7 @@ function renderRules(ctx: GenerateContext): string {
 		'Rules:',
 		`- Respond in ${AI_LANGUAGE_NAME[ctx.locale]}.`,
 		`- Return exactly ${RECIPE_COUNT} recipes.`,
-		'- Allergies and dietary preference are HARD constraints — never violate them.',
+		'- Excluded ingredients and dietary preference are HARD constraints — never violate them.',
 		'- The planetary health diet is the default guidance; if the user explicitly asks for',
 		'  something outside it, honour the request while staying as close to the diet as is',
 		'  reasonable.',

@@ -34,7 +34,7 @@ describe('preferences remote functions — auth enforcement (always runs)', () =
 	test('savePreferences throws 401 when unauthenticated', async () => {
 		setLocals(null);
 		try {
-			await (savePreferences as any)({ allergies: [] });
+			await (savePreferences as any)({ excludedIngredients: [] });
 			throw new Error('expected 401');
 		} catch (e: any) {
 			expect(e.status).toBe(401);

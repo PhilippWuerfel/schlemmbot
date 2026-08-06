@@ -1,0 +1,86 @@
+[
+  {
+    "id": "dropColumn.userPreferences.allergies",
+    "label": "Drop column \"allergies\" from \"userPreferences\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "allergies",
+        "table": "userPreferences"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"allergies\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPreferences",
+          "allergies"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"allergies\"",
+        "sql": "ALTER TABLE \"public\".\"userPreferences\" DROP COLUMN \"allergies\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"allergies\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPreferences",
+          "allergies"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userPreferences.excludedIngredients",
+    "label": "Add column \"excludedIngredients\" to \"userPreferences\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "excludedIngredients",
+        "table": "userPreferences"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"excludedIngredients\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPreferences",
+          "excludedIngredients"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"excludedIngredients\"",
+        "sql": "ALTER TABLE \"public\".\"userPreferences\" ADD COLUMN \"excludedIngredients\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"excludedIngredients\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userPreferences",
+          "excludedIngredients"
+        ]
+      }
+    ]
+  }
+]

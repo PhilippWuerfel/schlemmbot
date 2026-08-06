@@ -52,16 +52,16 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 
 		const created = await prefs.upsertForUser(id, {
 			dietary: 'vegan',
-			allergies: ['peanuts'],
+			excludedIngredients: ['peanuts'],
 			householdSize: 2,
 			timeBudget: 'quick'
 		});
 		expect(created.dietary).toBe('vegan');
-		expect(created.allergies).toEqual(['peanuts']);
+		expect(created.excludedIngredients).toEqual(['peanuts']);
 
 		const updated = await prefs.upsertForUser(id, {
 			dietary: 'vegetarian',
-			allergies: [],
+			excludedIngredients: [],
 			householdSize: 4,
 			timeBudget: 'normal'
 		});
@@ -84,7 +84,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		// Saving the preferences form (which never carries language) must NOT clear it.
 		const saved = await prefs.upsertForUser(id, {
 			dietary: 'vegan',
-			allergies: ['peanuts'],
+			excludedIngredients: ['peanuts'],
 			householdSize: 2,
 			timeBudget: 'quick'
 		});
@@ -93,7 +93,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 
 		// A fresh row (no prior language) is created with a null language.
 		const fresh = await owner('language-fresh');
-		const created = await prefs.upsertForUser(fresh, { allergies: [] });
+		const created = await prefs.upsertForUser(fresh, { excludedIngredients: [] });
 		expect(created.language).toBeNull();
 
 		// A wrong-shape non-null value is not equivalent to an unset language.
@@ -109,7 +109,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		// Seed a full set of preferences via the form path.
 		await prefs.upsertForUser(id, {
 			dietary: 'vegan',
-			allergies: ['peanuts'],
+			excludedIngredients: ['peanuts'],
 			householdSize: 3,
 			timeBudget: 'quick'
 		});
@@ -120,7 +120,7 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		const read = await prefs.getForUser(id);
 		expect(read?.language).toBe('de');
 		expect(read?.dietary).toBe('vegan');
-		expect(read?.allergies).toEqual(['peanuts']);
+		expect(read?.excludedIngredients).toEqual(['peanuts']);
 		expect(read?.householdSize).toBe(3);
 		expect(read?.timeBudget).toBe('quick');
 	});
@@ -133,15 +133,15 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		const read = await prefs.getForUser(id);
 		expect(read?.language).toBe('de');
 		expect(read?.dietary).toBeNull();
-		expect(read?.allergies).toEqual([]);
+		expect(read?.excludedIngredients).toEqual([]);
 	});
 
 	test('upsertForUser is scoped to userId — one user cannot overwrite another', async () => {
 		const a = await owner('scope-a');
 		const b = await owner('scope-b');
 
-		await prefs.upsertForUser(a, { dietary: 'vegan', allergies: [] });
-		await prefs.upsertForUser(b, { dietary: 'omnivore', allergies: [] });
+		await prefs.upsertForUser(a, { dietary: 'vegan', excludedIngredients: [] });
+		await prefs.upsertForUser(b, { dietary: 'omnivore', excludedIngredients: [] });
 
 		const readA = await prefs.getForUser(a);
 		expect(readA?.dietary).toBe('vegan');
@@ -151,13 +151,13 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		const id = await owner('degrade');
 
 		// Write values that bypass the input schema, simulating legacy/wrong-shape
-		// data: a dietary outside the enum, and allergies as a (valid JSON) object
+		// data: a dietary outside the enum, and excluded ingredients as a (valid JSON) object
 		// rather than a string[]. Neither is equivalent to an absent preference.
 		await db.orm.public.UserPreferences.create({
 			id: crypto.randomUUID(),
 			userId: id,
 			dietary: 'bogus-value',
-			allergies: { unexpected: 'shape' } as any,
+			excludedIngredients: { unexpected: 'shape' } as any,
 			householdSize: null,
 			timeBudget: null
 		});

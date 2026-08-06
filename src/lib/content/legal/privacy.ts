@@ -10,7 +10,7 @@ export interface PrivacyDoc {
 export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 	de: {
 		title: 'Datenschutzerklärung',
-		updated: 'Stand: Juni 2026',
+		updated: 'Stand: August 2026',
 		sections: [
 			{
 				heading: '1. Verantwortlicher',
@@ -43,7 +43,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '5. Einstellungen',
 				body: [
-					'Wir speichern Ernährungsvorlieben, Allergien (Art. 9 Gesundheitsdaten), Haushaltsgröße, Zeitbudget und Spracheinstellung. Rechtsgrundlage: Art. 9 Abs. 2 lit. a DSGVO (ausdrückliche Einwilligung) sowie Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden verwendet, um Rezeptvorschläge zu personalisieren.',
+					'Wir speichern Ernährungsvorlieben, ausgeschlossene Zutaten, Haushaltsgröße, Zeitbudget und Spracheinstellung. Die Daten werden verwendet, um Rezeptvorschläge zu personalisieren. Wir fragen nicht nach dem Grund für den Ausschluss einer Zutat. Die Eingabe ist nur für Namen von Zutaten vorgesehen, nicht für gesundheitliche oder medizinische Angaben. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung).',
 					'Die Angabe dieser Daten ist freiwillig und optional. Ohne sie ist die App nutzbar; die Rezeptvorschläge sind dann jedoch weniger personalisiert. Angaben können jederzeit in den Einstellungen geändert oder gelöscht werden.'
 				]
 			},
@@ -56,7 +56,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '7. KI-Rezepterstellung (Anthropic / Claude)',
 				body: [
-					'Wenn die Rezepterstellung oder der Chat genutzt wird, übermitteln wir Vorratsdaten, Ernährungsvorlieben, Allergien, Prompts und Gesprächsinhalte an Anthropic, einen Dienstleister mit Sitz in den USA, der die Daten in unserem Auftrag verarbeitet (Auftragsverarbeitung nach Art. 28 DSGVO). Die Verarbeitung richtet sich nach den Datenschutzbestimmungen von Anthropic; für die Übermittlung in die USA stützt sich Anthropic auf die EU-Standardvertragsklauseln.',
+					'Wenn die Rezepterstellung oder der Chat genutzt wird, übermitteln wir Vorratsdaten, Ernährungsvorlieben, ausgeschlossene Zutaten, Prompts und Gesprächsinhalte an Anthropic, einen Dienstleister mit Sitz in den USA, der die Daten in unserem Auftrag verarbeitet (Auftragsverarbeitung nach Art. 28 DSGVO). Die Verarbeitung richtet sich nach den Datenschutzbestimmungen von Anthropic; für die Übermittlung in die USA stützt sich Anthropic auf die EU-Standardvertragsklauseln. Prompts und Gesprächsinhalte sind nicht für gesundheitliche oder medizinische Angaben vorgesehen.',
 					'Wenn du die Kühlschrank-Scan-Funktion nutzt, übermitteln wir zusätzlich das aufgenommene Foto an Anthropic, um daraus Lebensmittelnamen zu erkennen. Das Bild wird ausschließlich für diese Erkennung und nur für die Dauer der Modellanfrage im Arbeitsspeicher verarbeitet; wir speichern es weder auf einem Datenträger noch in der Datenbank. Die erkannten Namen werden erst gespeichert, nachdem du sie bestätigt hast.',
 					'Es findet keine automatisierte Entscheidungsfindung mit rechtlicher Wirkung oder ähnlich erheblicher Beeinträchtigung im Sinne von Art. 22 DSGVO statt; die Rezeptvorschläge sind unverbindliche Empfehlungen.',
 					['Anthropic-Datenschutzerklärung: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
@@ -104,7 +104,6 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				heading: '12. Ihre Rechte',
 				body: [
 					'Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Aufsichtsbehörde.',
-					'Soweit die Verarbeitung auf Ihrer Einwilligung beruht (insbesondere bei Gesundheitsdaten wie Allergien, Art. 9 Abs. 2 lit. a DSGVO), können Sie diese jederzeit mit Wirkung für die Zukunft widerrufen. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt davon unberührt. Den Widerruf können Sie z. B. durch Löschen der betreffenden Angaben in den Einstellungen oder durch Löschen Ihres Kontos ausüben.',
 					'Die Selbstbedienungskonto-Löschung auf der Profil-Seite löscht sämtliche personenbezogenen Daten per Kaskade.'
 				]
 			}
@@ -112,7 +111,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 	},
 	en: {
 		title: 'Privacy Policy',
-		updated: 'Last updated: June 2026',
+		updated: 'Last updated: August 2026',
 		sections: [
 			{
 				heading: '1. Controller',
@@ -145,7 +144,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '5. Preferences',
 				body: [
-					'We store dietary preferences, allergies (Art. 9 health data), household size, time budget, and language setting. Legal basis: Art. 9(2)(a) GDPR (explicit consent) and Art. 6(1)(b) GDPR. The data is used to personalise recipe suggestions.',
+					'We store dietary preferences, excluded ingredients, household size, time budget, and language setting. The data is used to personalise recipe suggestions. We do not ask why an ingredient is excluded. The input is intended for ingredient names only, not health or medical information. Legal basis: Art. 6(1)(b) GDPR (contract performance).',
 					'Providing this data is voluntary and optional. The app works without it; recipe suggestions are then simply less personalised. You can change or delete these entries at any time in your settings.'
 				]
 			},
@@ -158,7 +157,7 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 			{
 				heading: '7. AI recipe generation (Anthropic / Claude)',
 				body: [
-					'When recipe generation or chat is used, we transmit inventory, dietary preferences, allergies, prompts, and conversation content to Anthropic, a service provider based in the USA that processes the data on our behalf (processing under Art. 28 GDPR). The processing is governed by Anthropic’s data processing terms; for the transfer to the USA, Anthropic relies on the EU standard contractual clauses.',
+					'When recipe generation or chat is used, we transmit inventory, dietary preferences, excluded ingredients, prompts, and conversation content to Anthropic, a service provider based in the USA that processes the data on our behalf (processing under Art. 28 GDPR). The processing is governed by Anthropic’s data processing terms; for the transfer to the USA, Anthropic relies on the EU standard contractual clauses. Prompts and conversation content are not intended for health or medical information.',
 					'If you use the fridge-scan feature, we additionally transmit the photo you take to Anthropic to detect food names from it. The image is processed solely for that detection and only for the duration of the model request, held in memory; we do not store it on disk or in the database. Detected names are saved only after you confirm them.',
 					'There is no automated decision-making producing legal effects or similarly significant effects within the meaning of Art. 22 GDPR; recipe suggestions are non-binding recommendations.',
 					['Anthropic privacy policy: ', { text: 'anthropic.com/privacy', href: 'https://www.anthropic.com/privacy' }]
@@ -206,7 +205,6 @@ export const privacy: { de: PrivacyDoc; en: PrivacyDoc } = {
 				heading: '12. Your rights',
 				body: [
 					'You have the right to access, rectification, erasure, restriction of processing, data portability, and objection, as well as the right to lodge a complaint with a supervisory authority.',
-					'Where processing is based on your consent (in particular for health data such as allergies, Art. 9(2)(a) GDPR), you can withdraw it at any time with effect for the future. The lawfulness of processing carried out before the withdrawal remains unaffected. You can exercise the withdrawal, for example, by deleting the relevant entries in your settings or by deleting your account.',
 					'Self-service account deletion on the User page cascades all personal data.'
 				]
 			}

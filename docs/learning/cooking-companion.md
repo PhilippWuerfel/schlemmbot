@@ -54,8 +54,9 @@ you add or drop a partial without touching the rest.
   `phd-reference-values` table rather than re-asserting "plant-forward" in a sentence — one
   source of truth, so adding more PHD context later doesn't leave a hand-written line to drift.
 - **PHD is default guidance the user can override.** An explicit free-text request ("a beef
-  stew") may pull a recipe away from the PHD defaults. But **allergies and dietary preference
-  are hard constraints** — a vegan never gets meat, an allergen is never included. The
+  stew") may pull a recipe away from the PHD defaults. But **excluded ingredients and dietary
+  preference are hard constraints** — a vegan never gets meat, and an excluded ingredient is
+  never included. The
   hierarchy: hard constraints (safety/identity) > explicit request > PHD default.
 
 ## Structured outputs — and why we validate model output
@@ -171,7 +172,7 @@ update/delete views are plain DRF actions; only the token-streaming ones became 
 ## Persisted chat — bounded by design
 
 **Why.** A per-recipe chat is grounded in *that* recipe (title, ingredients, steps) plus the
-user's hard constraints (allergies/dietary still win). History is persisted in new owner-scoped
+ user's hard constraints (excluded ingredients and dietary preference still win). History is persisted in new owner-scoped
 `Conversation` / `Message` models so it survives reloads, and — like every owner-owned row — it
 cascade-deletes with the user *and* the recipe. *Django analogy:* a `Conversation` FK'd to both
 `user` and `recipe` with `on_delete=CASCADE`, exactly like the inventory/preferences models.

@@ -75,7 +75,7 @@ and writes always cross a server boundary first. See
 | 3 | **Nav shell = bottom tabs on mobile, sidebar on `md+`** | Mobile-first per [`responsive-ui.md`](../agent-rules/responsive-ui.md); the breakpoint divergence is itself a good Svelte learning rep. |
 | 4 | **Recipes are read-only this iteration** (browse + detail over seeded data) | Manual recipe create/edit is deferred — recipes will be born from **AI generation** (near-term). Inventory is the only full-CRUD surface this round. |
 | 5 | **Inventory CRUD via SvelteKit remote functions** (submit-and-stay) | This is the *first* remote-functions feature, per [`remote-functions.md`](../agent-rules/remote-functions.md). Auth stays on form actions (submit-and-navigate). You learn the contrast first-hand. |
-| 6 | **Preferences fields = dietary, allergies, household size, time budget** | Exactly the near-term list. `allergies` is a list → stored as `Json` (no scalar lists in Prisma Next SQL). |
+| 6 | **Preferences fields = dietary, excluded ingredients, household size, time budget** | Exactly the near-term list. `excludedIngredients` is a list → stored as `Json` (no scalar lists in Prisma Next SQL). |
 | 7 | **Validation = Zod**, introduced here | [`frontend-architecture.md`](../agent-rules/frontend-architecture.md) names Zod as the planned lib. One schema, shared by client form and server handler. |
 | 8 | **Cook tab = placeholder this iteration** | AI generation / cooking companion is **near-term**, not Current Priority. We ship the tab so the shell is complete; the AI lands in its own plan. |
 
@@ -157,7 +157,7 @@ model UserPreferences {
   id            String   @id
   userId        String   @unique          // plain column, our ownership convention
   dietary       String?                   // "omnivore" | "vegetarian" | "vegan" (validated app-side)
-  allergies     Json?                     // string[]; null treated as []
+  excludedIngredients Json?               // string[]; null treated as []
   householdSize Int?
   timeBudget    String?                   // "quick" | "normal" | "extended"
   createdAt     DateTime @default(now())
@@ -226,7 +226,7 @@ exactly like reading a Django migration before running it.
    read** so the rest of the app sees a real `string[]`, not `unknown`.
 3. `src/lib/schemas/inventory.ts` — `inventoryItemInput` (`{ name: required, quantity?, unit? }`).
 4. `src/lib/schemas/preferences.ts` — `preferencesInput` with `z.enum([...])` for `dietary`
-   and `timeBudget`, `allergies: z.array(z.string())`, `householdSize: z.number().int().min(1).max(12).optional()`.
+   and `timeBudget`, `excludedIngredients: z.array(z.string())`, `householdSize: z.number().int().min(1).max(12).optional()`.
 5. `src/lib/recipes/types.ts` — keep `RecipeListItem`; add `RecipeDetail` (list fields +
    `ingredients: Ingredient[]` + `steps: string[]`).
 6. `src/lib/inventory/types.ts` and `src/lib/preferences/types.ts` — DTOs for those features.
@@ -472,7 +472,8 @@ the DB). Logged-out access to the tab redirects (the group guard).
 - `src/lib/remote-functions/preferences.remote.ts`: `savePreferences` (`command(preferencesInput, …)`)
   → `upsertForUser`. Same thin pattern as inventory.
 - `(app)/user/+page.svelte`:
-  - **Preferences form**: dietary (`Select`), allergies (chip/tag input → `string[]`),
+  - **Preferences form**: dietary (`Select`), excluded ingredients (chip/tag input → `string[]`,
+    labelled **Things I avoid** in English and **Was ich meide** in German),
     household size (`Input type="number"`), time budget (`Select`). Submit-and-stay → `savePreferences`.
   - **Account**: show email; **change password** via Better Auth (`auth.api.changePassword`,
     server-side — a form action or a small remote command). Email change is optional this round.

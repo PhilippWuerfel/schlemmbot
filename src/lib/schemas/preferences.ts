@@ -14,7 +14,7 @@ export const TIME_BUDGET_OPTIONS = ['quick', 'normal', 'extended'] as const;
 // preferences form would let a save with no language field wipe the stored choice.
 export const preferencesInput = z.object({
 	dietary: z.enum(DIETARY_OPTIONS).nullable().optional(),
-	allergies: z.array(z.string().min(1)).default([]),
+	excludedIngredients: z.array(z.string().min(1)).default([]),
 	householdSize: z.number().int().min(1).max(12).nullable().optional(),
 	timeBudget: z.enum(TIME_BUDGET_OPTIONS).nullable().optional()
 });
@@ -23,7 +23,7 @@ export type PreferencesInput = z.infer<typeof preferencesInput>;
 
 // Read-side parsers reject malformed persisted values. Documented database nulls
 // are mapped before parsing by the model layer.
-export const allergiesSchema = z.array(z.string());
+export const excludedIngredientsSchema = z.array(z.string());
 
 export const dietaryValue = z.enum(DIETARY_OPTIONS).nullable();
 export const timeBudgetValue = z.enum(TIME_BUDGET_OPTIONS).nullable();

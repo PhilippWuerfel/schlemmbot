@@ -10,9 +10,11 @@ and there is no footer to reach them from.
 
 The privacy content must reflect schlemmbot's *actual* data flows (verified
 against the code): **Better Auth** (email+password; sessions log IP + User-Agent),
-**Anthropic/Claude** as an LLM processor, stored **allergies = Art. 9 health
-data**, recipes/inventory/chat content, a `locale` cookie + session cookie, **no
-email sending**, **no analytics**, self-hosted Docker/Postgres on a VPS.
+**Anthropic/Claude** as an LLM processor, stored excluded ingredient names (without
+asking why and with an instruction not to enter health or medical details), recipes,
+inventory and chat content, user-entered prompts, a `locale` cookie + session cookie,
+**no email sending**, **no analytics**, self-hosted Docker/Postgres on a VPS. Prompts
+and chat can contain whatever the user enters, including health or medical details.
 
 Confirmed decisions:
 - **Imprint & Privacy:** **static bilingual** — German + English shown together on
@@ -32,8 +34,8 @@ Confirmed decisions:
   on the authenticated sidebar/tab-bar app pages.
 
 > ⚠️ Not legal advice. This is a faithful template grounded in the codebase. The
-> owner should review the Art. 9 (allergies), Anthropic-as-processor / US-transfer,
-> and hosting paragraphs before going live.
+> owner should review the treatment of sensitive content users may enter in prompts/chat,
+> Anthropic-as-processor / US-transfer, and hosting paragraphs before going live.
 
 ## Approach
 
@@ -135,11 +137,11 @@ plugin):
 ### About (very short, en + de)
 Short and concrete, no greenwashing:
 - One line: SCHLEMMERai is a personal cooking companion that generates recipes from
-  what you already have in your kitchen, within your dietary choices and allergies.
+  what you already have in your kitchen, within your dietary choices and excluded ingredients.
 - The Planetary Health Diet (EAT-Lancet Commission) aims at eating that stays both
   nutritionally adequate and within the planet's ecological limits (land, water,
   climate, biodiversity). In SCHLEMMERai it's **default, overridable guidance** that
-  shapes suggested recipes — not a rule, and your dietary/allergy settings always
+  shapes suggested recipes — not a rule, and your dietary settings and excluded ingredients always
   win.
 - One line: a private side-project by Philipp Würfel. Close with the contact email.
 
@@ -161,13 +163,17 @@ Verified against `src/prisma/contract.prisma`, `src/lib/server/auth/index.ts`,
    flag (Better Auth). Legal basis Art. 6(1)(b) (contract).
 3. **Session data** — per-session **IP address + User-Agent** stored for auth/
    security (Better Auth `Session` model). Art. 6(1)(f) (legitimate interest).
-4. **Preferences incl. allergies** — dietary choice, **allergies (Art. 9 health
-   data)**, household size, time budget, language. Basis Art. 9(2)(a) explicit
-   consent + Art. 6(1)(b); used to personalise recipes.
-5. **User content** — recipes, inventory items, recipe-chat messages (stored in
-   our Postgres DB, deleted with the account).
+4. **Preferences incl. excluded ingredients** — dietary choice, excluded ingredient
+   names, household size, time budget, language. The field asks for no reason and the
+   UI instructs users not to enter health or medical details; it therefore does not
+   inherently store Art. 9 health data. Used to personalise recipes under Art. 6(1)(b).
+   The labels are **Things I avoid** (English) and **Was ich meide** (German).
+5. **User content** — recipes, inventory items and recipe-chat messages are stored in
+   our Postgres DB and deleted with the account. Free-text prompts and chat can contain
+   user-entered health, medical, or other sensitive details despite the instruction not
+   to enter them; the privacy text must disclose this possibility.
 6. **AI recipe generation (Anthropic / Claude)** — when generation/chat is used,
-   we transmit inventory, dietary prefs, **allergies**, prompts and conversation
+   we transmit inventory, dietary prefs, excluded ingredient names, prompts and conversation
    to **Anthropic** (a US processor); note DPA/standard contractual clauses, link
    to Anthropic's privacy policy, and that **with no `ANTHROPIC_API_KEY` the app
    runs offline and sends nothing**.
@@ -215,7 +221,8 @@ Verified against `src/prisma/contract.prisma`, `src/lib/server/auth/index.ts`,
 5. `bun run check` (svelte-check) + `bunx tsc --noEmit` pass — the About
    `Record<Locale, …>` typing guarantees both locales are present.
 6. Proofread Imprint/Privacy: email is `schlemmerai@mailbox.org`, and the
-   Anthropic + allergies (Art. 9) paragraphs are present and correct.
+   paragraphs about Anthropic, excluded ingredients and user-entered sensitive content are present
+   and correct.
 
 ## Out of scope (MVP)
 - A cookie-consent banner (only technically-necessary cookies → not required).
