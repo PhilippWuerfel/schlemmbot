@@ -3,8 +3,8 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { Button } from '$lib/components/ui/button';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { ArrowLeft, MessageSquare, Pencil, Share2, Trash2 } from '@lucide/svelte';
-	import { deleteRecipe, updateRecipe } from '$lib/remote-functions/recipe.remote';
+	import { ArrowLeft, Heart, MessageSquare, Pencil, Share2, Trash2 } from '@lucide/svelte';
+	import { deleteRecipe, setRecipeFavorite, updateRecipe } from '$lib/remote-functions/recipe.remote';
 	import { getOrCreateRecipeShare, revokeRecipeShare } from '$lib/remote-functions/recipe-share.remote';
 	import RecipeContent from '$lib/recipes/RecipeContent.svelte';
 	import RecipeEditForm from '$lib/recipes/RecipeEditForm.svelte';
@@ -19,6 +19,8 @@
 	let editing = $state(false);
 	let deleting = $state(false);
 	let deleteError = $state<string | null>(null);
+	let favoriting = $state(false);
+	let favoriteError = $state<string | null>(null);
 	let shareToken = $derived(data.shareToken);
 	let sharing = $state(false);
 	let revoking = $state(false);
@@ -95,6 +97,19 @@
 			deleting = false;
 		}
 	}
+
+	async function handleFavorite() {
+		favoriting = true;
+		favoriteError = null;
+		try {
+			await setRecipeFavorite({ id: recipe.id, isFavorite: !recipe.isFavorite });
+			await invalidateAll();
+		} catch {
+			favoriteError = t('recipe_favorite_error');
+		} finally {
+			favoriting = false;
+		}
+	}
 </script>
 
 <article class="mx-auto flex max-w-2xl flex-col gap-6">
@@ -107,6 +122,17 @@
 	{:else}
 		<RecipeContent {recipe}>
 			{#snippet actions()}
+				<Button
+					variant={recipe.isFavorite ? 'default' : 'outline'}
+					size="sm"
+					aria-pressed={recipe.isFavorite}
+					aria-busy={favoriting}
+					disabled={favoriting}
+					onclick={handleFavorite}
+				>
+					<Heart class="size-4" fill={recipe.isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
+					{t('recipe_favorite')}
+				</Button>
 				<Button variant="outline" size="sm" disabled={sharing} onclick={handleShare}>
 					<Share2 class="size-4" aria-hidden="true" /> {sharing ? t('recipe_sharing') : t('recipe_share')}
 				</Button>
@@ -149,6 +175,7 @@
 		</RecipeContent>
 
 		{#if shareFeedback}<p class="text-sm text-muted-foreground" role="status">{shareFeedback}</p>{/if}
+		{#if favoriteError}<p class="text-sm text-destructive" role="alert">{favoriteError}</p>{/if}
 		{#if deleteError}<p class="text-sm text-destructive" role="alert">{deleteError}</p>{/if}
 
 		<section class="flex flex-col gap-3 border-t pt-6">

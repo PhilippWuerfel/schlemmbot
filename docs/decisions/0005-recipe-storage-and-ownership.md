@@ -41,6 +41,11 @@ A touching user B's rows; the FK is the **integrity** guarantee that every `user
 (`dietary`, `timeBudget`) are `String?` validated by Zod; `steps`/`allergies` are `Json?`
 parsed by Zod on read into real arrays.
 
+**Favorite status is private recipe metadata.** `Recipe.isFavorite` is a required Boolean,
+initialized to `false` in every creation path. Prisma Next does not reliably emit a `false`
+literal default, so the contract intentionally has no database default; its migration backfills
+existing recipes before making the column non-null.
+
 ## Hard Principles
 
 - owner-scoped reads/writes filter by `userId` **inside** the model query, so a foreign id

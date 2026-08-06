@@ -1,0 +1,134 @@
+[
+  {
+    "id": "column.public.recipe.isFavorite",
+    "label": "Add column \"isFavorite\" to \"recipe\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isFavorite",
+        "table": "recipe"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isFavorite\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "recipe",
+          "isFavorite"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isFavorite\"",
+        "sql": "ALTER TABLE \"public\".\"recipe\" ADD COLUMN \"isFavorite\" bool DEFAULT false"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isFavorite\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "recipe",
+          "isFavorite"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.recipe.isFavorite",
+    "label": "Set NOT NULL on \"recipe\".\"isFavorite\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isFavorite",
+        "table": "recipe"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isFavorite\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "recipe",
+          "isFavorite"
+        ]
+      },
+      {
+        "description": "ensure no NULL values in \"isFavorite\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"recipe\" WHERE \"isFavorite\" IS NULL) AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"isFavorite\"",
+        "sql": "ALTER TABLE \"public\".\"recipe\" ALTER COLUMN \"isFavorite\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isFavorite\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "recipe",
+          "isFavorite",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropDefault.recipe.isFavorite",
+    "label": "Drop default on \"recipe\".\"isFavorite\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isFavorite",
+        "table": "recipe"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isFavorite\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "recipe",
+          "isFavorite"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop default on \"isFavorite\"",
+        "sql": "ALTER TABLE \"public\".\"recipe\" ALTER COLUMN \"isFavorite\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isFavorite\" has no default",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "recipe",
+          "isFavorite"
+        ]
+      }
+    ]
+  }
+]

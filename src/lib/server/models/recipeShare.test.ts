@@ -41,12 +41,14 @@ describe.skipIf(!hasDb)('recipe share model', () => {
 		const visitor = 'test-share-import-visitor';
 		await ensureUser(owner); await ensureUser(visitor);
 		const [source] = await recipe.createAiRecipesForUser(owner, [draft]);
+		await recipe.setRecipeFavoriteForUser(owner, source.id, true);
 		const token = await share.getOrCreateForUser(owner, source.id);
 		expect(await share.getOrCreateForUser(visitor, source.id)).toBeNull();
 		expect(await share.revokeForUser(visitor, source.id)).toBe(false);
 		const importedId = await share.importSharedRecipeForUser(visitor, token!);
 		const imported = await recipe.getRecipeForUser(visitor, importedId!);
 		expect(imported?.id).not.toBe(source.id);
+		expect(imported?.isFavorite).toBe(false);
 		expect(imported?.ingredients.map((ingredient) => ingredient.name)).toEqual(['lentils']);
 		expect(await db.orm.public.Conversation.where((conversation: any) => conversation.recipeId.eq(importedId!)).all()).toEqual([]);
 		await recipe.deleteRecipeForUser(owner, source.id);

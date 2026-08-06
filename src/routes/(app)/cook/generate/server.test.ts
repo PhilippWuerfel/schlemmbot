@@ -143,9 +143,11 @@ describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 		if (done?.type !== 'done') throw new Error('Expected terminal done event');
 		expect(done.mock).toBe(true);
 		expect(done.recipes.length).toBeGreaterThan(0);
+		expect(done.recipes.every((recipe) => !recipe.isFavorite)).toBe(true);
 
 		// The done event's recipes are the persisted rows (ids match the DB).
 		const rows = await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).all();
 		expect(rows.length).toBe(done.recipes.length);
+		expect(rows.every((recipe: any) => !recipe.isFavorite)).toBe(true);
 	});
 });

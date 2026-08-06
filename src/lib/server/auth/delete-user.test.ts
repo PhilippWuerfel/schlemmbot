@@ -45,7 +45,7 @@ async function seedUser(id: string, email: string) {
 		createdAt: now,
 		updatedAt: now
 	});
-	await db.orm.public.Recipe.create({ id: `${id}-recipe`, title: 'r', userId: id });
+	await db.orm.public.Recipe.create({ id: `${id}-recipe`, title: 'r', userId: id, isFavorite: false });
 	await db.orm.public.RecipeIngredient.create({
 		id: `${id}-ing`,
 		recipeId: `${id}-recipe`,
@@ -118,7 +118,7 @@ describe.skipIf(!hasDb)('account deletion — Better Auth deleteUser', () => {
 		const u = await db.orm.public.User.where((r: any) => r.email.eq(EMAIL)).first();
 		userId = u!.id;
 		// Give the account some owned data to prove it cascades away.
-		await db.orm.public.Recipe.create({ id: `${userId}-recipe`, title: 'doomed', userId });
+		await db.orm.public.Recipe.create({ id: `${userId}-recipe`, title: 'doomed', userId, isFavorite: false });
 		await db.orm.public.InventoryItem.create({ id: `${userId}-inv`, userId, name: 'flour' });
 		await db.orm.public.UserPreferences.create({ id: `${userId}-prefs`, userId, dietary: 'vegan' });
 	});

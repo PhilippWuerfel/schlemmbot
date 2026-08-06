@@ -65,10 +65,12 @@ describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 
 		const list = await recipe.listRecipesForUser(a);
 		expect(list.map((r) => r.title).sort()).toEqual(['Lentil bowl', 'Veg stew']);
+		expect(list.every((item) => !item.isFavorite)).toBe(true);
 
 		const detail = await recipe.getRecipeForUser(a, created.find((r) => r.title === 'Lentil bowl')!.id);
 		expect(detail?.ingredients.map((i) => i.name)).toEqual(['lentils', 'olive oil']);
 		expect(detail?.steps).toEqual(['Rinse lentils', 'Simmer until tender']);
+		expect(detail?.isFavorite).toBe(false);
 	});
 
 	test('getRecipeForUser preserves null steps but rejects malformed non-null steps', async () => {
@@ -134,10 +136,25 @@ describe.skipIf(!hasDb)('recipe model — AI recipe persistence', () => {
 		expect(updated?.servings).toBe(6);
 		expect(updated?.ingredients.map((i) => i.name)).toEqual(['chickpeas', 'cumin']);
 		expect(updated?.steps).toEqual(['Drain', 'Toast spices', 'Combine']);
+		expect(updated?.isFavorite).toBe(false);
 
 		// No orphaned ingredients from the original draft survive the replace.
 		const ings = await db.orm.public.RecipeIngredient.where((i: any) => i.recipeId.eq(created.id)).all();
 		expect(ings).toHaveLength(2);
+	});
+
+	test('setRecipeFavoriteForUser updates only the owner recipe', async () => {
+		const a = 'test-airecipe-favorite-a';
+		const b = 'test-airecipe-favorite-b';
+		await ensureUser(a);
+		await ensureUser(b);
+		const [created] = await recipe.createAiRecipesForUser(a, drafts());
+
+		expect((await recipe.setRecipeFavoriteForUser(a, created.id, true))?.isFavorite).toBe(true);
+		expect((await recipe.getRecipeForUser(a, created.id))?.isFavorite).toBe(true);
+		expect(await recipe.setRecipeFavoriteForUser(b, created.id, false)).toBeNull();
+		expect((await recipe.getRecipeForUser(a, created.id))?.isFavorite).toBe(true);
+		expect((await recipe.setRecipeFavoriteForUser(a, created.id, false))?.isFavorite).toBe(false);
 	});
 
 	test("updateRecipeForUser refuses another user's recipe", async () => {

@@ -30,7 +30,7 @@ import type {
 } from '@prisma-next/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'sha256:0e548c6f247c89e51fbadc9d7c31db02113502c0b395d34f6ec74fa9eacc17fa'>;
+  StorageHashBase<'sha256:6d06c5db738f766301cb8616807700ddfdc0e12726f32dd6d6461d8d7cc5d8c7'>;
 export type ExecutionHash =
   ExecutionHashBase<'sha256:a9ca21307507b0223526c104c3e6213046b46265b33c2a828e6c825a528eed60'>;
 export type ProfileHash =
@@ -99,6 +99,7 @@ export type FieldOutputTypes = {
       readonly servings: CodecTypes['pg/int4@1']['output'];
       readonly prepMinutes: CodecTypes['pg/int4@1']['output'] | null;
       readonly category: CodecTypes['pg/text@1']['output'] | null;
+      readonly isFavorite: CodecTypes['pg/bool@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
       readonly steps: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
@@ -213,6 +214,7 @@ export type FieldInputTypes = {
       readonly servings: CodecTypes['pg/int4@1']['input'];
       readonly prepMinutes: CodecTypes['pg/int4@1']['input'] | null;
       readonly category: CodecTypes['pg/text@1']['input'] | null;
+      readonly isFavorite: CodecTypes['pg/bool@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
       readonly steps: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
@@ -626,6 +628,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                };
+                readonly isFavorite: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
                 };
                 readonly userId: {
                   readonly nativeType: 'text';
@@ -1360,6 +1367,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly isFavorite: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly userId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1430,6 +1441,7 @@ type ContractBase = Omit<
                 readonly servings: { readonly column: 'servings' };
                 readonly prepMinutes: { readonly column: 'prepMinutes' };
                 readonly category: { readonly column: 'category' };
+                readonly isFavorite: { readonly column: 'isFavorite' };
                 readonly userId: { readonly column: 'userId' };
                 readonly steps: { readonly column: 'steps' };
                 readonly createdAt: { readonly column: 'createdAt' };

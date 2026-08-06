@@ -7,6 +7,8 @@ model Recipe {
   servings      Int      @default(2)
   prepMinutes   Int?
   category      String?
+  // prisma-next drops a false literal on emit, so creation paths set this explicitly.
+  isFavorite    Boolean
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   steps         Json?
