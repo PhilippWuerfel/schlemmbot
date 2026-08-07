@@ -69,9 +69,9 @@
 <div class="flex flex-col gap-6">
 	<h1 class="text-2xl font-semibold tracking-tight md:text-3xl">{t('inventory_title')}</h1>
 
-	<div class="grid items-start gap-6 lg:grid-cols-2">
+	<div class="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-2">
 		<!-- overflow-visible so the autocomplete dropdown isn't clipped by the card -->
-		<Card.Root class="overflow-visible">
+		<Card.Root class="min-w-0 overflow-visible">
 			<Card.Header>
 				<Card.Title>{t('inventory_add_item')}</Card.Title>
 			</Card.Header>
@@ -95,6 +95,7 @@
 					<Button
 						type="button"
 						variant="outline"
+						class="w-full min-w-0 whitespace-normal text-center"
 						disabled={scanning}
 						onclick={() => fileInput?.click()}
 					>
@@ -113,7 +114,7 @@
 			</Card.Content>
 		</Card.Root>
 
-		<section class="flex flex-col gap-2">
+		<section class="flex min-w-0 flex-col gap-2">
 			<h2 class="text-lg font-semibold">{t('inventory_your_pantry')}</h2>
 			{#if deleteError}
 				<p class="text-destructive text-sm" role="alert">{deleteError}</p>
