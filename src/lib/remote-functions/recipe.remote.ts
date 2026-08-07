@@ -19,6 +19,15 @@ export const updateRecipe = command(
 	}
 );
 
+export const setRecipeFavorite = command(
+	z.object({ id: z.string().min(1), isFavorite: z.boolean() }),
+	async ({ id, isFavorite }) => {
+		const updated = await recipe.setRecipeFavoriteForUser(requireUser().id, id, isFavorite);
+		if (!updated) error(404, 'Recipe not found');
+		return updated;
+	}
+);
+
 export const deleteRecipe = command(z.string().min(1), async (id) => {
 	const ok = await recipe.deleteRecipeForUser(requireUser().id, id);
 	if (!ok) error(404, 'Recipe not found');

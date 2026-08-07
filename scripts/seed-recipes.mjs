@@ -154,7 +154,7 @@ const recipes = [
 // cascades to its RecipeIngredient rows (onDelete: Cascade).
 for (const { ingredients, ...recipe } of recipes) {
 	await db.orm.public.Recipe.where((r) => r.id.eq(recipe.id)).delete();
-	await db.orm.public.Recipe.create({ ...recipe, userId: user.id });
+	await db.orm.public.Recipe.create({ ...recipe, userId: user.id, isFavorite: false });
 	let position = 0;
 	for (const ing of ingredients) {
 		await db.orm.public.RecipeIngredient.create({

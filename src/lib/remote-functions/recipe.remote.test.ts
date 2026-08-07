@@ -23,7 +23,7 @@ mock.module('$env/dynamic/private', () => ({ env: {} }));
 const hasDb = Boolean(process.env['DATABASE_URL']);
 const { db } = hasDb ? await import('../../prisma/db') : { db: null as never };
 const recipe = hasDb ? await import('../server/models/recipe') : (null as never);
-const { updateRecipe, deleteRecipe } = await import('./recipe.remote.ts');
+const { updateRecipe, setRecipeFavorite, deleteRecipe } = await import('./recipe.remote.ts');
 
 const draft: RecipeDraft = {
 	title: 'Lentil bowl',
@@ -77,6 +77,16 @@ describe('recipe commands — auth enforcement', () => {
 		setLocals(null);
 		try {
 			await (deleteRecipe as any)('x');
+			throw new Error('expected 401');
+		} catch (e: any) {
+			expect(e.status).toBe(401);
+		}
+	});
+
+	test('setRecipeFavorite throws 401 when unauthenticated', async () => {
+		setLocals(null);
+		try {
+			await (setRecipeFavorite as any)({ id: 'x', isFavorite: true });
 			throw new Error('expected 401');
 		} catch (e: any) {
 			expect(e.status).toBe(401);
@@ -160,5 +170,34 @@ describe.skipIf(!hasDb)('recipe commands — owner scope + mutation', () => {
 
 		await (deleteRecipe as any)(recipeId);
 		expect(await recipe.getRecipeForUser(u, recipeId)).toBeNull();
+	});
+
+	test('setRecipeFavorite updates an owned recipe and rejects a foreign recipe', async () => {
+		const owner = 'test-favorite-owner';
+		const intruder = 'test-favorite-intruder';
+		const recipeId = await userWithRecipe(owner);
+		const now = new Date();
+		await db.orm.public.User.create({
+			id: intruder,
+			name: intruder,
+			email: `${intruder}@test.local`,
+			emailVerified: false,
+			createdAt: now,
+			updatedAt: now
+		});
+		usedIds.push(intruder);
+
+		setLocals({ id: owner });
+		await (setRecipeFavorite as any)({ id: recipeId, isFavorite: true });
+		expect((await recipe.getRecipeForUser(owner, recipeId))?.isFavorite).toBe(true);
+
+		setLocals({ id: intruder });
+		try {
+			await (setRecipeFavorite as any)({ id: recipeId, isFavorite: false });
+			throw new Error('expected 404');
+		} catch (e: any) {
+			expect(e.status).toBe(404);
+		}
+		expect((await recipe.getRecipeForUser(owner, recipeId))?.isFavorite).toBe(true);
 	});
 });

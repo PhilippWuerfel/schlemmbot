@@ -4,7 +4,7 @@ import type { RecipeDraft } from '../ai/schema';
 import { db } from '../db';
 import { ownedRecipe } from './owner-scope';
 
-const LIST_SELECT = ['id', 'title', 'summary', 'servings', 'prepMinutes', 'category'] as const;
+const LIST_SELECT = ['id', 'title', 'summary', 'servings', 'prepMinutes', 'category', 'isFavorite'] as const;
 const DETAIL_SELECT = [...LIST_SELECT, 'steps'] as const;
 const INGREDIENT_SELECT = ['id', 'name', 'amount', 'unit', 'position'] as const;
 
@@ -30,6 +30,7 @@ export async function createAiRecipesForUser(
 				servings: draft.servings,
 				prepMinutes: draft.prepMinutes,
 				category: null,
+				isFavorite: false,
 				steps: draft.steps
 			});
 			for (let position = 0; position < draft.ingredients.length; position++) {
@@ -75,6 +76,7 @@ export async function getRecipeForUser(
 		servings: recipe.servings,
 		prepMinutes: recipe.prepMinutes,
 		category: recipe.category,
+		isFavorite: recipe.isFavorite,
 		ingredients: ingredients.map((ing) => ({
 			id: ing.id,
 			name: ing.name,
@@ -84,6 +86,17 @@ export async function getRecipeForUser(
 		})),
 		steps: recipeStepsSchema.parse(recipe.steps ?? [])
 	};
+}
+
+/** Updates private favorite metadata without coupling it to full recipe edits. */
+export async function setRecipeFavoriteForUser(
+	userId: string,
+	recipeId: string,
+	isFavorite: boolean
+): Promise<RecipeListItem | null> {
+	return db.orm.public.Recipe.select(...LIST_SELECT)
+		.where({ id: recipeId, userId })
+		.update({ isFavorite });
 }
 
 /**
