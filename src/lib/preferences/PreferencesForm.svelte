@@ -4,7 +4,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
-	import { X } from '@lucide/svelte';
+	import { Plus, X } from '@lucide/svelte';
 	import {
 		preferencesInput,
 		DIETARY_OPTIONS,
@@ -143,11 +143,12 @@
 
 	<div class="flex flex-col gap-1.5">
 		<Label for="excludedIngredient">{t('pref_excluded_ingredients')}</Label>
-		<div class="flex gap-2">
+		<div class="flex items-center gap-2">
 			<Input
 				id="excludedIngredient"
 				bind:value={excludedIngredientDraft}
 				placeholder={t('pref_excluded_ingredient_placeholder')}
+				class="h-11"
 				onkeydown={(e) => {
 					if (e.key === 'Enter') {
 						e.preventDefault();
@@ -155,7 +156,16 @@
 					}
 				}}
 			/>
-			<Button type="button" variant="outline" onclick={addExcludedIngredient}>{t('pref_add')}</Button>
+			<Button
+				type="button"
+				variant="outline"
+				size="icon"
+				class="size-11"
+				aria-label={t('pref_add_excluded_ingredient')}
+				onclick={addExcludedIngredient}
+			>
+				<Plus />
+			</Button>
 		</div>
 		<p class="text-sm text-muted-foreground">{t('pref_excluded_ingredients_hint')}</p>
 		{#if excludedIngredients.length > 0}

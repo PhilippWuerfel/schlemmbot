@@ -11,7 +11,7 @@ and there is no footer to reach them from.
 The privacy content must reflect schlemmbot's *actual* data flows (verified
 against the code): **Better Auth** (email+password; sessions log IP + User-Agent),
 **Anthropic/Claude** as an LLM processor, stored excluded ingredient names (without
-asking why and with an instruction not to enter health or medical details), recipes,
+asking why), recipes,
 inventory and chat content, user-entered prompts, a `locale` cookie + session cookie,
 **no email sending**, **no analytics**, self-hosted Docker/Postgres on a VPS.
 
@@ -163,9 +163,8 @@ Verified against `src/prisma/contract.prisma`, `src/lib/server/auth/index.ts`,
 3. **Session data** — per-session **IP address + User-Agent** stored for auth/
    security (Better Auth `Session` model). Art. 6(1)(f) (legitimate interest).
 4. **Preferences incl. excluded ingredients** — dietary choice, excluded ingredient
-   names, household size, time budget, language. The field asks for no reason and the
-   UI instructs users not to enter health or medical details; it therefore does not
-   inherently store Art. 9 health data. Used to personalise recipes under Art. 6(1)(b).
+   names, household size, time budget, language. The field asks for no reason and does
+   not inherently store Art. 9 health data. Used to personalise recipes under Art. 6(1)(b).
    The labels are **Things I avoid** (English) and **Was ich meide** (German).
 5. **User content** — recipes, inventory items and recipe-chat messages are stored in
    our Postgres DB and deleted with the account.

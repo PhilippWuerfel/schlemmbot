@@ -150,9 +150,8 @@ const en = {
 	pref_household_invalid: 'Household size must be between 1 and 12.',
 	pref_excluded_ingredients: 'Things I avoid',
 	pref_excluded_ingredient_placeholder: 'e.g. peanuts',
-	pref_excluded_ingredients_hint:
-		'Enter ingredient names only. Do not enter health or medical information.',
-	pref_add: 'Add',
+	pref_excluded_ingredients_hint: 'Excluded from recipe suggestions.',
+	pref_add_excluded_ingredient: 'Add excluded ingredient',
 	pref_remove_excluded_ingredient: 'Stop avoiding {ingredient}',
 	pref_saved: 'Preferences saved.',
 	pref_save: 'Save preferences',
@@ -425,9 +424,8 @@ const de: Record<MessageKey, string> = {
 	pref_household_invalid: 'Die Haushaltsgröße muss zwischen 1 und 12 liegen.',
 	pref_excluded_ingredients: 'Was ich meide',
 	pref_excluded_ingredient_placeholder: 'z. B. Erdnüsse',
-	pref_excluded_ingredients_hint:
-		'Gib nur Namen von Zutaten ein, keine gesundheitlichen oder medizinischen Angaben.',
-	pref_add: 'Hinzufügen',
+	pref_excluded_ingredients_hint: 'Für Rezeptvorschläge ausgeschlossen.',
+	pref_add_excluded_ingredient: 'Ausgeschlossene Zutat hinzufügen',
 	pref_remove_excluded_ingredient: '{ingredient} nicht mehr meiden',
 	pref_saved: 'Einstellungen gespeichert.',
 	pref_save: 'Einstellungen speichern',
