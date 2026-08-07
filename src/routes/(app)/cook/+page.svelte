@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Textarea } from '$lib/components/ui/textarea';
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Card from '$lib/components/ui/card';
 	import RecipeCard from '$lib/components/recipes/RecipeCard.svelte';
@@ -107,29 +107,52 @@
 </script>
 
 <div class="mx-auto flex max-w-5xl flex-col gap-6">
-	<h1 class="text-2xl font-semibold">{t('cook_title')}</h1>
+	<h1 class="text-3xl font-semibold tracking-tight">{t('cook_title')}</h1>
 
-	<section class="flex flex-col gap-3">
-		<p class="font-medium">{t('cook_mood')}</p>
-		<div class="flex flex-wrap gap-2">
-			{#each INTENTS as opt (opt.value)}
-				<Button
-					variant={intent === opt.value ? 'default' : 'outline'}
-					size="sm"
-					aria-pressed={intent === opt.value}
-					class="h-11"
-					onclick={() => (intent = opt.value)}
-				>
-					{t(opt.labelKey)}
-				</Button>
-			{/each}
+	<section class="flex flex-col gap-5">
+		<div class="flex min-w-0 items-stretch gap-2 sm:gap-3">
+			<Textarea
+				bind:value={prompt}
+				maxlength={500}
+				placeholder={t('cook_prompt_placeholder')}
+				aria-label={t('cook_prompt_label')}
+				class="min-h-28 min-w-0 flex-1 resize-y sm:min-h-36"
+				onkeydown={(event) => {
+					if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !loading) {
+						event.preventDefault();
+						generate();
+					}
+				}}
+			/>
+			<Button
+				onclick={generate}
+				disabled={loading}
+				aria-label={loading ? t('cook_generating') : t('cook_generate')}
+				class="size-14 shrink-0 self-start sm:h-auto sm:min-h-36 sm:w-28 sm:self-stretch"
+			>
+				{#if loading}
+					<Loader2 class="size-6 animate-spin" aria-hidden="true" />
+				{:else}
+					<Sparkles class="size-7" aria-hidden="true" />
+				{/if}
+			</Button>
 		</div>
 
 		<Card.Root>
-			<Card.Header class="pb-3">
-				<Card.Title class="text-base">{t('cook_preferences_title')}</Card.Title>
-			</Card.Header>
-			<Card.Content>
+			<Card.Content class="flex flex-col gap-4 pt-4 sm:pt-5">
+				<div class="flex flex-wrap gap-2">
+					{#each INTENTS as opt (opt.value)}
+						<Button
+							variant={intent === opt.value ? 'default' : 'outline'}
+							size="sm"
+							aria-pressed={intent === opt.value}
+							class="h-11"
+							onclick={() => (intent = opt.value)}
+						>
+							{t(opt.labelKey)}
+						</Button>
+					{/each}
+				</div>
 				<CookPreferences
 					bind:dietary
 					bind:timeBudget
@@ -151,28 +174,6 @@
 				{/if}
 			</Card.Content>
 		</Card.Root>
-
-		<div class="flex flex-col gap-2 sm:flex-row">
-			<Input
-				bind:value={prompt}
-				maxlength={500}
-				placeholder={t('cook_prompt_placeholder')}
-				aria-label={t('cook_prompt_label')}
-				class="h-11 sm:flex-1"
-				onkeydown={(e) => {
-					if (e.key === 'Enter' && !loading) generate();
-				}}
-			/>
-			<Button onclick={generate} disabled={loading} class="h-11 sm:w-40">
-				{#if loading}
-					<Loader2 class="size-4 animate-spin" aria-hidden="true" />
-					{t('cook_generating')}
-				{:else}
-					<Sparkles class="size-4" aria-hidden="true" />
-					{t('cook_generate')}
-				{/if}
-			</Button>
-		</div>
 
 		{#if data.inventoryCount === 0}
 			<p class="text-sm text-muted-foreground">

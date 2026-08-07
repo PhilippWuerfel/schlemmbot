@@ -3,19 +3,12 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Plus, X } from '@lucide/svelte';
-	import {
-		preferencesInput,
-		DIETARY_OPTIONS,
-		MAX_EXCLUDED_INGREDIENTS,
-		MAX_EXCLUDED_INGREDIENT_LENGTH,
-		TIME_BUDGET_OPTIONS
-	} from '$lib/schemas/preferences';
+	import { preferencesInput, DIETARY_OPTIONS, TIME_BUDGET_OPTIONS } from '$lib/schemas/preferences';
 	import { savePreferences } from '$lib/remote-functions/preferences.remote';
 	import { useI18n } from '$lib/i18n/context.svelte';
 	import type { MessageKey } from '$lib/i18n/messages';
 	import type { Dietary, TimeBudget, PreferencesDto } from './types';
+	import ExcludedIngredientsField from './ExcludedIngredientsField.svelte';
 
 	let { preferences }: { preferences: PreferencesDto | null } = $props();
 
@@ -43,23 +36,10 @@
 	let householdSize = $state<number | null>(preferences?.householdSize ?? null);
 	// svelte-ignore state_referenced_locally
 	let excludedIngredients = $state<string[]>(preferences?.excludedIngredients ?? []);
-	let excludedIngredientDraft = $state('');
 	let error = $state<string | null>(null);
 	let saved = $state(false);
 	let saving = $state(false);
 	let invalidField = $state<string | null>(null);
-
-	function addExcludedIngredient() {
-		const value = excludedIngredientDraft.trim();
-		if (value && !excludedIngredients.includes(value)) {
-			excludedIngredients = [...excludedIngredients, value];
-		}
-		excludedIngredientDraft = '';
-	}
-
-	function removeExcludedIngredient(value: string) {
-		excludedIngredients = excludedIngredients.filter((ingredient) => ingredient !== value);
-	}
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
@@ -143,53 +123,13 @@
 		/>
 	</div>
 
-	<div class="flex flex-col gap-1.5">
-		<Label for="excludedIngredient">{t('pref_excluded_ingredients')}</Label>
-		<div class="flex items-center gap-2">
-			<Input
-				id="excludedIngredient"
-				bind:value={excludedIngredientDraft}
-				placeholder={t('pref_excluded_ingredient_placeholder')}
-				maxlength={MAX_EXCLUDED_INGREDIENT_LENGTH}
-				class="h-11"
-				onkeydown={(e) => {
-					if (e.key === 'Enter') {
-						e.preventDefault();
-						addExcludedIngredient();
-					}
-				}}
-			/>
-			<Button
-				type="button"
-				variant="outline"
-				size="icon"
-				class="size-11"
-				disabled={excludedIngredients.length >= MAX_EXCLUDED_INGREDIENTS}
-				aria-label={t('pref_add_excluded_ingredient')}
-				onclick={addExcludedIngredient}
-			>
-				<Plus />
-			</Button>
-		</div>
-		<p class="text-sm text-muted-foreground">{t('pref_excluded_ingredients_hint')}</p>
-		{#if excludedIngredients.length > 0}
-			<div class="flex flex-wrap gap-2 pt-1">
-				{#each excludedIngredients as ingredient (ingredient)}
-					<Badge variant="secondary" class="gap-1">
-						{ingredient}
-						<button
-							type="button"
-							aria-label={t('pref_remove_excluded_ingredient', { ingredient })}
-							onclick={() => removeExcludedIngredient(ingredient)}
-							class="inline-flex size-11 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-3"
-						>
-							<X class="size-3" />
-						</button>
-					</Badge>
-				{/each}
-			</div>
-		{/if}
-	</div>
+	<ExcludedIngredientsField
+		id="excludedIngredients"
+		bind:excludedIngredients
+		invalid={invalidField === 'excludedIngredients'}
+		errorId="preferences-error"
+		showDescription
+	/>
 
 	{#if error}
 		<p id="preferences-error" class="text-sm text-destructive" role="alert">{error}</p>
