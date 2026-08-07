@@ -106,8 +106,8 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-5xl flex-col gap-6">
-	<h1 class="text-3xl font-semibold tracking-tight">{t('cook_title')}</h1>
+<div class="flex flex-col gap-6">
+	<h1 class="text-2xl font-semibold tracking-tight md:text-3xl">{t('cook_title')}</h1>
 
 	<section class="flex flex-col gap-5">
 		<div class="flex min-w-0 items-stretch gap-2 sm:gap-3">
@@ -196,7 +196,7 @@
 	{#if loading && streaming.length > 0}
 		<section class="flex flex-col gap-3" aria-live="polite">
 			<h2 class="text-lg font-semibold">{t('cook_generating_recipes')}</h2>
-			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 				{#each streaming as recipe, i (i)}
 					<li class="min-w-0">
 						<StreamingRecipeCard {recipe} />
@@ -205,7 +205,7 @@
 			</ul>
 		</section>
 	{:else if loading && results.length === 0}
-		<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+		<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
 			{#each [0, 1, 2] as i (i)}
 				<li class="min-w-0">
 					<div class="h-40 animate-pulse rounded-xl border bg-muted/50"></div>
@@ -221,7 +221,7 @@
 					<Badge variant="secondary">{t('cook_demo_badge')}</Badge>
 				{/if}
 			</div>
-			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 				{#each results as recipe (recipe.id)}
 					<li class="min-w-0">
 						<RecipeCard {recipe} />

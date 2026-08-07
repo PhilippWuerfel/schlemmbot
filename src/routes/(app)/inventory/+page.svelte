@@ -66,51 +66,95 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
-	<h1 class="text-2xl font-semibold">{t('inventory_title')}</h1>
+<div class="flex flex-col gap-6">
+	<h1 class="text-2xl font-semibold tracking-tight md:text-3xl">{t('inventory_title')}</h1>
 
-	<!-- overflow-visible so the autocomplete dropdown isn't clipped by the card -->
-	<Card.Root class="overflow-visible">
-		<Card.Header>
-			<Card.Title>{t('inventory_add_item')}</Card.Title>
-		</Card.Header>
-		<Card.Content>
-			<SmartIngredientInput
-				submitLabel={t('inventory_add_item_button')}
-				onsubmit={async (values) => {
-					await addInventoryItem(values);
-				}}
-			/>
-
-			<div class="mt-4 flex flex-col gap-2 border-t pt-4">
-				<input
-					bind:this={fileInput}
-					type="file"
-					accept="image/*"
-					capture="environment"
-					class="hidden"
-					onchange={onFileSelected}
+	<div class="grid items-start gap-6 lg:grid-cols-2">
+		<!-- overflow-visible so the autocomplete dropdown isn't clipped by the card -->
+		<Card.Root class="overflow-visible">
+			<Card.Header>
+				<Card.Title>{t('inventory_add_item')}</Card.Title>
+			</Card.Header>
+			<Card.Content>
+				<SmartIngredientInput
+					submitLabel={t('inventory_add_item_button')}
+					onsubmit={async (values) => {
+						await addInventoryItem(values);
+					}}
 				/>
-				<Button
-					type="button"
-					variant="outline"
-					disabled={scanning}
-					onclick={() => fileInput?.click()}
-				>
-					{#if scanning}
-						<Loader2 class="size-4 animate-spin" aria-hidden="true" />
-						{t('inventory_scan_scanning')}
-					{:else}
-						<Camera class="size-4" aria-hidden="true" />
-						{t('inventory_scan_button')}
+
+				<div class="mt-4 flex flex-col gap-2 border-t pt-4">
+					<input
+						bind:this={fileInput}
+						type="file"
+						accept="image/*"
+						capture="environment"
+						class="hidden"
+						onchange={onFileSelected}
+					/>
+					<Button
+						type="button"
+						variant="outline"
+						disabled={scanning}
+						onclick={() => fileInput?.click()}
+					>
+						{#if scanning}
+							<Loader2 class="size-4 animate-spin" aria-hidden="true" />
+							{t('inventory_scan_scanning')}
+						{:else}
+							<Camera class="size-4" aria-hidden="true" />
+							{t('inventory_scan_button')}
+						{/if}
+					</Button>
+					{#if scanError}
+						<p class="text-destructive text-sm">{scanError}</p>
 					{/if}
-				</Button>
-				{#if scanError}
-					<p class="text-destructive text-sm">{scanError}</p>
-				{/if}
-			</div>
-		</Card.Content>
-	</Card.Root>
+				</div>
+			</Card.Content>
+		</Card.Root>
+
+		<section class="flex flex-col gap-2">
+			<h2 class="text-lg font-semibold">{t('inventory_your_pantry')}</h2>
+			{#if deleteError}
+				<p class="text-destructive text-sm" role="alert">{deleteError}</p>
+			{/if}
+			{#if items.loading && !items.current}
+				<p class="text-muted-foreground">{t('common_loading')}</p>
+			{:else if (items.current ?? []).length === 0}
+				<p class="text-muted-foreground">{t('inventory_empty')}</p>
+			{:else}
+				<ul class="flex flex-col divide-y rounded-lg border">
+					{#each items.current ?? [] as item (item.id)}
+						<li class="flex items-center gap-3 p-3">
+							<div class="min-w-0 flex-1">
+								<p class="truncate font-medium">{item.name}</p>
+								{#if formatQty(item)}
+									<p class="text-sm text-muted-foreground">{formatQty(item)}</p>
+								{/if}
+							</div>
+							<Button
+								variant="ghost"
+								size="icon"
+								aria-label={t('inventory_edit_aria', { name: item.name })}
+								onclick={() => (editing = item)}
+							>
+								<Pencil class="size-4" />
+							</Button>
+							<Button
+								variant="ghost"
+								size="icon"
+								disabled={deletingId !== null}
+								aria-label={t('inventory_delete_aria', { name: item.name })}
+								onclick={() => onDelete(item.id)}
+							>
+								<Trash2 class="size-4" />
+							</Button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	</div>
 
 	{#if review}
 		{#key review}
@@ -121,48 +165,6 @@
 			/>
 		{/key}
 	{/if}
-
-	<section class="flex flex-col gap-2">
-		<h2 class="text-lg font-semibold">{t('inventory_your_pantry')}</h2>
-		{#if deleteError}
-			<p class="text-destructive text-sm" role="alert">{deleteError}</p>
-		{/if}
-		{#if items.loading && !items.current}
-			<p class="text-muted-foreground">{t('common_loading')}</p>
-		{:else if (items.current ?? []).length === 0}
-			<p class="text-muted-foreground">{t('inventory_empty')}</p>
-		{:else}
-			<ul class="flex flex-col divide-y rounded-lg border">
-				{#each items.current ?? [] as item (item.id)}
-					<li class="flex items-center gap-3 p-3">
-						<div class="min-w-0 flex-1">
-							<p class="truncate font-medium">{item.name}</p>
-							{#if formatQty(item)}
-								<p class="text-sm text-muted-foreground">{formatQty(item)}</p>
-							{/if}
-						</div>
-						<Button
-							variant="ghost"
-							size="icon"
-							aria-label={t('inventory_edit_aria', { name: item.name })}
-							onclick={() => (editing = item)}
-						>
-							<Pencil class="size-4" />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon"
-							disabled={deletingId !== null}
-							aria-label={t('inventory_delete_aria', { name: item.name })}
-							onclick={() => onDelete(item.id)}
-						>
-							<Trash2 class="size-4" />
-						</Button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
 </div>
 
 <Sheet.Root open={editing != null} onOpenChange={(open) => (editing = open ? editing : null)}>

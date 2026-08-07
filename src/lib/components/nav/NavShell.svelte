@@ -36,7 +36,9 @@
 
 	<!-- Page content -->
 	<main class="min-w-0 flex-1 px-4 pt-4 pb-20 md:px-8 md:py-8 md:pb-8">
-		{@render children()}
+		<div class="mx-auto w-full max-w-7xl">
+			{@render children()}
+		</div>
 	</main>
 
 	<!-- Bottom tab bar: mobile only -->

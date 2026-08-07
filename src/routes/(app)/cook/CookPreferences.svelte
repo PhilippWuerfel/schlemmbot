@@ -40,7 +40,7 @@
 
 </script>
 
-<div class="grid gap-4 sm:grid-cols-3">
+<div class="grid gap-4 md:grid-cols-3">
 	<div class="flex min-w-0 flex-col gap-1.5">
 		<Label for="cookHouseholdSize">{t('cook_preferences_servings')}</Label>
 		<Input
