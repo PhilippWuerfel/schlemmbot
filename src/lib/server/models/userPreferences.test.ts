@@ -136,12 +136,27 @@ describe.skipIf(!hasDb)('userPreferences model', () => {
 		expect(read?.excludedIngredients).toEqual([]);
 	});
 
+	test('getForUser treats the legacy omnivore value as no preference', async () => {
+		const id = await owner('legacy-omnivore');
+
+		await db.orm.public.UserPreferences.create({
+			id: crypto.randomUUID(),
+			userId: id,
+			dietary: 'omnivore',
+			excludedIngredients: [],
+			householdSize: null,
+			timeBudget: null
+		});
+
+		expect((await prefs.getForUser(id))?.dietary).toBeNull();
+	});
+
 	test('upsertForUser is scoped to userId — one user cannot overwrite another', async () => {
 		const a = await owner('scope-a');
 		const b = await owner('scope-b');
 
 		await prefs.upsertForUser(a, { dietary: 'vegan', excludedIngredients: [] });
-		await prefs.upsertForUser(b, { dietary: 'omnivore', excludedIngredients: [] });
+		await prefs.upsertForUser(b, { dietary: 'pescetarian', excludedIngredients: [] });
 
 		const readA = await prefs.getForUser(a);
 		expect(readA?.dietary).toBe('vegan');

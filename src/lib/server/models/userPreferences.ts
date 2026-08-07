@@ -17,7 +17,9 @@ function toDto(row: {
 	language: string | null;
 }): PreferencesDto {
 	return {
-		dietary: dietaryValue.parse(row.dietary),
+		// Legacy profiles stored "omnivore" for the same semantics as no preference.
+		// Keep null canonical; omnivore is no longer exposed or accepted for new writes.
+		dietary: row.dietary === 'omnivore' ? null : dietaryValue.parse(row.dietary),
 		excludedIngredients: excludedIngredientsSchema.parse(row.excludedIngredients ?? []),
 		householdSize: row.householdSize,
 		timeBudget: timeBudgetValue.parse(row.timeBudget),

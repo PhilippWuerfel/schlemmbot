@@ -59,6 +59,10 @@ describe('AI mock fallback — agent-mode contract', () => {
 	test('mock does not use unclassified inventory for a restricted diet', () => {
 		const recipes = mockRecipes({
 			...ctx,
+			input: {
+				...ctx.input,
+				preferences: { ...ctx.input.preferences, dietary: 'pescetarian' }
+			},
 			inventory: [{ id: 'meat', name: 'chicken', quantity: null, unit: null }]
 		});
 
@@ -105,6 +109,17 @@ describe('prompt language follows the locale', () => {
 		expect(buildUser(ctx)).toContain(
 			'Excluded ingredients (HARD constraint — never include): peanut.'
 		);
+	});
+
+	test('makes pescetarian restrictions explicit', () => {
+		const user = buildUser({
+			...ctx,
+			input: {
+				...ctx.input,
+				preferences: { ...ctx.input.preferences, dietary: 'pescetarian' }
+			}
+		});
+		expect(user).toContain('fish and shellfish are allowed. Never include meat or poultry.');
 	});
 
 	test('the rules instruct English for locale "en"', () => {
