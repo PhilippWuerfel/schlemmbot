@@ -29,7 +29,7 @@ This roadmap is directional context, not a delivery commitment.
     2. Inventory (CRUD for a list of ingredients)
     3. Cook ("cooking companion" — most of AI interaction will happen here)
     4. User (settings such as pw or email change, preferences, log out)
-- user preferences (dietary, allergies, household size, time budget)
+- user preferences (dietary, excluded ingredients, household size, time budget)
 - recipe catalog and detail views
 - cooking companion: AI recipe generation (planetary-health-diet grounding, intent +
   inventory + preferences, provider-agnostic via the Vercel AI SDK, offline mock fallback)

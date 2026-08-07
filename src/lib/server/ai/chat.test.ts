@@ -29,4 +29,19 @@ describe('chat system prompt — language follows the locale', () => {
 		const system = buildChatSystem(recipe as any, null, 'en');
 		expect(system).toContain('Respond in English.');
 	});
+
+	test('includes excluded ingredients as a hard constraint', () => {
+		const system = buildChatSystem(
+			recipe as any,
+			{
+				dietary: null,
+				excludedIngredients: ['peanut'],
+				householdSize: null,
+				timeBudget: null,
+				language: null
+			},
+			'en'
+		);
+		expect(system).toContain('excluded ingredients, never suggest these: peanut');
+	});
 });

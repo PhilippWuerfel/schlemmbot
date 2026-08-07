@@ -42,8 +42,10 @@ export function buildChatSystem(
 		...recipe.steps.map((s, idx) => `${idx + 1}. ${s}`)
 	];
 
-	if (prefs?.allergies?.length) {
-		lines.push(`HARD CONSTRAINT — allergies, never suggest these: ${prefs.allergies.join(', ')}.`);
+	if (prefs?.excludedIngredients.length) {
+		lines.push(
+			`HARD CONSTRAINT — excluded ingredients, never suggest these: ${prefs.excludedIngredients.join(', ')}.`
+		);
 	}
 	if (prefs?.dietary) {
 		lines.push(`HARD CONSTRAINT — dietary preference: ${prefs.dietary}. Never violate it.`);

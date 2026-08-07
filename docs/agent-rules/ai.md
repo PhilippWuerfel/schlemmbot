@@ -88,7 +88,7 @@ A photo is scanned into structured candidates the user confirms; it never writes
   dynamic (a date, the user) so it can later become a cacheable prompt prefix. Per-request /
   per-user context belongs in the USER snippets.
 - **PHD is default guidance, not a hard rule.** Source PHD grounding from the reference data
-  (not hardcoded prose); an explicit user request may override it. Allergies and dietary
+  (not hardcoded prose); an explicit user request may override it. Excluded ingredients and dietary
   preference are hard constraints and are never overridden.
 - **Prompt language is locale-driven, never hardcoded.** The "Respond in {language}" line comes
   from `AI_LANGUAGE_NAME[locale]` (`src/lib/i18n/locales.ts`); there is no fixed `LANGUAGE`

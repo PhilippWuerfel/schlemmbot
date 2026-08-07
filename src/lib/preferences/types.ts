@@ -6,7 +6,7 @@ export type TimeBudget = (typeof TIME_BUDGET_OPTIONS)[number];
 
 export type PreferencesDto = {
 	dietary: Dietary | null;
-	allergies: string[];
+	excludedIngredients: string[];
 	householdSize: number | null;
 	timeBudget: TimeBudget | null;
 	language: Locale | null;

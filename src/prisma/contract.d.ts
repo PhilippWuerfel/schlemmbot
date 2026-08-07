@@ -30,7 +30,7 @@ import type {
 } from '@prisma-next/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'sha256:6d06c5db738f766301cb8616807700ddfdc0e12726f32dd6d6461d8d7cc5d8c7'>;
+  StorageHashBase<'sha256:2a586d727d35791e1e450865d5c1342256a335d09ff85ba15c023ebb4e6e5dc1'>;
 export type ExecutionHash =
   ExecutionHashBase<'sha256:a9ca21307507b0223526c104c3e6213046b46265b33c2a828e6c825a528eed60'>;
 export type ProfileHash =
@@ -141,7 +141,7 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
       readonly dietary: CodecTypes['pg/text@1']['output'] | null;
-      readonly allergies: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly excludedIngredients: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly householdSize: CodecTypes['pg/int4@1']['output'] | null;
       readonly timeBudget: CodecTypes['pg/text@1']['output'] | null;
       readonly language: CodecTypes['pg/text@1']['output'] | null;
@@ -256,7 +256,7 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
       readonly dietary: CodecTypes['pg/text@1']['input'] | null;
-      readonly allergies: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly excludedIngredients: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly householdSize: CodecTypes['pg/int4@1']['input'] | null;
       readonly timeBudget: CodecTypes['pg/text@1']['input'] | null;
       readonly language: CodecTypes['pg/text@1']['input'] | null;
@@ -899,7 +899,7 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
-                readonly allergies: {
+                readonly excludedIngredients: {
                   readonly nativeType: 'jsonb';
                   readonly codecId: 'pg/jsonb@1';
                   readonly nullable: true;
@@ -1694,7 +1694,7 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly allergies: {
+              readonly excludedIngredients: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
@@ -1736,7 +1736,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly userId: { readonly column: 'userId' };
                 readonly dietary: { readonly column: 'dietary' };
-                readonly allergies: { readonly column: 'allergies' };
+                readonly excludedIngredients: { readonly column: 'excludedIngredients' };
                 readonly householdSize: { readonly column: 'householdSize' };
                 readonly timeBudget: { readonly column: 'timeBudget' };
                 readonly language: { readonly column: 'language' };

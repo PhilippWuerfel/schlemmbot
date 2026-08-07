@@ -4,7 +4,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
-	import { X } from '@lucide/svelte';
+	import { Plus, X } from '@lucide/svelte';
 	import {
 		preferencesInput,
 		DIETARY_OPTIONS,
@@ -40,21 +40,23 @@
 	// svelte-ignore state_referenced_locally
 	let householdSize = $state<number | null>(preferences?.householdSize ?? null);
 	// svelte-ignore state_referenced_locally
-	let allergies = $state<string[]>(preferences?.allergies ?? []);
-	let allergyDraft = $state('');
+	let excludedIngredients = $state<string[]>(preferences?.excludedIngredients ?? []);
+	let excludedIngredientDraft = $state('');
 	let error = $state<string | null>(null);
 	let saved = $state(false);
 	let saving = $state(false);
 	let invalidField = $state<string | null>(null);
 
-	function addAllergy() {
-		const value = allergyDraft.trim();
-		if (value && !allergies.includes(value)) allergies = [...allergies, value];
-		allergyDraft = '';
+	function addExcludedIngredient() {
+		const value = excludedIngredientDraft.trim();
+		if (value && !excludedIngredients.includes(value)) {
+			excludedIngredients = [...excludedIngredients, value];
+		}
+		excludedIngredientDraft = '';
 	}
 
-	function removeAllergy(value: string) {
-		allergies = allergies.filter((a) => a !== value);
+	function removeExcludedIngredient(value: string) {
+		excludedIngredients = excludedIngredients.filter((ingredient) => ingredient !== value);
 	}
 
 	async function handleSubmit(event: SubmitEvent) {
@@ -66,7 +68,7 @@
 			dietary: dietary === '' ? null : dietary,
 			timeBudget: timeBudget === '' ? null : timeBudget,
 			householdSize: householdSize == null ? null : Number(householdSize),
-			allergies
+			excludedIngredients
 		});
 		if (!parsed.success) {
 			const field = String(parsed.error.issues[0]?.path[0] ?? '');
@@ -140,30 +142,41 @@
 	</div>
 
 	<div class="flex flex-col gap-1.5">
-		<Label for="allergy">{t('pref_allergies')}</Label>
-		<div class="flex gap-2">
+		<Label for="excludedIngredient">{t('pref_excluded_ingredients')}</Label>
+		<div class="flex items-center gap-2">
 			<Input
-				id="allergy"
-				bind:value={allergyDraft}
-				placeholder={t('pref_allergy_placeholder')}
+				id="excludedIngredient"
+				bind:value={excludedIngredientDraft}
+				placeholder={t('pref_excluded_ingredient_placeholder')}
+				class="h-11"
 				onkeydown={(e) => {
 					if (e.key === 'Enter') {
 						e.preventDefault();
-						addAllergy();
+						addExcludedIngredient();
 					}
 				}}
 			/>
-			<Button type="button" variant="outline" onclick={addAllergy}>{t('pref_add')}</Button>
+			<Button
+				type="button"
+				variant="outline"
+				size="icon"
+				class="size-11"
+				aria-label={t('pref_add_excluded_ingredient')}
+				onclick={addExcludedIngredient}
+			>
+				<Plus />
+			</Button>
 		</div>
-		{#if allergies.length > 0}
+		<p class="text-sm text-muted-foreground">{t('pref_excluded_ingredients_hint')}</p>
+		{#if excludedIngredients.length > 0}
 			<div class="flex flex-wrap gap-2 pt-1">
-				{#each allergies as allergy (allergy)}
+				{#each excludedIngredients as ingredient (ingredient)}
 					<Badge variant="secondary" class="gap-1">
-						{allergy}
+						{ingredient}
 						<button
 							type="button"
-							aria-label={t('pref_remove_allergy', { allergy })}
-							onclick={() => removeAllergy(allergy)}
+							aria-label={t('pref_remove_excluded_ingredient', { ingredient })}
+							onclick={() => removeExcludedIngredient(ingredient)}
 							class="inline-flex size-11 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-3"
 						>
 							<X class="size-3" />

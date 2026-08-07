@@ -14,7 +14,7 @@ const ctx: GenerateContext = {
 	input: { intent: 'use_inventory' },
 	prefs: {
 		dietary: 'vegan',
-		allergies: ['peanut'],
+		excludedIngredients: ['peanut'],
 		householdSize: 4,
 		timeBudget: 'quick',
 		language: null
@@ -67,6 +67,12 @@ describe('AI mock stream — progressive reveal contract', () => {
 });
 
 describe('prompt language follows the locale', () => {
+	test('includes excluded ingredients as a hard constraint', () => {
+		expect(buildUser(ctx)).toContain(
+			'Excluded ingredients (HARD constraint — never include): peanut.'
+		);
+	});
+
 	test('the rules instruct English for locale "en"', () => {
 		expect(buildUser({ ...ctx, locale: 'en' })).toContain('Respond in English.');
 	});

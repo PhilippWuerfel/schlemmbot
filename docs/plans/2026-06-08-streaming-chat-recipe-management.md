@@ -222,7 +222,7 @@ conversations + messages are removed.
 - **`proposeEdit` remote command** (`recipe.remote.ts`; non-streaming → a command, not an endpoint) —
   `requireUser` → owned recipe + prefs → `generateText({ model: recipeModel /* stronger */,
   output: Output.object({ schema: recipeEditInput }), ... })` grounded in **the current recipe + the windowed conversation +
-  the change summary**, allergies/dietary still enforced as hard constraints. Returns a **validated,
+  the change summary**, excluded ingredients and dietary preference still enforced as hard constraints. Returns a **validated,
   unpersisted** proposed draft. Mock variant; 503 on failure.
 - **Client diff UI** (detail page) — field-level current-vs-proposed diff
   (title/summary/servings/prep/ingredients/steps); inline-editable proposal; **Confirm →**

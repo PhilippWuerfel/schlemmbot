@@ -190,7 +190,7 @@ await db.orm.public.UserPreferences.create({
 	id: `prefs-${user.id}`,
 	userId: user.id,
 	dietary: 'vegetarian',
-	allergies: ['peanuts'],
+	excludedIngredients: ['peanuts'],
 	householdSize: 2,
 	timeBudget: 'normal'
 });

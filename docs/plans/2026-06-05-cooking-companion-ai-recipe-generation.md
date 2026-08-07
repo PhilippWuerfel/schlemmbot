@@ -164,7 +164,7 @@ and detail view for free.
      dishes.
    - **User (volatile):** the chosen intent, the inventory list, the preferences, and the
      free-text wish. Plus the fixed rules: **respond in English**, return **exactly 3**
-     recipes, **honour allergies and dietary preference** (hard constraints), **scale
+     recipes, **honour excluded ingredients and dietary preference** (hard constraints), **scale
      servings to `householdSize`**, and **respect the `timeBudget`** preference.
 3. Calls the model via `generateObject` (or the **mock** if no key) → 3 schema-validated
    drafts.
@@ -251,7 +251,7 @@ behind one module so the rest of the app only sees `Promise<RecipeDraft[]>` — 
 - **`prompt.ts`** — `buildSystem()` returns the **frozen** prefix (role + `phdSummary`);
   `buildUser(inventory, prefs, intent, freeText)` returns the **volatile** part. The fixed
   rules belong here (see the spec above): **respond in English**, return **exactly 3**
-  recipes, **honour allergies + dietary preference** as hard constraints, **scale servings
+  recipes, **honour excluded ingredients and dietary preference** as hard constraints, **scale servings
   to `householdSize`**, **respect `timeBudget`**. Keep the English instruction in one place
   so a later locale switch is a one-liner.
 - **`provider.ts`** — the one place that names a vendor; everything else is vendor-neutral:

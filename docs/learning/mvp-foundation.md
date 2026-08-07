@@ -212,7 +212,8 @@ state as `number | null` and drop the `.trim()`. (Contrast: the inventory *quant
 - **Lesson (reinforced):** always run the form in a browser. Two of this plan's real bugs
   (`experimental_async_required`, this one) only surfaced at runtime.
 
-**Allergies tag input.** A small custom control: a draft `<Input>` + "Add" button pushes into a
+**Excluded ingredients tag input.** Labelled **Things I avoid** in English and **Was ich meide** in
+German, this small custom control uses a draft `<Input>` + "Add" button that pushes into a
 `string[]` state, each tag a removable `Badge`. Enter in the draft adds without submitting the
 outer form (`e.preventDefault()`).
 

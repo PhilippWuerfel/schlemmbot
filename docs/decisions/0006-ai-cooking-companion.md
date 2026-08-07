@@ -84,8 +84,8 @@ and per-request USER snippets (intent, inventory, preferences, free-text, rules)
 be plugged in or out by editing those arrays — the extension point for future per-user
 grounding (e.g. a personal cookbook / favourites) is a USER snippet, so the system prefix
 stays frozen. The planetary health diet is the **default guidance** an explicit free-text
-request may override; **allergies and dietary preference remain hard constraints** (safety /
-the user's standing setting), never overridden. The per-recipe **chat** reuses this design: a
+request may override; **excluded ingredients and dietary preference remain hard constraints**
+(the user's standing settings), never overridden. The per-recipe **chat** reuses this design: a
 byte-stable, cacheable system prefix (role + recipe context + hard constraints) followed by the
 windowed conversation.
 
@@ -146,7 +146,7 @@ editing. *(Now in scope as of 2026-06-08, previously excluded: recipe management
   schema is the persisted-chat `Conversation` / `Message` pair.
 - The prompt (generation and chat) is built from optional snippets with a byte-stable, cacheable
   system prefix; PHD grounding is sourced from the reference data and is guidance an explicit
-  request may override — but allergy and dietary constraints are never overridden.
+  request may override — but constraints for excluded ingredients and dietary preference are never overridden.
 
 ## Notes
 
