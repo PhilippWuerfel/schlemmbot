@@ -1,12 +1,10 @@
 import type { InventoryItemDto } from '$lib/inventory/types';
-import type { PreferencesDto } from '$lib/preferences/types';
 import type { CookInput } from '$lib/schemas/cook';
 import type { Locale } from '$lib/i18n/locales';
 import type { DetectedIngredient, RecipeDraft } from './schema';
 
 export type GenerateContext = {
 	input: CookInput;
-	prefs: PreferencesDto | null;
 	inventory: InventoryItemDto[];
 	locale: Locale;
 };

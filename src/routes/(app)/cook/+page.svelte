@@ -12,6 +12,9 @@
 	import type { CookIntent } from '$lib/schemas/cook';
 	import type { RecipeDraftPartial, RecipeListItem } from '$lib/recipes/types';
 	import { generationStreamEvent } from '$lib/stream-events';
+	import { generateInput } from '$lib/schemas/cook';
+	import type { Dietary, TimeBudget } from '$lib/preferences/types';
+	import CookPreferences from './CookPreferences.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -26,15 +29,49 @@
 
 	let intent = $state<CookIntent>('use_inventory');
 	let prompt = $state('');
+	// svelte-ignore state_referenced_locally
+	let dietary = $state<Dietary | ''>(data.preferences?.dietary ?? '');
+	// svelte-ignore state_referenced_locally
+	let timeBudget = $state<TimeBudget | ''>(data.preferences?.timeBudget ?? '');
+	// svelte-ignore state_referenced_locally
+	let householdSize = $state<number | null>(data.preferences?.householdSize ?? null);
+	// svelte-ignore state_referenced_locally
+	let excludedIngredients = $state<string[]>(data.preferences?.excludedIngredients ?? []);
 	let loading = $state(false);
 	let results = $state<RecipeListItem[]>([]);
 	let streaming = $state<RecipeDraftPartial[]>([]);
 	let isMock = $state(false);
 	let errorMsg = $state<string | null>(null);
+	let invalidField = $state<string | null>(null);
+
+	function currentInput() {
+		return {
+			intent,
+			prompt: prompt.trim() || undefined,
+			preferences: {
+				dietary: dietary === '' ? null : dietary,
+				timeBudget: timeBudget === '' ? null : timeBudget,
+				householdSize: householdSize == null ? null : Number(householdSize),
+				excludedIngredients
+			}
+		};
+	}
+
+	function validatePreferences() {
+		const parsed = generateInput.safeParse(currentInput());
+		if (parsed.success) {
+			invalidField = null;
+			return parsed.data;
+		}
+		invalidField = String(parsed.error.issues[0]?.path[1] ?? '');
+		return null;
+	}
 
 	// Stream from the generate endpoint: read newline-delimited JSON events, render
 	// partial drafts as they fill in, then swap to the persisted recipes on "done".
 	async function generate() {
+		const input = validatePreferences();
+		if (!input) return;
 		loading = true;
 		errorMsg = null;
 		streaming = [];
@@ -42,7 +79,7 @@
 			const res = await fetch('/cook/generate', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ intent, prompt: prompt.trim() || undefined })
+				body: JSON.stringify(input)
 			});
 			if (!res.ok || !res.body) {
 				throw new UserVisibleError(t('cook_error'));
@@ -80,6 +117,7 @@
 					variant={intent === opt.value ? 'default' : 'outline'}
 					size="sm"
 					aria-pressed={intent === opt.value}
+					class="h-11"
 					onclick={() => (intent = opt.value)}
 				>
 					{t(opt.labelKey)}
@@ -87,18 +125,45 @@
 			{/each}
 		</div>
 
+		<Card.Root>
+			<Card.Header class="pb-3">
+				<Card.Title class="text-base">{t('cook_preferences_title')}</Card.Title>
+			</Card.Header>
+			<Card.Content>
+				<CookPreferences
+					bind:dietary
+					bind:timeBudget
+					bind:householdSize
+					bind:excludedIngredients
+					{invalidField}
+					onHouseholdBlur={() => {
+						validatePreferences();
+					}}
+				/>
+				{#if invalidField === 'householdSize'}
+					<p id="cook-preferences-error" class="mt-2 text-sm text-destructive" role="alert">
+						{t('cook_preferences_servings_invalid')}
+					</p>
+				{:else if invalidField === 'excludedIngredients'}
+					<p id="cook-preferences-error" class="mt-2 text-sm text-destructive" role="alert">
+						{t('cook_preferences_excluded_invalid')}
+					</p>
+				{/if}
+			</Card.Content>
+		</Card.Root>
+
 		<div class="flex flex-col gap-2 sm:flex-row">
 			<Input
 				bind:value={prompt}
 				maxlength={500}
 				placeholder={t('cook_prompt_placeholder')}
 				aria-label={t('cook_prompt_label')}
-				class="sm:flex-1"
+				class="h-11 sm:flex-1"
 				onkeydown={(e) => {
 					if (e.key === 'Enter' && !loading) generate();
 				}}
 			/>
-			<Button onclick={generate} disabled={loading} class="sm:w-40">
+			<Button onclick={generate} disabled={loading} class="h-11 sm:w-40">
 				{#if loading}
 					<Loader2 class="size-4 animate-spin" aria-hidden="true" />
 					{t('cook_generating')}
@@ -114,13 +179,6 @@
 				{t('cook_inventory_hint_pre')}
 				<a class="underline underline-offset-4" href="/inventory">{t('nav_inventory')}</a>
 				{t('cook_inventory_hint_post')}
-			</p>
-		{/if}
-		{#if !data.hasPreferences}
-			<p class="text-sm text-muted-foreground">
-				{t('cook_prefs_hint_pre')}
-				<a class="underline underline-offset-4" href="/user">{t('cook_prefs_hint_link')}</a>
-				{t('cook_prefs_hint_post')}
 			</p>
 		{/if}
 	</section>

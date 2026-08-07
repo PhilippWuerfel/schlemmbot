@@ -10,7 +10,7 @@ import type { Locale } from '$lib/i18n/locales';
  * "Demo recipes" badge and live output is never mistaken for canned output.
  */
 export function mockRecipes(ctx: GenerateContext): RecipeDraft[] {
-	const servings = ctx.prefs?.householdSize ?? 2;
+	const servings = ctx.input.preferences.householdSize ?? 2;
 	const stock = ctx.inventory.map((i) => i.name);
 	const fallback = ['lentils', 'brown rice', 'seasonal vegetables'];
 	const main = (i: number) => stock[i] ?? fallback[i];

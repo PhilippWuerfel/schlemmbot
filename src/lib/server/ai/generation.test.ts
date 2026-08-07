@@ -11,13 +11,14 @@ import { recipeDraftSchema, recipeDraftsSchema } from './schema';
 import type { GenerateContext } from './types';
 
 const ctx: GenerateContext = {
-	input: { intent: 'use_inventory' },
-	prefs: {
-		dietary: 'vegan',
-		excludedIngredients: ['peanut'],
-		householdSize: 4,
-		timeBudget: 'quick',
-		language: null
+	input: {
+		intent: 'use_inventory',
+		preferences: {
+			dietary: 'vegan',
+			excludedIngredients: ['peanut'],
+			householdSize: 4,
+			timeBudget: 'quick'
+		}
 	},
 	inventory: [{ id: '1', name: 'lentils', quantity: 200, unit: 'g' }],
 	locale: 'en'

@@ -8,6 +8,8 @@
 	import {
 		preferencesInput,
 		DIETARY_OPTIONS,
+		MAX_EXCLUDED_INGREDIENTS,
+		MAX_EXCLUDED_INGREDIENT_LENGTH,
 		TIME_BUDGET_OPTIONS
 	} from '$lib/schemas/preferences';
 	import { savePreferences } from '$lib/remote-functions/preferences.remote';
@@ -148,6 +150,7 @@
 				id="excludedIngredient"
 				bind:value={excludedIngredientDraft}
 				placeholder={t('pref_excluded_ingredient_placeholder')}
+				maxlength={MAX_EXCLUDED_INGREDIENT_LENGTH}
 				class="h-11"
 				onkeydown={(e) => {
 					if (e.key === 'Enter') {
@@ -161,6 +164,7 @@
 				variant="outline"
 				size="icon"
 				class="size-11"
+				disabled={excludedIngredients.length >= MAX_EXCLUDED_INGREDIENTS}
 				aria-label={t('pref_add_excluded_ingredient')}
 				onclick={addExcludedIngredient}
 			>
