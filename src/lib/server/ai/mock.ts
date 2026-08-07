@@ -10,29 +10,55 @@ import type { Locale } from '$lib/i18n/locales';
  * "Demo recipes" badge and live output is never mistaken for canned output.
  */
 export function mockRecipes(ctx: GenerateContext): RecipeDraft[] {
-	const servings = ctx.prefs?.householdSize ?? 2;
-	const stock = ctx.inventory.map((i) => i.name);
-	const fallback = ['lentils', 'brown rice', 'seasonal vegetables'];
-	const main = (i: number) => stock[i] ?? fallback[i];
+	const servings = ctx.input.preferences.householdSize ?? 2;
+	const excluded = new Set(
+		ctx.input.preferences.excludedIngredients.map((ingredient) => ingredient.trim().toLocaleLowerCase())
+	);
+	const isAllowed = (name: string) => !excluded.has(name.toLocaleLowerCase());
+	// Inventory has no dietary metadata, so only unrestricted diets can safely use it.
+	const canUseInventory =
+		ctx.input.preferences.dietary == null || ctx.input.preferences.dietary === 'omnivore';
+	const stock = canUseInventory ? ctx.inventory.map((item) => item.name).filter(isAllowed) : [];
+	const fallback = [
+		'lentils',
+		'brown rice',
+		'seasonal vegetables',
+		'chickpeas',
+		'whole-grain pasta',
+		'potatoes',
+		'beans',
+		'quinoa',
+		'cabbage',
+		'carrots',
+		'tofu',
+		'oats'
+	].filter(isAllowed);
+	const available = [...stock, ...fallback];
+	let genericMain = 'seasonal produce';
+	let genericIndex = 2;
+	while (!isAllowed(genericMain)) genericMain = `seasonal produce option ${genericIndex++}`;
+	const main = (index: number) => available[index] ?? genericMain;
+	const prepMinutes = (minutes: number) =>
+		ctx.input.preferences.timeBudget === 'quick' ? Math.min(minutes, 30) : minutes;
 
 	const templates = [
 		{
-			title: `Hearty ${main(0)} & lentil bowl`,
+			title: `Hearty ${main(0)} grain bowl`,
 			summary: `A plant-forward bowl built around ${main(0)}, grounded in the planetary health diet.`,
 			prepMinutes: 30,
-			ingredients: [main(0), 'lentils', 'brown rice', 'olive oil']
+			ingredients: [main(0), 'lentils', 'brown rice', 'olive oil'].filter(isAllowed)
 		},
 		{
 			title: `One-pot ${main(1)} stew`,
 			summary: `A budget-friendly stew leaning on ${main(1)} and pantry staples.`,
 			prepMinutes: 40,
-			ingredients: [main(1), 'canned tomatoes', 'onion', 'garlic']
+			ingredients: [main(1), 'canned tomatoes', 'onion', 'garlic'].filter(isAllowed)
 		},
 		{
 			title: `Roasted ${main(2)} traybake`,
 			summary: `A simple traybake to explore new flavours with ${main(2)}.`,
 			prepMinutes: 35,
-			ingredients: [main(2), 'chickpeas', 'mixed herbs', 'lemon']
+			ingredients: [main(2), 'chickpeas', 'mixed herbs', 'lemon'].filter(isAllowed)
 		}
 	];
 
@@ -40,7 +66,7 @@ export function mockRecipes(ctx: GenerateContext): RecipeDraft[] {
 		title: t.title,
 		summary: t.summary,
 		servings,
-		prepMinutes: t.prepMinutes,
+		prepMinutes: prepMinutes(t.prepMinutes),
 		ingredients: [...new Set(t.ingredients)].map((name) => ({ name, amount: null, unit: null })),
 		steps: [
 			'Prepare and chop the main ingredients.',

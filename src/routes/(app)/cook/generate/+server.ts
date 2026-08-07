@@ -36,16 +36,18 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!parsed.success) error(400, 'Invalid request.');
 	const input = parsed.data;
 
-	const [prefs, items] = await Promise.all([
+	const [storedPreferences, items] = await Promise.all([
 		preferences.getForUser(userId),
 		inventory.listForUser(userId)
 	]);
 
-	const locale = resolveAiLocale(prefs, locals.locale);
+	// Cooking preferences come entirely from the validated request snapshot. The
+	// persisted row is read only because language remains a global profile setting.
+	const locale = resolveAiLocale(storedPreferences, locals.locale);
 
 	let stream: RecipeStream;
 	try {
-		stream = ai.streamRecipes({ input, prefs, inventory: items, locale });
+		stream = ai.streamRecipes({ input, inventory: items, locale });
 	} catch (cause) {
 		reportUnexpectedError(cause);
 		error(503, 'Recipe generation is temporarily unavailable. Please try again.');

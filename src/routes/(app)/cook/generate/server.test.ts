@@ -22,6 +22,7 @@ const setLocals = (user: unknown) => ((globalThis as any).__testLocals = { user 
 let streamImpl: (ctx: any) => any = () => {
 	throw new Error('provider down');
 };
+let capturedContext: any = null;
 const capturedErrors: unknown[] = [];
 
 mock.module('$app/server', () => ({
@@ -48,6 +49,12 @@ const makeRequest = (body: unknown) =>
 
 // The endpoint reads locals.locale (the AI-output locale fallback) after auth.
 const locals = { locale: 'en' as const };
+const cookingPreferences = {
+	dietary: null,
+	excludedIngredients: [],
+	householdSize: null,
+	timeBudget: null
+};
 
 async function drain(res: Response) {
 	return Array.fromAsync(readNdjson(res.body!, generationStreamEvent));
@@ -61,6 +68,22 @@ describe('cook generate endpoint — auth enforcement', () => {
 			throw new Error('expected 401');
 		} catch (e: any) {
 			expect(e.status).toBe(401);
+		}
+	});
+
+	test('POST throws 400 for invalid temporary preferences', async () => {
+		setLocals({ id: 'test-invalid-cook-input' });
+		try {
+			await (POST as any)({
+				request: makeRequest({
+					intent: 'use_inventory',
+					preferences: { ...cookingPreferences, householdSize: 13 }
+				}),
+				locals
+			});
+			throw new Error('expected 400');
+		} catch (e: any) {
+			expect(e.status).toBe(400);
 		}
 	});
 });
@@ -79,7 +102,10 @@ describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 		};
 		setLocals({ id: userId });
 		try {
-			await (POST as any)({ request: makeRequest({ intent: 'explore' }), locals });
+			await (POST as any)({
+				request: makeRequest({ intent: 'explore', preferences: cookingPreferences }),
+				locals
+			});
 			throw new Error('expected 503');
 		} catch (e: any) {
 			expect(e.status).toBe(503);
@@ -102,7 +128,10 @@ describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 		});
 		setLocals({ id: userId });
 
-		const res = await (POST as any)({ request: makeRequest({ intent: 'explore' }), locals });
+		const res = await (POST as any)({
+			request: makeRequest({ intent: 'explore', preferences: cookingPreferences }),
+			locals
+		});
 		expect(await drain(res)).toEqual([
 			{ type: 'error', message: 'Recipe generation failed. Please try again.' }
 		]);
@@ -130,12 +159,36 @@ describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 			createdAt: now,
 			updatedAt: now
 		});
+		await db.orm.public.UserPreferences.create({
+			id: crypto.randomUUID(),
+			userId,
+			dietary: 'vegan',
+			excludedIngredients: ['profile-only ingredient'],
+			householdSize: 2,
+			timeBudget: 'quick',
+			language: 'de'
+		});
 
 		// Delegate to the real offline mock stream (relative import dodges the alias stub).
-		streamImpl = (ctx: any) => mockRecipeStream(ctx);
+		streamImpl = (ctx: any) => {
+			capturedContext = ctx;
+			return mockRecipeStream(ctx);
+		};
 		setLocals({ id: userId });
 
-		const res = await (POST as any)({ request: makeRequest({ intent: 'use_inventory' }), locals });
+		const temporaryPreferences = {
+			dietary: 'vegetarian',
+			excludedIngredients: ['temporary ingredient'],
+			householdSize: 4,
+			timeBudget: 'normal'
+		};
+		const res = await (POST as any)({
+			request: makeRequest({
+				intent: 'use_inventory',
+				preferences: temporaryPreferences
+			}),
+			locals
+		});
 		const events = await drain(res);
 
 		expect(events.some((e) => e.type === 'partial')).toBe(true);
@@ -144,10 +197,17 @@ describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 		expect(done.mock).toBe(true);
 		expect(done.recipes.length).toBeGreaterThan(0);
 		expect(done.recipes.every((recipe) => !recipe.isFavorite)).toBe(true);
+		expect(done.recipes.every((recipe) => recipe.servings === 4)).toBe(true);
+		expect(capturedContext.input.preferences).toEqual(temporaryPreferences);
+		expect(capturedContext.locale).toBe('de');
 
 		// The done event's recipes are the persisted rows (ids match the DB).
 		const rows = await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).all();
 		expect(rows.length).toBe(done.recipes.length);
 		expect(rows.every((recipe: any) => !recipe.isFavorite)).toBe(true);
+
+		const stored = await db.orm.public.UserPreferences.where((p: any) => p.userId.eq(userId)).first();
+		expect(stored?.householdSize).toBe(2);
+		expect(stored?.excludedIngredients).toEqual(['profile-only ingredient']);
 	});
 });

@@ -11,13 +11,14 @@ import { recipeDraftSchema, recipeDraftsSchema } from './schema';
 import type { GenerateContext } from './types';
 
 const ctx: GenerateContext = {
-	input: { intent: 'use_inventory' },
-	prefs: {
-		dietary: 'vegan',
-		excludedIngredients: ['peanut'],
-		householdSize: 4,
-		timeBudget: 'quick',
-		language: null
+	input: {
+		intent: 'use_inventory',
+		preferences: {
+			dietary: 'vegan',
+			excludedIngredients: ['peanut'],
+			householdSize: 4,
+			timeBudget: 'quick'
+		}
 	},
 	inventory: [{ id: '1', name: 'lentils', quantity: 200, unit: 'g' }],
 	locale: 'en'
@@ -33,6 +34,39 @@ describe('AI mock fallback — agent-mode contract', () => {
 
 	test('mock scales servings to the household size', () => {
 		expect(mockRecipes(ctx).every((r) => r.servings === 4)).toBe(true);
+	});
+
+	test('mock respects excluded ingredients and a quick time budget', () => {
+		const recipes = mockRecipes({
+			...ctx,
+			input: {
+				...ctx.input,
+				preferences: {
+					...ctx.input.preferences,
+					excludedIngredients: ['lentils'],
+					timeBudget: 'quick'
+				}
+			},
+			inventory: [{ id: 'excluded', name: 'Lentils', quantity: null, unit: null }]
+		});
+
+		expect(recipes.every((recipe) => recipe.prepMinutes <= 30)).toBe(true);
+		expect(
+			recipes.flatMap((recipe) => recipe.ingredients).every((ingredient) => ingredient.name.toLocaleLowerCase() !== 'lentils')
+		).toBe(true);
+	});
+
+	test('mock does not use unclassified inventory for a restricted diet', () => {
+		const recipes = mockRecipes({
+			...ctx,
+			inventory: [{ id: 'meat', name: 'chicken', quantity: null, unit: null }]
+		});
+
+		expect(
+			recipes
+				.flatMap((recipe) => recipe.ingredients)
+				.every((ingredient) => ingredient.name.toLocaleLowerCase() !== 'chicken')
+		).toBe(true);
 	});
 
 	test('mock works with an empty inventory (pantry-staple fallback)', () => {

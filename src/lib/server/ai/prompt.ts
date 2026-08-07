@@ -70,7 +70,10 @@ const USER_SNIPPETS: UserSnippet[] = [
 				: null
 	},
 	{ key: 'inventory', render: ({ inventory }) => renderInventory(inventory) },
-	{ key: 'preferences', render: ({ prefs }) => renderPreferences(prefs) },
+	{
+		key: 'preferences',
+		render: ({ input }) => renderPreferences(input.preferences)
+	},
 	// Plug-in point — future per-user cookbook / favourites would slot in here.
 	{ key: 'rules', render: (ctx) => renderRules(ctx) }
 ];
@@ -85,8 +88,7 @@ function renderInventory(inventory: GenerateContext['inventory']): string {
 	return lines.join('\n');
 }
 
-function renderPreferences(prefs: GenerateContext['prefs']): string | null {
-	if (!prefs) return null;
+function renderPreferences(prefs: GenerateContext['input']['preferences']): string | null {
 	const lines: string[] = [];
 	// 'omnivore' is the absence of a dietary restriction — no need to state it as a constraint.
 	if (prefs.dietary && prefs.dietary !== 'omnivore')
@@ -100,7 +102,7 @@ function renderPreferences(prefs: GenerateContext['prefs']): string | null {
 }
 
 function renderRules(ctx: GenerateContext): string {
-	const servings = ctx.prefs?.householdSize ?? null;
+	const servings = ctx.input.preferences.householdSize;
 	return [
 		'Rules:',
 		`- Respond in ${AI_LANGUAGE_NAME[ctx.locale]}.`,

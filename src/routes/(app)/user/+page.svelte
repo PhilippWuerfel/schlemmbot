@@ -73,9 +73,10 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-2xl flex-col gap-6">
-	<h1 class="text-2xl font-semibold">{t('user_title')}</h1>
+<div class="flex flex-col gap-6">
+	<h1 class="text-2xl font-semibold tracking-tight md:text-3xl">{t('user_title')}</h1>
 
+	<div class="grid items-start gap-6 lg:grid-cols-2">
 	<Card.Root>
 		<Card.Header>
 			<Card.Title>{t('user_preferences_title')}</Card.Title>
@@ -111,11 +112,11 @@
 		</Card.Content>
 	</Card.Root>
 
-	<Card.Root>
+	<Card.Root class="lg:col-span-2">
 		<Card.Header>
 			<Card.Title>{t('user_account_title')}</Card.Title>
 		</Card.Header>
-		<Card.Content class="flex flex-col gap-6">
+		<Card.Content class="flex max-w-2xl flex-col gap-6">
 			<form method="post" action="?/changeEmail" use:enhance class="flex flex-col gap-3">
 				<h3 class="font-medium">{t('change_email_title')}</h3>
 				<div class="flex flex-col gap-1">
@@ -288,6 +289,7 @@
 			<a href="/privacy" class="flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground">{t('footer_privacy')}</a>
 		</Card.Content>
 	</Card.Root>
+	</div>
 
 	<p class="text-muted-foreground text-center text-xs">{t('credits_ingredient_data')}</p>
 </div>
