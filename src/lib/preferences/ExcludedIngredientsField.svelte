@@ -32,6 +32,8 @@
 	const { t } = useI18n();
 	let draft = $state('');
 	let sheetOpen = $state(false);
+	let inputRef = $state<HTMLInputElement | null>(null);
+	let sheetTriggerRef = $state<HTMLButtonElement | null>(null);
 	let visibleIngredients = $derived(excludedIngredients.slice(0, INLINE_EXCLUDED_INGREDIENTS));
 	let hiddenIngredientCount = $derived(
 		Math.max(0, excludedIngredients.length - INLINE_EXCLUDED_INGREDIENTS)
@@ -61,6 +63,7 @@
 	<div class="flex items-center gap-2">
 		<Input
 			{id}
+			bind:ref={inputRef}
 			bind:value={draft}
 			placeholder={t('pref_excluded_ingredient_placeholder')}
 			maxlength={MAX_EXCLUDED_INGREDIENT_LENGTH}
@@ -109,7 +112,13 @@
 				</Badge>
 			{/each}
 			{#if hiddenIngredientCount > 0}
-				<Button type="button" variant="outline" class="h-11" onclick={() => (sheetOpen = true)}>
+				<Button
+					bind:ref={sheetTriggerRef}
+					type="button"
+					variant="outline"
+					class="h-11"
+					onclick={() => (sheetOpen = true)}
+				>
 					{t('pref_more_excluded', { count: hiddenIngredientCount })}
 				</Button>
 			{/if}
@@ -122,6 +131,10 @@
 		side="bottom"
 		showCloseButton={false}
 		class="mx-auto max-h-[80dvh] max-w-2xl rounded-t-xl pb-[env(safe-area-inset-bottom)]"
+		onCloseAutoFocus={(event) => {
+			event.preventDefault();
+			(sheetTriggerRef?.isConnected ? sheetTriggerRef : inputRef)?.focus();
+		}}
 	>
 		<Sheet.Header>
 			<Sheet.Title>{t('pref_all_excluded')}</Sheet.Title>

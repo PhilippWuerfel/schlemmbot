@@ -56,6 +56,19 @@ describe('AI mock fallback — agent-mode contract', () => {
 		).toBe(true);
 	});
 
+	test('mock does not use unclassified inventory for a restricted diet', () => {
+		const recipes = mockRecipes({
+			...ctx,
+			inventory: [{ id: 'meat', name: 'chicken', quantity: null, unit: null }]
+		});
+
+		expect(
+			recipes
+				.flatMap((recipe) => recipe.ingredients)
+				.every((ingredient) => ingredient.name.toLocaleLowerCase() !== 'chicken')
+		).toBe(true);
+	});
+
 	test('mock works with an empty inventory (pantry-staple fallback)', () => {
 		const recipes = mockRecipes({ ...ctx, inventory: [] });
 		expect(recipeDraftsSchema.safeParse({ recipes }).success).toBe(true);
