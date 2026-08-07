@@ -1,5 +1,6 @@
 import type { CookIntent } from '$lib/schemas/cook';
 import { AI_LANGUAGE_NAME, type Locale } from '$lib/i18n/locales';
+import type { Dietary } from '$lib/preferences/types';
 import { phdSummary } from './reference';
 import type { GenerateContext } from './types';
 
@@ -27,6 +28,18 @@ const INTENT_GUIDANCE: Record<CookIntent, string> = {
  */
 type SystemSnippet = { key: string; render: () => string | null };
 type UserSnippet = { key: string; render: (ctx: GenerateContext) => string | null };
+
+const DIETARY_CONSTRAINTS = {
+	pescetarian:
+		'Dietary preference (HARD constraint): fish and shellfish are allowed. Never include meat or poultry.',
+	vegetarian:
+		'Dietary preference (HARD constraint): never include meat, poultry, fish, or shellfish.',
+	vegan: 'Dietary preference (HARD constraint): never include animal-derived ingredients.'
+} as const;
+
+export function dietaryConstraint(dietary: Dietary): string {
+	return DIETARY_CONSTRAINTS[dietary];
+}
 
 const SYSTEM_SNIPPETS: SystemSnippet[] = [
 	{
@@ -90,9 +103,7 @@ function renderInventory(inventory: GenerateContext['inventory']): string {
 
 function renderPreferences(prefs: GenerateContext['input']['preferences']): string | null {
 	const lines: string[] = [];
-	// 'omnivore' is the absence of a dietary restriction — no need to state it as a constraint.
-	if (prefs.dietary && prefs.dietary !== 'omnivore')
-		lines.push(`Dietary preference (HARD constraint): ${prefs.dietary}.`);
+	if (prefs.dietary) lines.push(dietaryConstraint(prefs.dietary));
 	if (prefs.excludedIngredients.length)
 		lines.push(
 			`Excluded ingredients (HARD constraint — never include): ${prefs.excludedIngredients.join(', ')}.`

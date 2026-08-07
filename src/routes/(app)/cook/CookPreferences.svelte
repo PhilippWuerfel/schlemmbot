@@ -28,7 +28,7 @@
 
 	const { t } = useI18n();
 	const DIETARY_LABEL: Record<Dietary, MessageKey> = {
-		omnivore: 'dietary_omnivore',
+		pescetarian: 'dietary_pescetarian',
 		vegetarian: 'dietary_vegetarian',
 		vegan: 'dietary_vegan'
 	};

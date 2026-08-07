@@ -6,6 +6,7 @@ import type { PreferencesDto } from '$lib/preferences/types';
 import type { RecipeDetail } from '$lib/recipes/types';
 import { AI_LANGUAGE_NAME, type Locale } from '$lib/i18n/locales';
 import { assertSuccessfulFinish } from './completion';
+import { dietaryConstraint } from './prompt';
 
 /** Cap each reply — the first of the chat cost controls (with windowed history + input caps). */
 const CHAT_MAX_OUTPUT_TOKENS = 1024;
@@ -48,7 +49,7 @@ export function buildChatSystem(
 		);
 	}
 	if (prefs?.dietary) {
-		lines.push(`HARD CONSTRAINT — dietary preference: ${prefs.dietary}. Never violate it.`);
+		lines.push(dietaryConstraint(prefs.dietary));
 	}
 
 	lines.push(

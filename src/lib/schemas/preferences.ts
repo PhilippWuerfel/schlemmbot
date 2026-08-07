@@ -6,7 +6,7 @@ import { LOCALES } from '$lib/i18n/locales';
  * in the contract (decision #6) and validated here in app code — cheaper to
  * evolve than a DB enum.
  */
-export const DIETARY_OPTIONS = ['omnivore', 'vegetarian', 'vegan'] as const;
+export const DIETARY_OPTIONS = ['pescetarian', 'vegetarian', 'vegan'] as const;
 export const TIME_BUDGET_OPTIONS = ['quick', 'normal', 'extended'] as const;
 export const MAX_EXCLUDED_INGREDIENTS = 50;
 export const MAX_EXCLUDED_INGREDIENT_LENGTH = 100;

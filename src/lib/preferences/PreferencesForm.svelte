@@ -17,7 +17,7 @@
 	// Translate the enum-like option values for display; the stored value stays the
 	// English key (it's a DB enum, not user-facing text).
 	const DIETARY_LABEL: Record<Dietary, MessageKey> = {
-		omnivore: 'dietary_omnivore',
+		pescetarian: 'dietary_pescetarian',
 		vegetarian: 'dietary_vegetarian',
 		vegan: 'dietary_vegan'
 	};

@@ -15,9 +15,8 @@ export function mockRecipes(ctx: GenerateContext): RecipeDraft[] {
 		ctx.input.preferences.excludedIngredients.map((ingredient) => ingredient.trim().toLocaleLowerCase())
 	);
 	const isAllowed = (name: string) => !excluded.has(name.toLocaleLowerCase());
-	// Inventory has no dietary metadata, so only unrestricted diets can safely use it.
-	const canUseInventory =
-		ctx.input.preferences.dietary == null || ctx.input.preferences.dietary === 'omnivore';
+	// Inventory has no dietary metadata, so only no preference can safely use it.
+	const canUseInventory = ctx.input.preferences.dietary == null;
 	const stock = canUseInventory ? ctx.inventory.map((item) => item.name).filter(isAllowed) : [];
 	const fallback = [
 		'lentils',

@@ -30,6 +30,21 @@ describe('cook generation input', () => {
 		expect(generateInput.safeParse(input).success).toBe(false);
 	});
 
+	test('accepts pescetarian and rejects the retired omnivore value', () => {
+		expect(
+			generateInput.safeParse({
+				...validInput,
+				preferences: { ...validInput.preferences, dietary: 'pescetarian' }
+			}).success
+		).toBe(true);
+		expect(
+			generateInput.safeParse({
+				...validInput,
+				preferences: { ...validInput.preferences, dietary: 'omnivore' }
+			}).success
+		).toBe(false);
+	});
+
 	test('rejects an out-of-range serving count', () => {
 		const input = {
 			...validInput,

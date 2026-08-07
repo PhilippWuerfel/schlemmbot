@@ -44,4 +44,19 @@ describe('chat system prompt — language follows the locale', () => {
 		);
 		expect(system).toContain('excluded ingredients, never suggest these: peanut');
 	});
+
+	test('makes pescetarian restrictions explicit', () => {
+		const system = buildChatSystem(
+			recipe as any,
+			{
+				dietary: 'pescetarian',
+				excludedIngredients: [],
+				householdSize: null,
+				timeBudget: null,
+				language: null
+			},
+			'en'
+		);
+		expect(system).toContain('fish and shellfish are allowed. Never include meat or poultry.');
+	});
 });
