@@ -43,6 +43,7 @@
 	);
 
 	function add() {
+		if (excludedIngredients.length >= MAX_EXCLUDED_INGREDIENTS) return;
 		const value = draft.trim();
 		if (value && !excludedIngredients.includes(value)) {
 			excludedIngredients = [...excludedIngredients, value];

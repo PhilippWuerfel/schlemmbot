@@ -36,6 +36,26 @@ describe('AI mock fallback — agent-mode contract', () => {
 		expect(mockRecipes(ctx).every((r) => r.servings === 4)).toBe(true);
 	});
 
+	test('mock respects excluded ingredients and a quick time budget', () => {
+		const recipes = mockRecipes({
+			...ctx,
+			input: {
+				...ctx.input,
+				preferences: {
+					...ctx.input.preferences,
+					excludedIngredients: ['lentils'],
+					timeBudget: 'quick'
+				}
+			},
+			inventory: [{ id: 'excluded', name: 'Lentils', quantity: null, unit: null }]
+		});
+
+		expect(recipes.every((recipe) => recipe.prepMinutes <= 30)).toBe(true);
+		expect(
+			recipes.flatMap((recipe) => recipe.ingredients).every((ingredient) => ingredient.name.toLocaleLowerCase() !== 'lentils')
+		).toBe(true);
+	});
+
 	test('mock works with an empty inventory (pantry-staple fallback)', () => {
 		const recipes = mockRecipes({ ...ctx, inventory: [] });
 		expect(recipeDraftsSchema.safeParse({ recipes }).success).toBe(true);
