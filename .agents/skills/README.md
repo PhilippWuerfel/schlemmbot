@@ -1,22 +1,29 @@
 # Agent skills (vendor-neutral)
 
-Prisma Next skills are copied from upstream templates. They sometimes show `pnpm`, `npm`, or `npx` in examples.
+The official Prisma skills synced for the installed toolchain are:
+
+- [`prisma-8`](./prisma-8/SKILL.md) — Prisma ORM 8 contracts, runtime, queries, and migrations
+- [`prisma-composer`](./prisma-composer/SKILL.md) — Prisma Composer; load only for Composer-specific work
+
+They may show other package managers in upstream examples.
 
 **In this repository, always use Bun:**
 
 - `bun install` instead of `npm install` / `pnpm install` / `yarn`
 - `bunx` instead of `npx` / `pnpm dlx`
-- `bun prisma-next …` instead of `pnpm prisma-next …` or `npx prisma-next …`
+- `bunx prisma …` for direct Prisma CLI calls; prefer repository scripts such as `bun run contract:emit` and `bun run db:migrate`
 - `bun run <script>` for `package.json` scripts
 
-See [`docs/agent-rules/golden-rules.md`](../../docs/agent-rules/golden-rules.md) and [`prisma-next.md`](../../prisma-next.md).
+See [`docs/agent-rules/golden-rules.md`](../../docs/agent-rules/golden-rules.md) and [`prisma.md`](../../prisma.md).
 
-## Prisma Next 0.14 compatibility
+## Installed Prisma 8 RC
 
-The upstream `v0.14.0` skills still contain some pre-0.14 query examples. In this repository:
+This repository explicitly approves and exact-pins `prisma` 8.0.0-rc.12 and `@prisma/orm-postgres` 8.0.0-rc.8 during the migration. Treat the synced skill and its references as version-specific guidance, subject to these local rules:
 
-- Postgres ORM and SQL access is always namespace-qualified: use `db.orm.public.User` and `db.sql.public.user`, including on transaction clients.
-- The emitted 0.14 ORM surface does not expose relation `.include(...)`; query related models explicitly and use a transaction when the reads must be atomic.
+- Use Bun only, regardless of package-manager commands shown upstream.
+- Postgres ORM and SQL access is namespace-qualified: use `db.orm.public.User` and `db.sql.public.user`, including on transaction clients.
+- `prisma.config.ts` is the CLI configuration, and `bun run contract:emit` regenerates committed `contract.json` and `contract.d.ts` artifacts.
+- `bun run db:agent` uses the programmatic `@prisma/dev` API; do not replace it with a CLI lifecycle command.
 
 ## App skills
 

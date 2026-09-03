@@ -12,7 +12,7 @@ updates:
           - minor
           - patch
     ignore:
-      # These move together with generated contracts, skills, and API migrations.
-      - dependency-name: prisma-next
-      - dependency-name: '@prisma-next/*'
+      # These move together with generated contracts, synced skills, and API migrations.
+      - dependency-name: prisma
+      - dependency-name: '@prisma/orm-*'
       - dependency-name: '@prisma/dev'

@@ -17,9 +17,9 @@ Build a web application that translates Planetary Health Diet (PHD) science into
 ## Do
 
 - Read [`docs/agent-rules/golden-rules.md`](./docs/agent-rules/golden-rules.md) for session absolutes and [`docs/agent-rules/agent-behavior.md`](./docs/agent-rules/agent-behavior.md) for change discipline.
-- Keep the app runnable in agent mode without external SaaS dependencies for core development (`prisma dev` + Better Auth dev session).
+- Keep the app runnable in agent mode without external SaaS dependencies for core development (`@prisma/dev` + Better Auth dev session).
 - Enforce authentication and owner checks on the server for every protected read and write.
-- Use Better Auth (`better-auth`) in server code; persist users/sessions via a custom Prisma Next adapter (see ADR 0004).
+- Use Better Auth (`better-auth`) in server code; persist users/sessions via the custom Prisma 8 ORM adapter (see ADR 0004).
 - Use TypeScript, Svelte 5 runes, shadcn-svelte, and `bun` / `bunx` only. Refactor legacy Svelte when touching a file. See `docs/agent-rules/svelte.md`.
 - Update docs and ADRs in the same change when contracts or architectural choices change.
 - Keep docs and skills multi-agent compatible (OpenCode, Codex, Pi, Cursor, Claude); run `bun run docs:check` after editing docs, skills, or agent entrypoints. See `docs/agent-rules/multi-agent-compatibility.md`.
@@ -51,8 +51,10 @@ Use `bun` for package management and scripts.
 - `bun run build`
 - `bun run preview`
 - `bun run db:docker` — start local Postgres in Docker (`docker compose up -d db`; dev profile)
-- `bun run db:agent` — start per-worktree `prisma dev` and print `DATABASE_URL`
-- `bun run contract:emit`
+- `bun run db:agent` — start a per-worktree database through the programmatic `@prisma/dev` API and print `DATABASE_URL`
+- `bun run contract:emit` — regenerate the committed contract artifacts
+- `bun run db:migrate` — apply the committed Prisma 8 migration graph
+- `bun run db:verify` — verify the live schema and contract marker
 - `bun run test:db`
 - `bun run docs:check` (enforces multi-agent doc/skill compatibility)
 
@@ -76,7 +78,7 @@ Use `bun` for package management and scripts.
 ## Common Tasks
 
 - **Add a protected action** → `auth-security.md` + `testing.md` (server enforcement; authenticated + unauthenticated tests)
-- **Add schema/entities** → `database.md` + Prisma Next skills in `.agents/skills/prisma-next-*` (per-user ownership; Postgres across profiles; queries in `src/lib/server/models/`)
+- **Add schema/entities** → `database.md` + the synced `.agents/skills/prisma-8` skill (per-user ownership; Postgres across profiles; queries in `src/lib/server/models/`)
 - **Add sign-in or passkey behavior** → `auth-security.md` + ADR `0004-better-auth-authentication.md`
 - **Load/mutate data from the client** → `remote-functions.md` + `sveltekit-boundaries.md` (no direct DB from browser)
 - **Add a Svelte page or component** → `frontend-architecture.md` + `svelte.md` + `ui-composition.md` + `shadcn-svelte.md` + `responsive-ui.md` (mobile-first; verify both viewports)
@@ -86,6 +88,7 @@ Use `bun` for package management and scripts.
 - **Self-verify a UI change in a real browser** → `.agents/skills/playwright-cli/SKILL.md` (start `bun run dev`, log in as the seeded demo user, snapshot-and-assert)
 - **Change architecture contracts** → update ADRs and linked docs (`documentation-governance.md`)
 - **Work in a git worktree** → `docs/agent-workflows/worktrees.md` + `bun run db:agent`
+- **Prepare or apply a migration** → `database.md` + ADR `0013-prisma-orm-8.md`; use `bun run migration:plan`, review generated files, then `bun run db:migrate`
 - **Review a diff before merge** → `docs/agent-workflows/review.md`
 - **Commit or pre-land** → `git-workflow.md`
 
@@ -106,8 +109,8 @@ The repository supports these environment profiles:
   - local Postgres in Docker (you start and manage the container separately)
   - Better Auth with dev-friendly settings
 - `agent`
-  - `prisma dev` (PGlite under the hood, Postgres wire protocol)
-  - one isolated database per worktree via unique `prisma dev --name`
+  - PGlite-backed Prisma Dev database started through the programmatic `@prisma/dev` API
+  - one isolated, uniquely named database per worktree via `bun run db:agent`
   - Better Auth dev session (documented shortcut)
 
 Example agent/worktree settings (after `bun run db:agent`):
@@ -131,6 +134,7 @@ BETTER_AUTH_URL=http://localhost:5173
 ## Links
 
 - [App setup & shadcn](./docs/app/README.md)
+- [Prisma ORM 8 operator guide](./prisma.md)
 - [Architecture](./docs/architecture.md)
 - [Agent Rules](./docs/agent-rules/) (index: [README](./docs/agent-rules/README.md))
 - [Agent Workflows](./docs/agent-workflows/)

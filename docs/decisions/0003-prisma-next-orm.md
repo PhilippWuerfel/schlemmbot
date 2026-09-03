@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [`0013-prisma-orm-8.md`](./0013-prisma-orm-8.md) on 2026-09-03.
 
 ## Context
 

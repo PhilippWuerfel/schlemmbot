@@ -3,7 +3,7 @@
 import { betterAuth } from 'better-auth';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
-import { prismaNextAdapter } from './adapter';
+import { prismaAdapter } from './adapter';
 import { mailer } from '$lib/server/email';
 import { renderVerificationEmail } from '$lib/server/email/templates/verification';
 import { renderPasswordResetEmail } from '$lib/server/email/templates/password-reset';
@@ -11,7 +11,7 @@ import { renderChangeEmailConfirmation } from '$lib/server/email/templates/chang
 import { resolveLocale } from '$lib/i18n/locales';
 
 export const auth = betterAuth({
-	database: prismaNextAdapter,
+	database: prismaAdapter,
 	emailAndPassword: {
 		enabled: true,
 		sendResetPassword: async ({ user, url }, request) => {

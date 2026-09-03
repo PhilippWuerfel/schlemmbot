@@ -19,12 +19,12 @@ Support three runtime profiles:
 | ------------ | ------------------------------------ | ------------------------------- |
 | `production` | Hosted Postgres                      | Platform / ops                  |
 | `dev`        | Postgres in Docker                   | Developer (outside the app)     |
-| `agent`      | `prisma dev` (PGlite, wire protocol) **by default**; a **dedicated** per-worktree Docker Postgres when a feature needs Postgres capabilities PGlite lacks (separate from the `dev` instance) | `bun run db:agent` per worktree |
+| `agent`      | Prisma Dev (PGlite, wire protocol) **by default**; a **dedicated** per-worktree Docker Postgres when a feature needs Postgres capabilities PGlite lacks (separate from the `dev` instance) | Programmatic `@prisma/dev` via `bun run db:agent` per worktree |
 
 
-`DATABASE_URL` is the single switch the application uses. Prisma Next connects via the Postgres wire protocol in all profiles.
+`DATABASE_URL` is the single switch the application uses. The Prisma ORM 8 Postgres runtime connects via the Postgres wire protocol in all profiles.
 
-Classic Prisma CLI (`prisma dev` from `@prisma/dev`) is a **development-only** tool for agent mode. It is not used for application runtime data access.
+`@prisma/dev` is a **development-only** database service used programmatically by `scripts/agent-db.mjs`; it is not application runtime data access. The helper, not an assumed CLI command, owns instance discovery/startup.
 
 ## Hard Principles
 
@@ -32,7 +32,7 @@ Classic Prisma CLI (`prisma dev` from `@prisma/dev`) is a **development-only** t
 - agent mode defaults to zero-setup PGlite; it uses a dedicated per-worktree Docker Postgres only
   when a feature needs a Postgres capability PGlite lacks. Never write parity workarounds for PGlite
   gaps — feature correctness outranks zero-setup convenience.
-- each git worktree runs its own isolated, uniquely named database (`prisma dev`, or a dedicated
+- each git worktree runs its own isolated, uniquely named database (Prisma Dev, or a dedicated
   Docker Postgres distinct from the `dev` instance).
 - a worktree's Docker Postgres is ephemeral: on teardown, stop the container **and** delete its
   volume (removing the container alone leaves the volume and its data); no orphaned containers,
@@ -43,8 +43,8 @@ Classic Prisma CLI (`prisma dev` from `@prisma/dev`) is a **development-only** t
 - `APP_ENV` documents the active profile (`production`, `dev`, `agent`)
 - agent helper: `scripts/agent-db.mjs` via `bun run db:agent`
 - dev Postgres: `docker-compose.yml` with `bun run db:docker`
-- production: VPS via `vps-infra` pattern — `docker-compose.prod.yml`, tag-triggered GitHub Actions, `prisma-next migrate` in post-deploy (see ADR 0009)
-- migrate-first is the path for all profiles (`bun run db:reset` for dev/agent; `migrate` at deploy for production)
+- production: VPS via `vps-infra` pattern — `docker-compose.prod.yml`, tag-triggered GitHub Actions, and `bun run db:migrate` in a pre-app one-shot (see ADR 0009)
+- migrate-first is the path for all profiles (`bun run db:reset` for dev/agent; `bun run db:migrate` at deploy for production)
 
 ## Open Change Points
 
@@ -52,4 +52,3 @@ Classic Prisma CLI (`prisma dev` from `@prisma/dev`) is a **development-only** t
 - agent Docker Postgres mechanism (unique naming, port allocation, teardown of container + volume) —
   designed when a feature first requires it; not built yet
 - preview/staging profile naming if hosting adds a fourth environment
-

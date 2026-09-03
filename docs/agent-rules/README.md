@@ -54,8 +54,8 @@ Architecture decisions remain in `docs/decisions/` (ADRs). System shape is docum
 | Doc | What it covers |
 |-----|----------------|
 | [`../agent-workflows/review.md`](../agent-workflows/review.md) | Pre-land review checklist and glob → rule map |
-| [`../agent-workflows/worktrees.md`](../agent-workflows/worktrees.md) | Worktrees and per-worktree `prisma dev` |
-| [`../agent-workflows/deferred-rules.md`](../agent-workflows/deferred-rules.md) | Rules to add when e2e, deploy, migrations land |
+| [`../agent-workflows/worktrees.md`](../agent-workflows/worktrees.md) | Worktrees and per-worktree Prisma Dev databases |
+| [`../agent-workflows/deferred-rules.md`](../agent-workflows/deferred-rules.md) | Rules to add when e2e or other deferred capabilities land |
 
 ## Related Docs
 

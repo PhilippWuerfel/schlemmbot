@@ -12,9 +12,9 @@ Operational guidance for contributors lives in `AGENTS.md` and `docs/agent-rules
 Current default stack direction:
 
 - SvelteKit for the application framework
-- Prisma Next as the ORM and data-contract layer
+- Prisma ORM 8 (`prisma` 8.0.0-rc.12 with `@prisma/orm-postgres` 8.0.0-rc.8) as the ORM and data-contract layer; these exact RC versions are explicitly approved during migration
 - Postgres for production and local `dev` (Docker, managed separately)
-- `prisma dev` (PGlite-backed, Postgres wire protocol) for `agent` mode and per-worktree isolation
+- programmatic `@prisma/dev` (PGlite-backed, Postgres wire protocol) for `agent` mode and per-worktree isolation
 - Better Auth (`better-auth`) for authentication — email+password and passkeys (via the `passkey` plugin)
 - shadcn-svelte for UI primitives
 - Bun for package management and scripts
@@ -35,8 +35,8 @@ Browser
   -> SvelteKit server (loaders, actions, remote functions, +server.ts)
   -> Better Auth session
   -> domain services
-  -> Prisma Next
-  -> Postgres (production / dev) or prisma dev endpoint (agent)
+  -> Prisma ORM 8 Postgres runtime
+  -> Postgres (production / dev) or Prisma Dev endpoint (agent)
 ```
 
 Protected data access flow:
@@ -47,7 +47,7 @@ Browser
   -> session resolution (Better Auth: auth.api.getSession({ headers }))
   -> owner check (authenticated user owns the record)
   -> domain service
-  -> Prisma Next
+  -> Prisma ORM 8
 ```
 
 Anonymous sharing is a separate, deliberately narrow read path:
@@ -68,7 +68,7 @@ Server-only modules under `src/lib/server/`:
 
 ```txt
 src/lib/server/
-  db.ts              # re-export Prisma Next client (src/prisma/db.ts)
+  db.ts              # re-export Prisma ORM 8 client (src/prisma/db.ts)
   raw-db.ts          # raw pg.Pool escape hatch — pg_trgm SQL only (ADR 0008)
   models/            # per-contract-model data access (ORM queries, owner filters)
     recipe.ts
@@ -86,14 +86,22 @@ tools/               # NON-RUNTIME dev/ETL tooling (Python); commits artifacts t
 ```
 
 - **Routes, actions, and remote functions** resolve the session, then call `models/*` — not `db.orm` directly in route files.
-- **`models/<name>.ts`** maps to a Prisma Next contract model (e.g. `Recipe` → `models/recipe.ts`). Keep list/get/create/update/delete and owner-scoped filters here.
+- **`models/<name>.ts`** maps to a Prisma contract model (e.g. `Recipe` → `models/recipe.ts`). Keep list/get/create/update/delete and owner-scoped filters here.
 - **Remote functions** (`src/lib/remote-functions/*.remote.ts`) are thin: validate input (shared Zod schema) → resolve session → call `models/*`. Owner scoping stays in the model. Used for submit-and-stay CRUD (inventory, preferences); auth stays on form actions.
 - **Shared DTOs** for loaders and UI live in `src/lib/<feature>/types.ts` (e.g. `src/lib/recipes/types.ts`), not in model modules, so `.svelte` files never import server code.
-- **Reference data is the one exception to owner scoping.** The global `Ingredient` table (BLS 4.0) is owned by no user; `searchIngredients` is session-gated but **not** owner-scoped. Its fuzzy search uses `pg_trgm` via a raw `pg.Pool` (`raw-db.ts`) — Prisma Next has no raw-SQL lane — confined to `models/ingredient.ts`. See ADR 0008. The non-runtime ETL that produces its seed lives in `tools/` (never imported by the app).
+- **Reference data is the one exception to owner scoping.** The global `Ingredient` table (BLS 4.0) is owned by no user; `searchIngredients` is session-gated but **not** owner-scoped. Its established fuzzy search uses `pg_trgm` via a separate raw `pg.Pool` (`raw-db.ts`), confined to `models/ingredient.ts`. See ADR 0008. The non-runtime ETL that produces its seed lives in `tools/` (never imported by the app).
+
+## Prisma Contract And Migrations
+
+`prisma.config.ts` is the Prisma 8 CLI configuration and points at `src/prisma/contract.prisma` and `DATABASE_URL`. `src/prisma/db.ts` constructs the application runtime with `@prisma/orm-postgres/runtime`; server model queries use the namespace-qualified `db.orm.public.<Model>` surface.
+
+`bun run contract:emit` regenerates `src/prisma/contract.json` and `src/prisma/contract.d.ts`. Both generated artifacts are committed with every contract change. Reviewed migration packages and contract snapshots under `migrations/` are committed too.
+
+Fresh databases replay the new Prisma 8 baseline with `bun run db:migrate`. The former Prisma Next graph is retained only for history under `docs/archive/prisma-next-migrations/`. A database already managed by Prisma Next may have the correct application schema but still has an incompatible marker; it must follow the one-time verify/sign procedure in [`prisma.md`](../prisma.md) and ADR 0013 before normal Prisma 8 migration deploys.
 
 ## Authentication And Sessions
 
-Authentication uses Better Auth in server code. `user`, `session`, `account`, `verification`, and `passkey` records persist through a **custom Better Auth adapter** implemented with Prisma Next queries (see ADR 0004).
+Authentication uses Better Auth in server code. `user`, `session`, `account`, `verification`, and `passkey` records persist through a **custom Better Auth adapter** implemented with Prisma 8 `db.orm` queries because Better Auth's built-in Prisma adapter targets the incompatible legacy Prisma Client API (see ADR 0004).
 
 There is no separate `AuthPort` abstraction: keep Better Auth usage in `src/lib/server/auth/` (or equivalent) and out of client bundles. Server code resolves sessions via `auth.api.getSession({ headers })` before any protected operation.
 
@@ -127,7 +135,7 @@ server code uses `translate(locale, key)`. AI output follows the same locale. Se
 
 ### Agent
 
-- `prisma dev` per worktree (unique `--name` / ports via `bun run db:agent`)
+- Prisma Dev per worktree, started and discovered through `@prisma/dev` by `bun run db:agent`
 - PGlite under the hood; standard Postgres wire protocol for `DATABASE_URL`
 - Better Auth dev session documented in `AGENTS.md`
 - no external SaaS required for core feature work

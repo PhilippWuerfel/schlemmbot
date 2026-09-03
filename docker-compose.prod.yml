@@ -60,7 +60,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: ["bunx", "prisma-next", "migrate"]
+    command: ["bunx", "prisma", "db", "migrate", "--advance-ref", "db"]
     restart: "no"
     networks:
       - default

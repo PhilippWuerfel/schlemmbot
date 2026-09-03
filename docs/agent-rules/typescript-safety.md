@@ -1,6 +1,6 @@
 # TypeScript Safety
 
-Type-boundary policy for this repository. Especially important with Prisma Next contract types, Zod validation, and SvelteKit `PageProps`.
+Type-boundary policy for this repository. Especially important with Prisma 8 contract types, Zod validation, and SvelteKit `PageProps`.
 
 ## No unsafe `as unknown as X` casts
 
@@ -43,9 +43,9 @@ export async function createRecipe(input: CreateRecipeInput) {
 }
 ```
 
-### 3. Prisma Next contract types
+### 3. Prisma 8 contract types
 
-Use generated contract types from `contract:emit`. Do not hand-write table row types that duplicate the contract.
+Use generated contract types from `contract:emit`. Commit `contract.json` and `contract.d.ts`; do not hand-write table row types that duplicate the contract.
 
 - Import model types from the emitted contract module.
 - If JSON or polymorphic fields need narrowing, parse with Zod at the boundary and expose a typed helper — one place to audit.

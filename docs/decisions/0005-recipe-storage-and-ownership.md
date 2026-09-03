@@ -42,9 +42,8 @@ A touching user B's rows; the FK is the **integrity** guarantee that every `user
 parsed by Zod on read into real arrays.
 
 **Favorite status is private recipe metadata.** `Recipe.isFavorite` is a required Boolean,
-initialized to `false` in every creation path. Prisma Next does not reliably emit a `false`
-literal default, so the contract intentionally has no database default; its migration backfills
-existing recipes before making the column non-null.
+initialized to `false` in every creation path. The contract intentionally has no database default,
+preserving the established write contract after migration to Prisma ORM 8.
 
 ## Hard Principles
 
@@ -59,17 +58,13 @@ existing recipes before making the column non-null.
 
 ## Notes
 
-- On `prisma-next@0.12`, the parent back-reference (`Recipe.ingredients`) was **not**
-  auto-derived from the child `@relation`; it needs an explicit `ingredients RecipeIngredient[]`
-  line in the contract for `.include('ingredients')` to typecheck. The same applies to the
-  `User` list back-references `recipes Recipe[]` and `inventoryItems InventoryItem[]`, which
-  are declared explicitly. The FK itself lives on the owned-entity side, so the *cascade does
+- The contract retains explicit parent back-references such as `Recipe.ingredients`,
+  `User.recipes`, and `User.inventoryItems`. The FK itself lives on the owned-entity side, so the *cascade does
   not need a User-side back-reference* (`Session`/`Account` cascade with none); the list
   back-refs exist only for traversal.
-- The **optional 1:1 back-reference** `preferences UserPreferences?` on `User` is **not
-  supported** by the SQL PSL provider (`PSL_UNSUPPORTED_FIELD_TYPE` on emit), so it is
-  omitted. The FK + cascade on the `UserPreferences` side is unaffected.
-- Adding the FK **validates existing rows** on `bun run db:update`: an orphan `userId` (one
+- The optional 1:1 back-reference `preferences UserPreferences?` remains omitted. The FK + cascade
+  on the `UserPreferences` side is unaffected.
+- Adding or changing the FK validates existing rows when the Prisma 8 migration runs: an orphan `userId` (one
   pointing at no `User`) fails the apply until cleaned up. The corollary for tests — a DB
   test that inserts an owned row must create the owning `User` first, or the FK rejects it.
 - Remote functions (`src/lib/remote-functions/`) became the live client↔server CRUD path for

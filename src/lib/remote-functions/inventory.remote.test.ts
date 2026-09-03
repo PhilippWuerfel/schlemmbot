@@ -71,7 +71,7 @@ describe.skipIf(!hasDb)('inventory remote functions — authenticated batch add'
 	test('creates every item for the authenticated user', async () => {
 		const { db } = await import('../../prisma/db');
 		const userId = `test-inventory-batch-${crypto.randomUUID()}`;
-		const now = new Date();
+		const now = new Date().toISOString();
 		await db.orm.public.User.create({
 			id: userId,
 			name: userId,
@@ -107,7 +107,7 @@ describe.skipIf(!hasDb)('inventory remote functions — authenticated batch add'
 		const { db } = await import('../../prisma/db');
 		const userId = `test-inventory-delete-${crypto.randomUUID()}`;
 		const itemId = crypto.randomUUID();
-		const now = new Date();
+		const now = new Date().toISOString();
 		await db.orm.public.User.create({
 			id: userId,
 			name: userId,

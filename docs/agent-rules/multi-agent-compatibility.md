@@ -29,7 +29,7 @@ Docs and skills are a shared interface. No change may make them work for one age
 - A pointer entrypoint must exist for every supported agent that needs one and must reference `AGENTS.md`.
 - Docs and skills use repo-relative links only. No machine-absolute paths (for example `/Users/...` or `/home/...`).
 - Skills live in the vendor-neutral `.agents/skills/` location, not under a single agent's private directory.
-- Prisma Next skills are under `.agents/skills/prisma-next-*`. OpenCode and other agents should load them from that path when the host supports a shared skills directory. Read [`.agents/skills/README.md`](../../.agents/skills/README.md): translate any `pnpm`/`npm`/`npx` in skill examples to `bun`/`bunx`.
+- Official synced Prisma skills are `.agents/skills/prisma-8` and `.agents/skills/prisma-composer`. OpenCode and other agents should load them from the vendor-neutral skills directory when supported. Read [`.agents/skills/README.md`](../../.agents/skills/README.md) and translate any non-Bun package-manager examples to `bun`/`bunx`; local Bun-only rules win.
 - Guidance content stays vendor-neutral: do not hardcode behavior that only one agent can satisfy. Agent-specific mechanics belong only in that agent's pointer or config file.
 - When guidance changes, only `AGENTS.md` and the shared `docs/` tree change; pointer files stay thin.
 

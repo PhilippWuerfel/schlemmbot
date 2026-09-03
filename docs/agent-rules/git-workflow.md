@@ -38,7 +38,7 @@ Before opening a PR or landing a release, run these checks **in order** and ensu
 1. `bun run check` — SvelteKit sync and type-checking
 2. `bun run build` — production build (when the change touches build config or adapters)
 3. `bun test <pattern>` — tests relevant to your change (see [`testing.md`](./testing.md))
-4. `bun run test:db` — when the change touches Prisma Next contract, migrations, or DB adapters;
+4. `bun run test:db` — when the change touches the Prisma 8 contract, migrations, or DB adapters;
    requires a valid `DATABASE_URL` and fails preflight without one
 5. `bun run docs:check` — when docs, skills, or agent entrypoints changed
 
@@ -48,6 +48,7 @@ If any step fails, fix the issue and re-run from that step.
 
 - Small UI-only changes: `check` + targeted `bun test` is usually enough.
 - Auth, schema, or contract changes: include `test:db` and unauthenticated tests.
+- Migration changes: inspect `bun run migration:show`, apply to a fresh database with `bun run db:migrate`, and run `bun run db:verify`. Existing Prisma Next databases follow the one-time sign procedure in [`prisma.md`](../../prisma.md), never an ordinary pre-land shortcut.
 - Doc-only changes: `docs:check` is required; `check` if markdown links touch typed examples.
 
 ## Don't

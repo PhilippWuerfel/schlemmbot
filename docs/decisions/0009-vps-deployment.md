@@ -7,15 +7,15 @@ one-shots; image split into runtime/migrate/seed; readiness `/healthz`; non-root
 floating tags with per-deploy pulls. Implements the plan
 [`../plans/2026-06-10-migration-hardening-and-vps-deploy.md`](../plans/2026-06-10-migration-hardening-and-vps-deploy.md).
 Builds on the runtime profiles from [`0001-runtime-profiles.md`](./0001-runtime-profiles.md),
-the ORM choice from [`0003-prisma-next-orm.md`](./0003-prisma-next-orm.md),
+the ORM choice from [`0013-prisma-orm-8.md`](./0013-prisma-orm-8.md),
 and the ingredient search infra from [`0008-ingredient-reference-data.md`](./0008-ingredient-reference-data.md).
 
 ## Context
 
 The application needs a concrete production deployment path. The `vps-infra` pattern (shared Traefik
 on an external `proxy` Docker network, per-project `docker-compose.prod.yml`, tag-triggered GitHub
-Actions running three VPS-side scripts) is already proven by `planetary-health-diet`. Prisma Next
-has no runtime-apply migration pattern — migrations must run before the app starts.
+Actions running three VPS-side scripts) is already proven by `planetary-health-diet`. Reviewed
+Prisma ORM 8 migrations must run before the app starts.
 
 ## Decision
 
@@ -34,8 +34,8 @@ data are ready *before* the app serves traffic. `app` gates on `seed` completing
 (`service_completed_successfully`); any non-zero exit stops the chain and fails `up` loudly.
 Originally these ran in post-deploy via `docker compose exec` into the live app container — that
 served traffic against an unmigrated DB and depended on the app image carrying the seed. The
-`prisma-next` CLI lives in the `migrate` image, not the app image. This does not violate ADR 0003
-— classic `prisma`/`@prisma/dev` remains dev-only; `prisma-next` is the contract tooling.
+`prisma` CLI and `prisma.config.ts` live in the `migrate` image, not the app image. The one-shot
+runs `bun run db:migrate`, replaying the committed Prisma 8 graph before application startup.
 
 **Three image targets.** The Dockerfile splits into `runtime` (the app: `build/` + `node_modules`
 only — the DB contract is bundled into `build/`), `migrate` (`runtime` + config/contract/migrations),
@@ -53,10 +53,16 @@ HTTP→HTTPS redirect is handled globally by the shared `vps-infra` Traefik (`we
 entrypoint redirect), so the app only declares its `web`/`websecure` routers — no per-app middleware
 (matches PHD and the `dozzle` reference).
 
-**`pg_trgm` in the baseline migration.** The extension and GIN trigram indexes ride the
-`null→contract` baseline edge because Prisma Next 0.13 rejects standalone same-hash migrations
-(`PN-MIG-5002`) without a `dataTransform`. `ensureTrigramSearch()` stays as the idempotent
-fallback in the seed and tests.
+**`pg_trgm` in the baseline migration.** The extension and GIN trigram indexes are part of the new
+Prisma 8 `null→contract` baseline. `ensureTrigramSearch()` stays as the idempotent fallback in the
+seed and tests. The superseded Prisma Next graph is archived under
+`docs/archive/prisma-next-migrations/` and is not shipped as the active migration graph.
+
+**Existing production database adoption.** Before the first Prisma 8 deploy, operators back up the
+database, run `bun run db:verify` and expect only the old-marker mismatch, run the one-time
+`bunx prisma db sign` (which verifies schema before updating the marker), and require a successful
+second `bun run db:verify`. Normal and subsequent deploys run `bun run db:migrate`; they never sign.
+Fresh databases skip signing and replay the new baseline directly.
 
 **`--env-file` is mandatory.** Every `docker compose` invocation in deploy/post-deploy scripts
 passes `--env-file .envs/.compose.prod`. Without it, Traefik labels resolve to blanks and routing
@@ -68,11 +74,11 @@ silently breaks (PHD's documented trap).
 - `migrate` and `seed` run as pre-app one-shots; `app` only starts once they succeed. No
   runtime-apply. `migrate`/`seed` containers show `Exited (0)` on a healthy stack.
 - Forward-only migrations; destructive schema changes need keep/backfill/drop.
-- The `prisma-next` CLI ships in the `migrate` image (dev deps not pruned); the app image is lean.
+- The Prisma 8 CLI ships in the `migrate` image (dev deps not pruned); the app image is lean.
 - post-deploy.sh no longer migrates/seeds — it only verifies `/healthz`, prunes, and reports.
 
 ## Related
 
 - ADR 0001 (runtime profiles — production deploy mechanism)
-- ADR 0003 (Prisma Next — CLI at deploy)
+- ADR 0013 (Prisma ORM 8 — contract, runtime, migration graph, and one-time marker adoption)
 - ADR 0008 (ingredient reference data — pg_trgm migration adoption)

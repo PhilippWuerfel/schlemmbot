@@ -1,4 +1,4 @@
-import { isUniqueConstraintViolation, SqlQueryError } from '@prisma-next/sql-errors';
+import { isUniqueConstraintViolation, SqlQueryError } from '@prisma/orm-family-sql/errors';
 
 export function isExpectedUniqueViolation(
 	error: unknown,

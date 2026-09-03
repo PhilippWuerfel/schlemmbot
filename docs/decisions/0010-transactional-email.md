@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-The app needs to send transactional email for three flows: signup verification, email-change confirmation, and password reset. Today no email is sent — the privacy policy states this explicitly. Better Auth already provides the verification and change-email endpoints (mounted by `svelteKitHandler`) and the `Verification` table is in the Prisma Next contract. What is missing is the transport layer to actually deliver messages.
+The app needs to send transactional email for three flows: signup verification, email-change confirmation, and password reset. Today no email is sent — the privacy policy states this explicitly. Better Auth already provides the verification and change-email endpoints (mounted by `svelteKitHandler`) and the `Verification` table is in the application data contract. What is missing is the transport layer to actually deliver messages.
 
 The app must remain fully runnable in agent/dev mode without external SaaS dependencies (golden rules). Production needs a real SMTP relay.
 

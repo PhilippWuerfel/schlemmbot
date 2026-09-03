@@ -7,16 +7,18 @@ model Recipe {
   servings      Int      @default(2)
   prepMinutes   Int?
   category      String?
-  // prisma-next drops a false literal on emit, so creation paths set this explicitly.
+  // Creation paths set this explicitly; the existing database has no column default.
   isFavorite    Boolean
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  steps         Json?
+  steps         Jsonb?
   ingredients   RecipeIngredient[]
   conversations Conversation[]
   shares        RecipeShare[]
-  createdAt     DateTime @default(now())
-  updatedAt     temporal.updatedAt()
+  createdAt     TimestamptzString @default(now())
+  updatedAt     temporal.updatedAtString()
+
+  @@index([userId], map: "recipe_userId_idx")
 }
 
 // An unlisted, revocable anonymous read grant. The UUID primary key is the bearer token;
@@ -25,7 +27,9 @@ model RecipeShare {
   id        String   @id
   recipeId  String   @unique
   recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  createdAt TimestamptzString @default(now())
+
+  @@index([recipeId], map: "recipeShare_recipeId_idx")
 }
 
 // Per-recipe chat (ADR 0006). One conversation per (user, recipe); messages are an
@@ -38,11 +42,12 @@ model Conversation {
   recipeId  String
   recipe    Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   messages  Message[]
-  createdAt DateTime  @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
 
   @@unique([userId, recipeId])
-  @@index([recipeId])
+  @@index([recipeId], map: "conversation_recipeId_idx")
+  @@index([userId], map: "conversation_userId_idx")
 }
 
 model Message {
@@ -51,9 +56,9 @@ model Message {
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   role           String
   content        String
-  createdAt      DateTime     @default(now())
+  createdAt      TimestamptzString @default(now())
 
-  @@index([conversationId])
+  @@index([conversationId], map: "message_conversationId_idx")
 }
 
 model RecipeIngredient {
@@ -65,7 +70,7 @@ model RecipeIngredient {
   unit     String?
   position Int     @default(0)
 
-  @@index([recipeId])
+  @@index([recipeId], map: "recipeIngredient_recipeId_idx")
 }
 
 model UserPreferences {
@@ -73,12 +78,14 @@ model UserPreferences {
   userId              String   @unique
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   dietary             String?
-  excludedIngredients Json?
+  excludedIngredients Jsonb?
   householdSize       Int?
   timeBudget          String?
   language            String?
-  createdAt           DateTime @default(now())
-  updatedAt           temporal.updatedAt()
+  createdAt           TimestamptzString @default(now())
+  updatedAt           temporal.updatedAtString()
+
+  @@index([userId], map: "userPreferences_userId_idx")
 }
 
 model InventoryItem {
@@ -88,10 +95,10 @@ model InventoryItem {
   name      String
   quantity  Float?
   unit      String?
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
 
-  @@index([userId])
+  @@index([userId], map: "inventoryItem_userId_idx")
 }
 
 // Global ingredient reference data (ADR 0008): the Bundeslebensmittelschlüssel
@@ -104,28 +111,27 @@ model Ingredient {
   blsCode   String   @unique
   nameDe    String
   nameEn    String
-  // no @default(false): prisma-next drops a false literal on emit (same as
-  // User.emailVerified). The seed always sets isRaw explicitly.
+  // The existing database has no column default; the seed always sets isRaw explicitly.
   isRaw     Boolean
   blsGroup  String?
-  createdAt DateTime @default(now())
+  createdAt TimestamptzString @default(now())
 }
 
 // --- Better Auth (ADR 0004) ---
 // Transcribed from Better Auth's `getAuthTables({ emailAndPassword })` — do NOT
 // rename fields (the adapter maps 1:1). Better Auth owns createdAt/updatedAt, so
-// they're plain DateTime, not temporal.updatedAt(). passkey table deferred.
+// they are explicit timestamps rather than app-managed @updatedAt fields. Passkey table deferred.
 
 model User {
   id            String   @id
   name          String
   email         String   @unique
-  // no @default(false): prisma-next@0.12 drops a false literal on emit; Better Auth always sets it
+  // The existing database has no column default; Better Auth always sets it.
   emailVerified Boolean
   image         String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now())
-  // Explicit back-references: prisma-next@0.12 does not auto-derive them.
+  createdAt     TimestamptzString @default(now())
+  updatedAt     TimestamptzString @default(now())
+  // Explicit app back-references used by owner-scoped models.
   recipes        Recipe[]
   inventoryItems InventoryItem[]
   conversations  Conversation[]
@@ -134,15 +140,15 @@ model User {
 model Session {
   id        String   @id
   token     String   @unique
-  expiresAt DateTime
+  expiresAt TimestamptzString
   ipAddress String?
   userAgent String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  createdAt TimestamptzString @default(now())
+  updatedAt TimestamptzString @default(now())
 
-  @@index([userId])
+  @@index([userId], map: "session_userId_idx")
 }
 
 model Account {
@@ -154,23 +160,23 @@ model Account {
   accessToken           String?
   refreshToken          String?
   idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
+  accessTokenExpiresAt  TimestamptzString?
+  refreshTokenExpiresAt TimestamptzString?
   scope                 String?
   password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @default(now())
+  createdAt             TimestamptzString @default(now())
+  updatedAt             TimestamptzString @default(now())
 
-  @@index([userId])
+  @@index([userId], map: "account_userId_idx")
 }
 
 model Verification {
   id         String   @id
   identifier String
   value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @default(now())
+  expiresAt  TimestamptzString
+  createdAt  TimestamptzString @default(now())
+  updatedAt  TimestamptzString @default(now())
 
-  @@index([identifier])
+  @@index([identifier], map: "verification_identifier_idx")
 }

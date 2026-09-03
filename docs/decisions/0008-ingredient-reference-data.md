@@ -6,8 +6,8 @@ Accepted (2026-06-10). Implements the plan
 [`../plans/2026-06-09-inventory-ingredient-parser-and-reference-data.md`](../plans/2026-06-09-inventory-ingredient-parser-and-reference-data.md).
 Builds on the inventory model from [`0005-recipe-storage-and-ownership.md`](./0005-recipe-storage-and-ownership.md),
 the localization layer from [`0007-localization.md`](./0007-localization.md), the runtime
-profiles from [`0001-runtime-profiles.md`](./0001-runtime-profiles.md), and the ORM choice from
-[`0003-prisma-next-orm.md`](./0003-prisma-next-orm.md).
+profiles from [`0001-runtime-profiles.md`](./0001-runtime-profiles.md), and the current ORM choice from
+[`0013-prisma-orm-8.md`](./0013-prisma-orm-8.md).
 
 ## Context
 
@@ -56,17 +56,16 @@ is the feature; chosen on merit, not on what the dev runtime supports. `searchFo
 limit)` matches both name columns case-insensitively and ranks: exact/prefix in the active-locale
 name > substring/word > pure trigram similarity, then `isRaw` first, then shorter name. **Verified
 that `pg_trgm` works under both PGlite (agent, PostgreSQL 17.5 wasm) and Docker Postgres (dev,
-17.9)** — so **agent mode stays on `prisma dev`**; ADR 0001 is unchanged (no Docker switch needed).
+17.9)** — so **agent mode stays on Prisma Dev**; ADR 0001 is unchanged (no Docker switch needed).
 
-**Raw-SQL escape hatch (a deliberate, contained exception).** Prisma Next exposes no user-facing
-raw-SQL lane, and trigram search (`similarity()`, the `%` operator, a `gin_trgm_ops` operator-class
-index) cannot be expressed by its query builder. So the ingredient search runs hand-written SQL on
+**Raw-SQL escape hatch (a deliberate, contained exception).** Trigram search (`similarity()`, the
+`%` operator, and a `gin_trgm_ops` operator-class index) uses the established hand-written SQL on
 a **separate `pg.Pool`** (`src/lib/server/raw-db.ts`), confined to `models/ingredient.ts`. It uses
 the same `DATABASE_URL`, so it follows the active profile. We do **not** share one pool with the
-Prisma Next runtime (handing it our pool via the `pg:`/`binding` option broke the runtime's marker
-read under Vite SSR — see `reference-prisma-next-pool-binding-pitfall`). Everything else uses the ORM.
+Prisma ORM runtime; the runtime owns its pool, while the audited extension-specific query remains
+isolated. Everything else uses the ORM.
 
-**Search infra (extension + GIN index) is provisioned by the migration, with the seed as idempotent fallback.** The `pg_trgm` extension and the `gin_trgm_ops` indexes on `nameDe`/`nameEn` live in the baseline migration (`migrations/app/20260610T2217_baseline`). They ride the `null→contract` baseline edge because Prisma Next 0.13 rejects standalone same-hash migrations (`PN-MIG-5002`) without a `dataTransform`. `ensureTrigramSearch()` stays in `models/ingredient.ts` as the idempotent fallback — the seed calls it (harmless after migrate), and the tests call it directly in `beforeAll`. This resolves the earlier friction where `db update` saw the extension/index as drift. See ADR 0009.
+**Search infra (extension + GIN index) is provisioned by the migration, with the seed as idempotent fallback.** The `pg_trgm` extension and `gin_trgm_ops` indexes on `nameDe`/`nameEn` live in the Prisma 8 baseline under `migrations/app/20260903T1259_baseline`. `ensureTrigramSearch()` stays in `models/ingredient.ts` as the idempotent fallback; the seed calls it harmlessly after migration, and tests call it directly in `beforeAll`. The original Prisma Next migration packages are archived under `docs/archive/prisma-next-migrations/` and are not replayed by Prisma 8. See ADRs 0009 and 0013.
 
 **Parser: hand-rolled bilingual TypeScript** (`src/lib/inventory/parse.ts`). German + English unit
 aliases, de-DE comma decimals (`1,5`), simple and unicode fractions, ranges (first number); a token
