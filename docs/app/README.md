@@ -36,5 +36,6 @@ Open `/` for the recipe catalog demo (seeded planetary-health examples).
 | `bun run db:migrate` | Apply committed migrations and advance the `db` ref |
 | `bun run db:verify` | Verify live schema and marker against the emitted contract |
 | `bun run db:seed` | Idempotent demo recipe seed |
+| `bun run db:backup:prod` | Back up production and verify the dump with an isolated restore rehearsal |
 
-This first-run sequence is for a fresh database. Before using Prisma 8 migrations against an existing Prisma Next database, follow the one-time backup, verify, and sign procedure in [`prisma.md`](../../prisma.md). See [`AGENTS.md`](../../AGENTS.md) for full operator guidance.
+This first-run sequence is for a fresh database. Before using Prisma 8 migrations against an existing Prisma Next database, follow the [production backup runbook](../operations/production-database-backup.md) and the one-time verify/sign procedure in [`prisma.md`](../../prisma.md). See [`AGENTS.md`](../../AGENTS.md) for full operator guidance.

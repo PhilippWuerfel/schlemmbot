@@ -9,7 +9,7 @@ This roadmap is directional context, not a delivery commitment.
 
 ## Near-Term
 - quantity scaling: increase/decrease ingredient quantity for recipes based on number of servings
-- DB backup strategy: a shared `vps-infra` template (scheduled dump + retention), inherited per-project like the deploy scripts — not built in this repo
+- scheduled DB backup strategy: a shared `vps-infra` template with retention, inherited per-project like the deploy scripts; the repository provides an operator-triggered backup and restore rehearsal for high-risk changes
 - auth flow: redirectTo deep-link return, passkeys, email verification / password reset, OAuth providers (optional), rate limiting.
 
 ## Deferred

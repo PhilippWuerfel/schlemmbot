@@ -59,10 +59,11 @@ seed and tests. The superseded Prisma Next graph is archived under
 `docs/archive/prisma-next-migrations/` and is not shipped as the active migration graph.
 
 **Existing production database adoption.** Before the first Prisma 8 deploy, operators back up the
-database, run `bun run db:verify` and expect only the old-marker mismatch, run the one-time
-`bunx prisma db sign` (which verifies schema before updating the marker), and require a successful
-second `bun run db:verify`. Normal and subsequent deploys run `bun run db:migrate`; they never sign.
-Fresh databases skip signing and replay the new baseline directly.
+database with `scripts/backup-production-db.sh`, require its isolated restore rehearsal to pass,
+and copy the dump plus checksum off-host. They then run `bun run db:verify` and expect only the
+old-marker mismatch, run the one-time `bunx prisma db sign` (which verifies schema before updating
+the marker), and require a successful second `bun run db:verify`. Normal and subsequent deploys run
+`bun run db:migrate`; they never sign. Fresh databases skip signing and replay the new baseline directly.
 
 **`--env-file` is mandatory.** Every `docker compose` invocation in deploy/post-deploy scripts
 passes `--env-file .envs/.compose.prod`. Without it, Traefik labels resolve to blanks and routing

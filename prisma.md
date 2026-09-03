@@ -67,7 +67,7 @@ Then run the appropriate seed command. Do not initialize a fresh shared or produ
 
 Prisma Next 0.14 and Prisma ORM 8 use incompatible contract markers. An existing database may already match the emitted Prisma 8 contract structurally while still failing verification because its marker belongs to the old system. Each existing Prisma Next-managed database must be adopted exactly once before normal Prisma 8 deploys:
 
-1. Take and validate a database backup. Confirm `DATABASE_URL` points at the intended environment.
+1. Take and validate a database backup with [`scripts/backup-production-db.sh`](scripts/backup-production-db.sh), copy it off-host, and follow the [production backup runbook](docs/operations/production-database-backup.md). Confirm `DATABASE_URL` points at the intended environment.
 2. Run `bun run contract:emit` so verification uses the committed Prisma 8 contract.
 3. Run `bun run db:verify`. The initial marker-mismatch failure is expected; any structural schema mismatch is not. Stop and investigate if the failure is more than the old marker.
 4. Run `bunx prisma db sign`. This command verifies the live schema against the emitted contract before updating the marker; it refuses to sign a structurally incompatible database.
