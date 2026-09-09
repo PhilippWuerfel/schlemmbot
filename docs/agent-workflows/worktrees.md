@@ -1,6 +1,6 @@
 # Git Worktrees And Agent Databases
 
-Use one git worktree per task when parallel agent or human work would otherwise collide on branches or databases.
+Project-specific database setup for worktrees. Follow the general location and lifecycle rules in [`git-workflow.md`](../agent-rules/git-workflow.md).
 
 ## Convention
 

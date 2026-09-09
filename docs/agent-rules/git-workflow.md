@@ -1,6 +1,14 @@
 # Git Workflow
 
-Commit message format and pre-land verification for this repository.
+Commit message format, worktree use, and pre-land verification for this repository.
+
+## Worktrees
+
+- Use a dedicated worktree and task branch when concurrent work would otherwise share a checkout.
+- Place worktrees in `.worktrees/<task>/` under the primary repository checkout.
+- Make changes and run task commands from the assigned worktree. Worktrees isolate checkout and branch state, not external services or data; use the repository's documented setup when concurrent tasks need runtime isolation.
+- After a task is integrated or abandoned and any needed changes are preserved, remove its worktree with `git worktree remove <path>`.
+- Follow [`worktrees.md`](../agent-workflows/worktrees.md) for this project's per-worktree database setup.
 
 ## Commit messages
 
