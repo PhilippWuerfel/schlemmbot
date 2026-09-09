@@ -18,15 +18,21 @@ Before implementing:
 
 ## 2. Simplicity first
 
-**Minimum code that solves the problem. Nothing speculative.**
+**Solve the current need with the smallest understandable change.**
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+- Treat agreed steps and owner-provided operating conditions as constraints,
+  not suggestions. Do not silently expand or replace them.
+- Use existing tools and scripts first. Fix concrete defects there rather than
+  building a parallel workflow.
+- Do not invent scale, active users, availability requirements or future needs.
+  No speculative workarounds, rollback automation or configurability.
+- Prefer short, linear code and ordinary commands. Avoid helper functions and
+  script scaffolding for a few one-off steps; keep data flow explicit.
+- Explain concrete risks briefly and agree any resulting change before acting.
+  A concern is not permission to redesign the agreed approach.
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+Success means the owner can understand each step and review the change quickly,
+not that every conceivable scenario has a prepared solution.
 
 ## 3. Surgical changes
 

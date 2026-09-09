@@ -85,7 +85,7 @@ Use `bun` for package management and scripts.
 - **Add a remote function** → `remote-functions.md` (thin handler: validate → session → owner check → domain)
 - **Self-verify a UI change in a real browser** → `.agents/skills/playwright-cli/SKILL.md` (start `bun run dev`, log in as the seeded demo user, snapshot-and-assert)
 - **Change architecture contracts** → update ADRs and linked docs (`documentation-governance.md`)
-- **Work in a git worktree** → `docs/agent-workflows/worktrees.md` + `bun run db:agent`
+- **Create, use, or remove a git worktree** → `git-workflow.md` + `docs/agent-workflows/worktrees.md` + `bun run db:agent`
 - **Review a diff before merge** → `docs/agent-workflows/review.md`
 - **Commit or pre-land** → `git-workflow.md`
 
@@ -136,4 +136,4 @@ BETTER_AUTH_URL=http://localhost:5173
 - [Agent Workflows](./docs/agent-workflows/)
 - [Decisions (ADRs)](./docs/decisions/)
 - [Product context](./docs/product/)
-- [Plans](./docs/plans/) (active: [MVP data models + UX foundation](./docs/plans/2026-06-04-mvp-data-models-and-ux-foundation.md); archived adoption plans under [`archive/`](./docs/plans/archive/))
+- [Plans](./docs/plans/) (priority: [Prisma 8 + project dependency refresh](./docs/plans/2026-09-08-prisma-8-production-cutover.md); product backlog: [MVP data models + UX foundation](./docs/plans/2026-06-04-mvp-data-models-and-ux-foundation.md); archived plans under [`archive/`](./docs/plans/archive/))

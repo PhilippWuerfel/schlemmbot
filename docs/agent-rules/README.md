@@ -45,7 +45,7 @@ Architecture decisions remain in `docs/decisions/` (ADRs). System shape is docum
 | Rule | What it covers |
 |------|----------------|
 | [`testing.md`](./testing.md) | Test layers, `bun test` patterns, auth test expectations |
-| [`git-workflow.md`](./git-workflow.md) | Commit format and pre-land verification order |
+| [`git-workflow.md`](./git-workflow.md) | Worktree isolation, commit format, and pre-land verification order |
 | [`documentation-governance.md`](./documentation-governance.md) | ADR vs rule criteria and sync checklist |
 | [`multi-agent-compatibility.md`](./multi-agent-compatibility.md) | OpenCode, Codex, Cursor, Claude (`bun run docs:check`) |
 
