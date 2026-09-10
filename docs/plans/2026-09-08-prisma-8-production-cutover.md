@@ -2,31 +2,40 @@
 
 ## Status And Scope
 
-Updated 2026-09-09. Prisma 8 is the agreed target. The operator approved refreshing the whole MVP, including current Prisma 8 release candidates, the newest working TypeScript/Svelte combination, other dependencies and PostgreSQL/container images.
+Updated 2026-09-10. Prisma 8 is the agreed target. The operator approved refreshing the whole MVP,
+including current Prisma 8 release candidates, the newest working TypeScript/Svelte combination and
+other dependencies. The first adoption stays on the existing PostgreSQL 17 service and volume;
+PostgreSQL 18 and broader image refreshes are separate later changes, not Prisma 8 prerequisites.
 
-This plan replaces the initial draft's deferrals of TypeScript 7, Better Auth 1.7 and routine dependency updates. Those updates have now been implemented and checked locally. It also replaces the obsolete claim that Better Auth 1.7.3 requires the issuer-column migration from 1.7.0–1.7.2.
+This plan replaces the initial draft's deferrals of TypeScript 7, Better Auth 1.7 and routine
+dependency updates. Those updates have been implemented and checked locally in the Prisma 8
+candidate. It also replaces the obsolete claim that Better Auth 1.7.3 requires the issuer-column
+migration from 1.7.0–1.7.2.
 
-**The upgrade is not deployment-ready.** Local package and Prisma Dev/browser checks passed, but PostgreSQL 18, container, backup/restore and existing-database adoption checks remain open. Production has not been changed. Step 2 is paused for the operator's concrete backup input; discuss it before implementing or revising the backup workflow.
+**The upgrade is not deployment-ready.** A standalone PostgreSQL 17 backup/restore implementation is
+being prepared separately from the runtime upgrade. Synthetic backup/restore and fresh-database
+checks do not replace the next operator gate: create a real VPS dump, copy it off-host, restore and
+validate that exact dump in an isolated local PostgreSQL 17 database, then rehearse old-state
+adoption. Production has not been changed.
 
 ## Branches And Skills
 
 | Branch | Purpose | Boundary |
 | --- | --- | --- |
-| `docs/agent-workflow` | Independently reviewable worktree/simplicity rules, pending skill refresh and this plan | No app, dependency, schema or deployment change |
+| `docs/agent-workflow` | Merged worktree/simplicity rules | No app, dependency, schema or deployment change |
+| `chore/database-backup` | Independently reviewable PostgreSQL 17 backup and restore tooling | No dependency, lockfile, Compose, schema, migration or runtime change |
 | `chore/prisma-8-migration` — [PR 31](https://github.com/PhilippWuerfel/schlemmbot/pull/31) | Prisma 8, package refresh and eventual verified cutover | Existing sibling checkout `schlemmbot-prisma-8`; do not move it or deploy prematurely |
 
 The candidate's published tip at this checkpoint is `1a743e0`; the later package/image changes and verification described below are local, uncommitted work. Do not assume checking out the current remote PR reproduces the tested candidate until those changes are published.
 
 `main` still uses Prisma Next 0.14. Its runtime-matching skills remain necessary until the migration lands; refreshed legacy upgrade instructions are transition reference, not an instruction to ship Prisma Next 0.15/0.16/0.17 first. See the [skill guide](../../.agents/skills/README.md).
 
-After the workflow PR merges, integrate its main-branch commit into the Prisma 8 candidate without discarding local work:
+PR 33 merged the workflow guidance into `main` at `f3f49a2`. Its Git-history integration into the
+dirty Prisma 8 candidate remains separate work: preserve the candidate's Prisma-8-specific setup,
+synced skills and local changes rather than force-resetting or indiscriminately merging it.
 
-- Keep shared simplicity/worktree rules and reconcile this plan with the latest candidate status.
-- Preserve Prisma-8-specific setup, pre-land commands and documentation; do not overwrite them with main's older Prisma Next lifecycle.
-- Retain the candidate's synced `prisma-8` skill and its replacement of the old upgrade skill/`skills-lock.json`. Resolve legacy skill modify/delete or added-file conflicts explicitly; do not resurrect them through an indiscriminate merge.
-- Run docs/diff checks and affected tests after integration. Never force-reset the dirty candidate to make a merge work.
-
-Local agent configuration, browser auth state, dumps and test artifacts do not belong in this PR. No worktree/branch/history cleanup or production change is implied by the plan.
+Local agent configuration, browser auth state, dumps and test artifacts do not belong in the
+backup-only PR. No worktree/branch/history cleanup or production change is implied by this plan.
 
 ## Verified Local Candidate
 
@@ -65,29 +74,35 @@ Known limits and observations:
 - [x] Verify audit, typecheck, build, contract hashes, frozen install and focused consumers.
 - [x] Complete the separately requested current-candidate Prisma Dev/browser checks.
 
-### 2. PostgreSQL, backup and containers — discuss backup input first
+### 2. PostgreSQL 17 backup preparation
 
-The DB/images worker's partial changes use `postgres:18-alpine`, a new `pgdata18` volume and `/var/lib/postgresql`. It reported PostgreSQL 17.11/18.6 and Bun 1.4.2 image checks, plus one PG17→PG18 synthetic dump/restore success. That is partial evidence, not acceptance of the current workflow.
+The agreed first step is one short implementation using explicit `pg_dump | gzip` backup and a
+separate confirmed `gunzip | psql -v ON_ERROR_STOP=1` restore. It keeps the existing
+`postgres:17-alpine` image and `pgdata` layout. It does not add an automatic restore container,
+capacity framework, PostgreSQL 18 volume, retention, cron or remote synchronization.
 
-The current uncommitted integration test creates a temporary project copy and uses broad cleanup, contrary to the agreed simplicity/local-testing rules. **Do not rerun it unchanged.** A later Compose validation attempt was aborted; it did not pass.
+- [x] Add the backup/list/restore script and one package caller independently of Prisma 8.
+- [x] Add a focused synthetic integration test using the repository Compose file, task-scoped
+  resources and dynamically allocated loopback ports.
+- [x] Document VPS backup, private transfer, local integrity check and separate isolated restore.
+- [ ] Merge and place the backup-only change on the VPS through the normal reviewed process.
+- [ ] Create one real PostgreSQL 17 VPS backup, copy it off-host, run `gzip -t`, and restore that exact
+  dump into a fresh isolated local PostgreSQL 17 database.
+- [ ] Validate representative users, sessions, recipes, inventory and ownership in the restored copy.
 
-- [ ] Discuss the operator's actual backup conditions and agree the smallest concrete procedure. Revise the following details only after that discussion; no speculative backup framework or rollback automation.
-- [ ] Use existing repository Compose files, installed Docker, isolated task resources and project-local artifacts. Host port 5432 belongs to another project; do not stop or reuse it.
-- [ ] Validate Compose setup and the actual app image with the frozen package baseline.
-- [ ] Verify the agreed dump/restore procedure into a fresh PostgreSQL 18 volume, data preservation, expected failure reporting and narrowly owned cleanup.
-- [ ] Apply the fresh Prisma baseline on PostgreSQL 18, verify, seed and run DB tests.
-
-Never mount an old PostgreSQL 17 data directory into PostgreSQL 18. No production resources are part of these local checks.
+Synthetic fixtures prove the script mechanics only. No production backup was accessed and no real
+old-state dump has been accepted.
 
 ### 3. Existing-database adoption
 
-- [ ] Rehearse old Prisma Next schema/marker adoption on isolated data: PG17 dump → fresh PG18 restore → verification → signing only for the expected old-marker mismatch → verification → normal migration path.
+- [ ] Rehearse old Prisma Next schema/marker adoption on the isolated PostgreSQL 17 copy: restore → verification → signing only for the expected old-marker mismatch → verification → normal migration path.
 - [ ] Require structural mismatches to stop the procedure. Verify populated tables are not recreated and users, auth/session data, recipes, inventory and ownership are preserved.
-- [ ] Reconcile the tested commands with the candidate's `prisma.md`, ADR `0013-prisma-orm-8.md` and `docs/operations/production-database-backup.md`. Those implementation documents belong to PR 31 and are not introduced by this workflow-only PR.
+- [ ] Reconcile the tested adoption commands with the candidate's `prisma.md` and ADR
+  `0013-prisma-orm-8.md`. The generic backup runbook ships independently first.
 
 ### 4. Documentation and PR checks
 
-- [ ] Integrate the merged workflow/plan/skill changes using the branch boundaries above.
+- [ ] Integrate the merged workflow guidance and this updated plan into the dirty Prisma 8 candidate without discarding its local work.
 - [ ] Update active setup/version docs; preserve historical ADRs and migration records. Retire superseded executable skill guidance as part of the Prisma 8 migration, not by breaking the still-Prisma-Next main branch.
 - [ ] Add minimal non-deploying PR checks using Bun and isolated Postgres, without external SaaS credentials or changing production triggers.
 - [ ] Update this plan with observed results and outstanding limits; run `bun run docs:check` and diff/link checks.
@@ -101,11 +116,15 @@ Never mount an old PostgreSQL 17 data directory into PostgreSQL 18. No productio
 
 ### 6. Production — separate operator approval
 
-- [ ] Confirm actual deployment/database state and the agreed backup procedure. Obtain one verified off-host backup and restore/rehearse the exact adoption on an isolated copy.
+- [ ] Confirm actual deployment/database state and create one verified off-host PostgreSQL 17 backup.
+- [ ] Restore that dump locally, validate representative data and rehearse exact old-state adoption on the isolated copy.
 - [ ] Agree the candidate revision, maintenance window and short, understandable recovery procedure. Do not assume zero-downtime requirements or add automation for hypothetical scenarios.
-- [ ] With explicit approval, stop writes, take the final backup, restore into the new PG18 volume, perform verified one-time Prisma adoption, then deploy and test the application.
-- [ ] Preserve the old PG17 volume and backup until separately approved cleanup. Restoring old data loses later writes; state that limitation plainly. Never run production `down -v`.
+- [ ] With separate explicit approval, stop writes, take the final backup, perform verified one-time Prisma adoption on the existing PostgreSQL 17 service, then deploy and test the application.
+- [ ] Preserve the PostgreSQL 17 volume and backup until separately approved cleanup. Restoring old data loses later writes; state that limitation plainly. Never run production `down -v`.
 
 ## Continue Here
 
-The next action is the **backup discussion**, not a script rewrite or production command. Follow the updated [simplicity rules](../agent-rules/agent-behavior.md), preserve dirty work and keep the documentation PR independent of the runtime migration. Future worktrees follow [the shared workflow](../agent-rules/git-workflow.md); the existing sibling candidate stays in place.
+The next operator action after the backup-only PR is reviewed and merged is to create one VPS dump,
+download it, and restore that exact dump into a fresh isolated local PostgreSQL 17 database. Do not
+sign an old marker or deploy Prisma 8 until that evidence is reviewed. Follow the updated
+[simplicity rules](../agent-rules/agent-behavior.md) and keep the dirty sibling candidate in place.

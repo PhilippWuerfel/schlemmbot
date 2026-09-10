@@ -19,6 +19,7 @@
 		"db:seed": "bun scripts/seed-recipes.mjs",
 		"db:seed:ingredients": "bun scripts/seed-ingredients.mjs",
 		"db:reset": "bun scripts/db-reset.mjs",
+		"db:backup:prod": "bash scripts/backup-production-db.sh",
 		"db:migrate": "prisma-next migrate",
 		"db:verify": "prisma-next db verify",
 		"migration:plan": "prisma-next migration plan",

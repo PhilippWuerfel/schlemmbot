@@ -4,7 +4,8 @@
 
 Accepted (2026-06-10). Amended (2026-06-11): migrate/seed moved from post-deploy to pre-app
 one-shots; image split into runtime/migrate/seed; readiness `/healthz`; non-root + log rotation;
-floating tags with per-deploy pulls. Implements the plan
+floating tags with per-deploy pulls. Amended (2026-09-10): add a manual backup and separate restore
+rehearsal before high-risk production database changes. Implements the plan
 [`../plans/2026-06-10-migration-hardening-and-vps-deploy.md`](../plans/2026-06-10-migration-hardening-and-vps-deploy.md).
 Builds on the runtime profiles from [`0001-runtime-profiles.md`](./0001-runtime-profiles.md),
 the ORM choice from [`0003-prisma-next-orm.md`](./0003-prisma-next-orm.md),
@@ -58,6 +59,14 @@ entrypoint redirect), so the app only declares its `web`/`websecure` routers —
 (`PN-MIG-5002`) without a `dataTransform`. `ensureTrigramSearch()` stays as the idempotent
 fallback in the seed and tests.
 
+**Manual backup before high-risk database changes (amended 2026-09-10).**
+[`scripts/backup-production-db.sh`](../../scripts/backup-production-db.sh) creates a private
+PostgreSQL 17 gzip dump through the existing production Compose service. Backup creation does not
+start a restore container or prove that the dump restores. Operators copy the selected dump off-host
+and separately restore it into a fresh isolated PostgreSQL 17 database before relying on it. See the
+[production database backup runbook](../operations/production-database-backup.md). Scheduling,
+retention and remote synchronization remain deferred.
+
 **`--env-file` is mandatory.** Every `docker compose` invocation in deploy/post-deploy scripts
 passes `--env-file .envs/.compose.prod`. Without it, Traefik labels resolve to blanks and routing
 silently breaks (PHD's documented trap).
@@ -76,3 +85,4 @@ silently breaks (PHD's documented trap).
 - ADR 0001 (runtime profiles — production deploy mechanism)
 - ADR 0003 (Prisma Next — CLI at deploy)
 - ADR 0008 (ingredient reference data — pg_trgm migration adoption)
+- [Production database backup runbook](../operations/production-database-backup.md)

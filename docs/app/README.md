@@ -33,5 +33,7 @@ Open `/` for the recipe catalog demo (seeded planetary-health examples).
 | `bun run db:agent` | Start per-worktree `prisma dev` |
 | `bun run db:init` | Apply contract to empty DB + sign marker |
 | `bun run db:seed` | Idempotent demo recipe seed |
+| `bun run db:backup:prod` | Create a private production gzip backup; restore testing is a separate operator step |
 
-See [`AGENTS.md`](../../AGENTS.md) for full operator guidance.
+See the [production database backup runbook](../operations/production-database-backup.md) before a
+high-risk database change. See [`AGENTS.md`](../../AGENTS.md) for full operator guidance.
