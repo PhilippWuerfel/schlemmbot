@@ -1,7 +1,0 @@
-{
-  "from": "sha256:6d06c5db738f766301cb8616807700ddfdc0e12726f32dd6d6461d8d7cc5d8c7",
-  "to": "sha256:2a586d727d35791e1e450865d5c1342256a335d09ff85ba15c023ebb4e6e5dc1",
-  "providedInvariants": [],
-  "createdAt": "2026-08-06T16:18:39.521Z",
-  "migrationHash": "sha256:04d0aa524e9381f9e6b7ce7b560f48a03178472a0d9f865bf78f241fa8b56548"
-}

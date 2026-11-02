@@ -36,7 +36,7 @@ Then open **only** rules that match changed files. Full index: [`../agent-rules/
 | `src/lib/remote-functions/**`, client data access | `remote-functions.md`, `sveltekit-boundaries.md` |
 | `src/routes/**`, `src/lib/components/**` | `frontend-architecture.md`, `svelte.md`, `ui-composition.md`, `shadcn-svelte.md`, `responsive-ui.md` |
 | `**/*.svelte`, `**/*.svelte.ts` | `svelte.md`, `ui-composition.md`, `responsive-ui.md`, `typescript-safety.md` |
-| `src/lib/server/**`, contract, Prisma | `database.md`, ADR `0003-prisma-next-orm.md` |
+| `src/lib/server/**`, contract, Prisma | `database.md`, ADR `0013-prisma-orm-8.md`, [`prisma.md`](../../prisma.md) |
 | Tests | `testing.md` |
 | `docs/**`, `AGENTS.md`, `.cursor/**`, `opencode.json` | `documentation-governance.md`, `multi-agent-compatibility.md` |
 | ADRs, architecture contracts | `documentation-governance.md`, relevant `docs/decisions/*` |

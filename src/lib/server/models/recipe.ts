@@ -101,7 +101,7 @@ export async function setRecipeFavoriteForUser(
 
 /**
  * Owner-scoped recipe edit. Transactional: updates the row's own fields, then
- * replaces the whole ingredient set (Prisma Next has no nested upsert) so a partial
+ * replaces the whole ingredient set (the ORM has no nested upsert) so a partial
  * edit can't leave stale ingredients behind. Returns the refreshed detail, or `null`
  * when the recipe isn't owned by the user (the `where({ id, userId })` update matches
  * nothing) — the caller maps that to a 404.
@@ -121,8 +121,8 @@ export async function updateRecipeForUser(
 		});
 		if (!row) return false;
 
-		// deleteCount() removes ALL matching rows; delete() would drop only the first.
-		await tx.orm.public.RecipeIngredient.where({ recipeId }).deleteCount();
+		// deleteAndCount() removes ALL matching rows; delete() would drop only the first.
+		await tx.orm.public.RecipeIngredient.where({ recipeId }).deleteAndCount();
 		for (let position = 0; position < input.ingredients.length; position++) {
 			const ingredient = input.ingredients[position];
 			await tx.orm.public.RecipeIngredient.create({

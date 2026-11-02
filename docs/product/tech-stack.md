@@ -14,9 +14,9 @@
 - SvelteKit
 - Svelte 5 (runes)
 - shadcn-svelte
-- Prisma Next (ORM and data-contract layer)
-- Better Auth (`better-auth`) with custom Prisma Next adapter; **email + password only** for now (WebAuthn passkeys are *planned, deferred* — see [`../agent-workflows/deferred-rules.md`](../agent-workflows/deferred-rules.md))
-- classic Prisma CLI / `@prisma/dev` as dev-only dependency (`prisma dev` for agent mode)
+- Prisma ORM 8 (`@prisma/orm-postgres`, release candidate; ORM and data-contract layer — ADR 0013)
+- Better Auth (`better-auth`) with custom Prisma ORM 8 adapter; **email + password only** for now (WebAuthn passkeys are *planned, deferred* — see [`../agent-workflows/deferred-rules.md`](../agent-workflows/deferred-rules.md))
+- `prisma` CLI and `@prisma/dev` as dev-only dependencies (contract/migration tooling; Prisma Dev database for agent mode)
 
 ## Data and Runtime Profiles
 
@@ -24,14 +24,14 @@
 |---------|----------|--------|
 | `production` | Managed Postgres | Hosted `DATABASE_URL` |
 | `dev` | Postgres in Docker | Container managed separately by developer |
-| `agent` | `prisma dev` (PGlite) by default; dedicated per-worktree Docker Postgres (separate from `dev`) when a feature needs a Postgres capability PGlite lacks | One isolated instance per worktree via `bun run db:agent`; Docker instances are ephemeral (teardown removes container + volume) — see ADR 0001 |
+| `agent` | Prisma Dev (PGlite) by default; dedicated per-worktree Docker Postgres (separate from `dev`) when a feature needs a Postgres capability PGlite lacks | One isolated instance per worktree via `bun run db:agent`; Docker instances are ephemeral (teardown removes container + volume) — see ADR 0001 |
 
 ## Authentication
 
 - Better Auth in server code (no `AuthPort` abstraction)
 - Active: built-in `emailAndPassword` via form actions
 - Deferred: WebAuthn passkeys via the `passkey` plugin (planned, not yet built)
-- Session and user persistence via custom Better Auth adapter on Prisma Next
+- Session and user persistence via custom Better Auth adapter on Prisma ORM 8
 
 ## Primary Coding Agent
 

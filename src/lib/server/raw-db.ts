@@ -2,13 +2,13 @@ import 'dotenv/config';
 import { Pool } from 'pg';
 
 /**
- * The raw-SQL escape hatch. Prisma Next has no user-facing raw-SQL lane, so the
- * few places that need hand-written SQL — currently the pg_trgm fuzzy ingredient
- * search and its extension/index provisioning (ADR 0008) — use this. It is a
- * SEPARATE pool from the Prisma Next runtime's (we tried sharing one pool via the
- * `pg:`/`binding` option, but that broke the runtime's marker read under Vite SSR;
- * a separate pool is the robust choice). This is the documented exception, not a
- * general-purpose second data layer; everything else uses the ORM (`$lib/server/db`).
+ * The raw-SQL escape hatch for the pg_trgm fuzzy ingredient search and its
+ * extension/index provisioning (ADR 0008). Kept on plain `pg` because the
+ * ingredient seed runs as a lightweight script in its own container image without
+ * the ORM contract. Prisma ORM 8 also has a typed raw lane (`db.raw.sql`), so new
+ * hand-written SQL inside the app should prefer that. This is the documented
+ * exception, not a general-purpose second data layer; everything else uses the
+ * ORM (`$lib/server/db`).
  *
  * Same `DATABASE_URL` as the ORM, so it follows the active runtime profile.
  */

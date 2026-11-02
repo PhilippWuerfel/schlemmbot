@@ -13,6 +13,7 @@ updates:
           - patch
     ignore:
       # These move together with generated contracts, skills, and API migrations.
-      - dependency-name: prisma-next
-      - dependency-name: '@prisma-next/*'
+      - dependency-name: prisma
+      - dependency-name: '@prisma/orm-*'
+      - dependency-name: '@prisma/cli-engine'
       - dependency-name: '@prisma/dev'

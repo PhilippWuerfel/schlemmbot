@@ -70,7 +70,7 @@ export async function getOrCreateForUser(userId: string, recipeId: string): Prom
 export async function revokeForUser(userId: string, recipeId: string): Promise<boolean> {
 	const recipe = await ownedRecipe(userId, recipeId).select('id').first();
 	if (!recipe) return false;
-	await db.orm.public.RecipeShare.where({ recipeId }).deleteCount();
+	await db.orm.public.RecipeShare.where({ recipeId }).deleteAndCount();
 	return true;
 }
 

@@ -36,7 +36,7 @@ jobs:
           bun-version: latest
       - run: bun install --frozen-lockfile
       - run: bun run check
-      - run: bunx prisma-next migrate
+      - run: bunx prisma db migrate
       - run: bun run test:db
 
   deploy:

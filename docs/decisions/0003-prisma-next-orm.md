@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR 0013](./0013-prisma-orm-8.md) (Prisma ORM 8). Kept for traceability.
 
 ## Context
 

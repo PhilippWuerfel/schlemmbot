@@ -13,7 +13,7 @@
 - do not trust browser state for access decisions
 - do not implement protection only in components
 - use Better Auth server APIs (`auth.api.getSession({ headers })`, helpers in `src/lib/server/auth/`) in loaders, actions, remote functions, and endpoints
-- persist auth tables through the custom Prisma Next adapter (ADR 0004), not ad hoc queries from client code
+- persist auth tables through the custom Prisma ORM 8 adapter (ADR 0004), not ad hoc queries from client code
 
 ## Done Criteria
 
@@ -27,6 +27,6 @@ GDPR account deletion runs through Better Auth's `deleteUser` (enabled in `src/l
 
 ## Custom adapter
 
-Better Auth persists through `src/lib/server/auth/adapter.ts` (custom Prisma Next adapter, ADR 0004) — the single place that maps Better Auth's where/select/sort onto `db.orm`. Changes there must keep `src/lib/server/auth/adapter.test.ts` green; it exercises the real sign-up / sign-in / `getSession` paths against a live DB. Note: collection-level counts use `.aggregate((agg) => ({ n: agg.count() }))` and bulk writes use `updateCount`/`deleteAll` — top-level `.count()` and single-row `update()`/`delete()` are wrong for the `*Many` paths (the latter touch only the first match).
+Better Auth persists through `src/lib/server/auth/adapter.ts` (custom Prisma ORM 8 adapter, ADR 0004) — the single place that maps Better Auth's where/select/sort onto `db.orm`. Changes there must keep `src/lib/server/auth/adapter.test.ts` green; it exercises the real sign-up / sign-in / `getSession` paths against a live DB. Note: collection-level counts use `.aggregate((agg) => ({ n: agg.count() }))` and bulk writes use `updateAndCount`/`deleteAndCount` — top-level `.count()` and single-row `update()`/`delete()` are wrong for the `*Many` paths (the latter touch only the first match).
 
 For scripts (seeds, one-offs), build a standalone `betterAuth({ database: prismaNextAdapter })`: `src/lib/server/auth/index.ts` imports `$app/server` and only resolves under Vite, so it can't load under plain `bun`.

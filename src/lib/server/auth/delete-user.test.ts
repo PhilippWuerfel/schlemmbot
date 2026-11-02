@@ -21,9 +21,9 @@ const { db } = hasDb ? await import('../../../prisma/db') : { db: null as never 
 
 async function makeAuth() {
 	const { betterAuth } = await import('better-auth');
-	const { prismaNextAdapter } = await import('./adapter');
+	const { prismaAdapter } = await import('./adapter');
 	return betterAuth({
-		database: prismaNextAdapter,
+		database: prismaAdapter,
 		emailAndPassword: { enabled: true },
 		user: { deleteUser: { enabled: true } },
 		secret: process.env['BETTER_AUTH_SECRET'],

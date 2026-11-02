@@ -4,6 +4,8 @@
 
 Accepted
 
+> **Update (ADR 0013):** Prisma ORM 8 emits `@default(false)`; `Recipe.isFavorite`, `Ingredient.isRaw` and `User.emailVerified` now carry it. Creation paths still set the values explicitly.
+
 ## Context
 
 The MVP data models (see `docs/plans/2026-06-04-mvp-data-models-and-ux-foundation.md`)

@@ -1,10 +1,10 @@
-// Custom Better Auth adapter over Prisma Next (ADR 0004): Better Auth's built-in
-// adapters don't speak Prisma Next, so we translate its requests into `db.orm`.
+// Custom Better Auth adapter over Prisma ORM 8 (ADR 0004): Better Auth's built-in
+// adapters don't speak Prisma ORM 8's contract client, so we translate its requests into `db.orm`.
 // Contract field names are transcribed 1:1 from Better Auth's schema — no remapping.
 
 import { createAdapterFactory } from 'better-auth/adapters';
 import type { CleanedWhere, CustomAdapter } from 'better-auth/adapters';
-import { and, or, not } from '@prisma-next/sql-orm-client';
+import { and, or } from '@prisma/orm-postgres/orm-client';
 import { db } from '../../../prisma/db';
 
 // `any`: dynamic dispatch across heterogeneous collections; Better Auth's surface
@@ -46,7 +46,7 @@ function predicate(r: any, w: CleanedWhere): any {
 		case 'in':
 			return f.in(v as unknown[]);
 		case 'not_in':
-			return not(f.in(v as unknown[]));
+			return f.notIn(v as unknown[]);
 		case 'contains':
 			return insensitive ? f.ilike(`%${v}%`) : f.like(`%${v}%`);
 		case 'starts_with':
@@ -71,10 +71,10 @@ function applyWhere(coll: any, where?: CleanedWhere[]): any {
 	});
 }
 
-export const prismaNextAdapter = createAdapterFactory({
+export const prismaAdapter = createAdapterFactory({
 	config: {
-		adapterId: 'prisma-next',
-		adapterName: 'Prisma Next Adapter',
+		adapterId: 'prisma-orm-8',
+		adapterName: 'Prisma ORM 8 Adapter',
 		usePlural: false,
 		supportsNumericIds: false,
 		supportsDates: true,
@@ -99,8 +99,8 @@ export const prismaNextAdapter = createAdapterFactory({
 			let q = applyWhere(collection(model), where);
 			if (select && select.length) q = q.select(...select);
 			if (sortBy) q = q.orderBy((r: any) => r[sortBy.field][sortBy.direction]());
-			if (typeof offset === 'number') q = q.skip(offset);
-			if (typeof limit === 'number') q = q.take(limit);
+			if (typeof offset === 'number') q = q.offset(offset);
+			if (typeof limit === 'number') q = q.limit(limit);
 			return q.all();
 		},
 
@@ -110,9 +110,9 @@ export const prismaNextAdapter = createAdapterFactory({
 		},
 
 		async updateMany({ model, where, update }) {
-			// updateCount updates every matching row and returns how many — unlike
+			// updateAndCount updates every matching row and returns how many — unlike
 			// update(), which touches only the first match.
-			return applyWhere(collection(model), where).updateCount(update);
+			return applyWhere(collection(model), where).updateAndCount(update);
 		},
 
 		async delete({ model, where }) {
@@ -120,10 +120,9 @@ export const prismaNextAdapter = createAdapterFactory({
 		},
 
 		async deleteMany({ model, where }) {
-			// deleteAll removes every matching row (delete() removes only the first)
-			// and resolves to the deleted rows, whose length is the count.
-			const deleted = await applyWhere(collection(model), where).deleteAll();
-			return deleted.length;
+			// deleteAndCount removes every matching row (delete() removes only the
+			// first) and resolves to how many were deleted.
+			return applyWhere(collection(model), where).deleteAndCount();
 		},
 
 		async count({ model, where }) {
