@@ -19,7 +19,7 @@ Use Prisma ORM 8 (Postgres façade `@prisma/orm-postgres`) as the sole ORM and d
 - Models keep the pre-Prisma-8 physical table names via `@@map`, and the two unique constraints the app matches on keep their names via `map:`.
 - The Prisma Next migration history is replaced by one fresh Prisma 8 baseline (`migrations/app/*_baseline`) with a committed `db` ref. Old databases are not adopted; the first Prisma 8 deployment needs an empty database.
 - Migrations are planned with `prisma migration plan` and applied with `prisma db migrate` (dev: `--advance-ref db`; CI/production: plain). `prisma db update` / `db init` are not used (see Consequences).
-- Prisma agent skills are synced from the installed packages by `prisma skills sync` (`postinstall`) into the vendor-neutral `.agents/skills/` only. The pinned `skills-lock.json` and copied `prisma-next-*` skills are retired.
+- Prisma agent skills are synced from the installed packages by `prisma skills sync` (`postinstall`) into the vendor-neutral `.agents/skills/` only and are gitignored, so they always match the installed version and upgrades produce no skill diff. The pinned `skills-lock.json` and copied `prisma-next-*` skills are retired.
 - Agent mode keeps per-worktree PGlite via `@prisma/dev`'s programmatic server (`bun run db:agent`), because the Prisma 8 CLI's `prisma dev` now runs Prisma Composer apps.
 
 ## Hard Principles

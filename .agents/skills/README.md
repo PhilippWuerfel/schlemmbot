@@ -4,7 +4,7 @@ Skills live in this shared directory so every supported agent can load them (see
 
 ## Prisma ORM 8 skills (package-synced — do not edit)
 
-`prisma-8`, `prisma-composer-core-concepts` and `prisma-platform-core-concepts` ship inside the installed Prisma packages. `prisma skills sync` (run by `postinstall`) copies them here and keeps them matched to the installed version; `prisma.config.ts` restricts the targets to this directory. Local edits are overwritten on the next sync.
+`prisma-8`, `prisma-composer-core-concepts` and `prisma-platform-core-concepts` ship inside the installed Prisma packages. `prisma skills sync` (run by `postinstall`, i.e. every `bun install`) copies them here, matched to the installed version. They are gitignored, not committed: run `bun install` in a fresh worktree before reading them.
 
 - [`prisma-8`](./prisma-8/SKILL.md) — contract, migrations, queries, runtime, debugging. Read it before any data-layer change; it is the source of truth over upstream web docs and memory.
 - The Composer/Platform skills come with the `prisma` CLI. This project deploys to its own VPS (ADR 0009), not Prisma Compute; ignore them unless that changes.

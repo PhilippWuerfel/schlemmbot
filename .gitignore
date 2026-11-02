@@ -38,3 +38,5 @@ vite.config.ts.timestamp-*
 tools/**/.venv/
 __pycache__/
 *.pyc
+# Prisma agent skills — regenerated from the installed packages by `prisma skills sync` (postinstall)
+/.agents/skills/prisma-*/
