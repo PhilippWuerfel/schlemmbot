@@ -6,7 +6,7 @@ import { describe, test, expect } from 'bun:test';
 
 const { load } = await import('./+layout.server.ts');
 
-const event = (user: unknown) => ({ locals: { user } });
+const event = (user: unknown) => ({ locals: { user }, url: new URL('http://localhost/login') });
 
 describe('(auth) layout guard', () => {
 	test('redirects to /recipes when already signed in', async () => {

@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 
 import { describe, expect, test } from 'bun:test';
-import { SqlQueryError } from '@prisma-next/sql-errors';
+import { SqlQueryError } from '@prisma/orm-family-sql/errors';
 import { isExpectedUniqueViolation } from './sql-errors';
 
 describe('isExpectedUniqueViolation', () => {

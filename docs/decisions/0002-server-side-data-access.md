@@ -25,7 +25,7 @@ Default client CRUD uses remote functions in `src/lib/remote-functions/`.
 
 ## Hard Principles
 
-- the browser never calls Prisma Next or raw SQL
+- the browser never calls Prisma ORM or raw SQL
 - server handlers resolve the Better Auth session (`auth.api.getSession({ headers })`) before returning or mutating protected data
 - owner checks run on the server for every protected operation
 

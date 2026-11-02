@@ -56,7 +56,7 @@ const draft: RecipeDraft = {
 
 const usedIds: string[] = [];
 async function userWithRecipe(id: string): Promise<string> {
-	const now = new Date();
+	const now = new Date().toISOString();
 	const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 	if (!existing) {
 		await db.orm.public.User.create({
@@ -98,7 +98,7 @@ describe.skipIf(!hasDb)('chat endpoint — owner scope + persistence', () => {
 		const owner = 'test-chat-404-owner';
 		const intruder = 'test-chat-404-intruder';
 		const recipeId = await userWithRecipe(owner);
-		const now = new Date();
+		const now = new Date().toISOString();
 		await db.orm.public.User.create({
 			id: intruder,
 			name: intruder,

@@ -21,9 +21,9 @@ const { db } = hasDb ? await import('../../../prisma/db') : { db: null as never 
 
 async function makeAuth() {
 	const { betterAuth } = await import('better-auth');
-	const { prismaNextAdapter } = await import('./adapter');
+	const { prismaAdapter } = await import('./adapter');
 	return betterAuth({
-		database: prismaNextAdapter,
+		database: prismaAdapter,
 		emailAndPassword: { enabled: true },
 		user: { deleteUser: { enabled: true } },
 		secret: process.env['BETTER_AUTH_SECRET'],
@@ -36,7 +36,7 @@ const auth = hasDb ? await makeAuth() : (null as never);
 // Seed one user plus a full set of owned rows (recipe + ingredient + inventory +
 // preferences). Returns the ids so a test can assert their presence/absence.
 async function seedUser(id: string, email: string) {
-	const now = new Date();
+	const now = new Date().toISOString();
 	await db.orm.public.User.create({
 		id,
 		name: 'Cascade Test',

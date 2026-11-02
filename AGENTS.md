@@ -17,9 +17,9 @@ Build a web application that translates Planetary Health Diet (PHD) science into
 ## Do
 
 - Read [`docs/agent-rules/golden-rules.md`](./docs/agent-rules/golden-rules.md) for session absolutes and [`docs/agent-rules/agent-behavior.md`](./docs/agent-rules/agent-behavior.md) for change discipline.
-- Keep the app runnable in agent mode without external SaaS dependencies for core development (`prisma dev` + Better Auth dev session).
+- Keep the app runnable in agent mode without external SaaS dependencies for core development (programmatic Prisma Dev via `bun run db:agent` + Better Auth dev session).
 - Enforce authentication and owner checks on the server for every protected read and write.
-- Use Better Auth (`better-auth`) in server code; persist users/sessions via a custom Prisma Next adapter (see ADR 0004).
+- Use Better Auth (`better-auth`) in server code; persist users/sessions via a custom Prisma ORM 8 adapter (see ADR 0004).
 - Use TypeScript, Svelte 5 runes, shadcn-svelte, and `bun` / `bunx` only. Refactor legacy Svelte when touching a file. See `docs/agent-rules/svelte.md`.
 - Update docs and ADRs in the same change when contracts or architectural choices change.
 - Keep docs and skills multi-agent compatible (OpenCode, Codex, Pi, Cursor, Claude); run `bun run docs:check` after editing docs, skills, or agent entrypoints. See `docs/agent-rules/multi-agent-compatibility.md`.
@@ -51,8 +51,10 @@ Use `bun` for package management and scripts.
 - `bun run build`
 - `bun run preview`
 - `bun run db:docker` — start local Postgres in Docker (`docker compose up -d db`; dev profile)
-- `bun run db:agent` — start per-worktree `prisma dev` and print `DATABASE_URL`
+- `bun run db:agent` — start per-worktree Prisma Dev and print `DATABASE_URL`
 - `bun run contract:emit`
+- `bun run db:migrate` — replay committed Prisma ORM 8 migrations on a fresh DB
+- `bun run db:verify`
 - `bun run test:db`
 - `bun run docs:check` (enforces multi-agent doc/skill compatibility)
 
@@ -76,7 +78,7 @@ Use `bun` for package management and scripts.
 ## Common Tasks
 
 - **Add a protected action** → `auth-security.md` + `testing.md` (server enforcement; authenticated + unauthenticated tests)
-- **Add schema/entities** → `database.md` + Prisma Next skills in `.agents/skills/prisma-next-*` (per-user ownership; Postgres across profiles; queries in `src/lib/server/models/`)
+- **Add schema/entities** → `database.md` + the synced Prisma ORM 8 skill in `.agents/skills/prisma-8/` (per-user ownership; Postgres across profiles; queries in `src/lib/server/models/`)
 - **Add sign-in or passkey behavior** → `auth-security.md` + ADR `0004-better-auth-authentication.md`
 - **Load/mutate data from the client** → `remote-functions.md` + `sveltekit-boundaries.md` (no direct DB from browser)
 - **Add a Svelte page or component** → `frontend-architecture.md` + `svelte.md` + `ui-composition.md` + `shadcn-svelte.md` + `responsive-ui.md` (mobile-first; verify both viewports)
@@ -106,8 +108,8 @@ The repository supports these environment profiles:
   - local Postgres in Docker (you start and manage the container separately)
   - Better Auth with dev-friendly settings
 - `agent`
-  - `prisma dev` (PGlite under the hood, Postgres wire protocol)
-  - one isolated database per worktree via unique `prisma dev --name`
+  - programmatic `@prisma/dev` (PGlite under the hood, Postgres wire protocol)
+  - one isolated database per branch/worktree via `bun run db:agent`; override with `PRISMA_DEV_NAME`
   - Better Auth dev session (documented shortcut)
 
 Example agent/worktree settings (after `bun run db:agent`):
@@ -136,4 +138,4 @@ BETTER_AUTH_URL=http://localhost:5173
 - [Agent Workflows](./docs/agent-workflows/)
 - [Decisions (ADRs)](./docs/decisions/)
 - [Product context](./docs/product/)
-- [Plans](./docs/plans/) (priority: [Prisma 8 + project dependency refresh](./docs/plans/2026-09-08-prisma-8-production-cutover.md); product backlog: [MVP data models + UX foundation](./docs/plans/2026-06-04-mvp-data-models-and-ux-foundation.md); archived plans under [`archive/`](./docs/plans/archive/))
+- [Plans](./docs/plans/) (priority: [Prisma 8 clean start](./docs/plans/2026-11-02-prisma-8-clean-start.md); product backlog: [MVP data models + UX foundation](./docs/plans/2026-06-04-mvp-data-models-and-ux-foundation.md); archived plans under [`archive/`](./docs/plans/archive/))

@@ -2,6 +2,8 @@ APP_ENV=production
 DATABASE_URL=postgresql://schlemmbot:CHANGEME@db:5432/schlemmbot
 BETTER_AUTH_SECRET=CHANGEME
 BETTER_AUTH_URL=https://schlemmbot.example.com
+# SvelteKit adapter-node's public origin (must match the browser URL for form POSTs).
+ORIGIN=https://schlemmbot.example.com
 BODY_SIZE_LIMIT=3M
 
 # Server and browser error reporting. The DSN is a public routing key.

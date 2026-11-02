@@ -112,10 +112,9 @@ meal planning, per-recipe conversation/substitution.
 ## Phase 1 — Data models (the contract)
 
 > Concept: **the contract is the source of truth.** You edit `contract.prisma`, run
-> `contract:emit` (regenerates types), then `db:update` (applies to your DB). That two-step
-> is Prisma Next's `makemigrations` + `migrate`. Skills:
-> [`prisma-next-contract`](../../.agents/skills/prisma-next-contract/SKILL.md),
-> [`prisma-next-migrations`](../../.agents/skills/prisma-next-migrations/SKILL.md).
+> `contract:emit` (regenerates types), then `migration:plan` and `db:migrate` for a
+> replayable database change. Skill:
+> [`prisma-8`](../../.agents/skills/prisma-8/SKILL.md).
 > Rule: [`database.md`](../agent-rules/database.md).
 
 ### 1A — Recipe: add `steps` + the ingredients relation 🤖
@@ -129,7 +128,7 @@ relational, steps are JSON.
 model Recipe {
   // ...existing fields unchanged...
   steps       Json?            // string[]  e.g. ["Chop onions", "Sauté 5 min", ...]
-  // ingredients back-reference: per the prisma-next-contract skill the parent side
+  // ingredients back-reference: per the Prisma 8 skill the parent side
   // may be auto-derived from the child @relation — confirm at emit (see Verify).
 }
 
@@ -239,8 +238,8 @@ exactly like reading a Django migration before running it.
 
 > Concept: every contract model gets **one** file under `src/lib/server/models/` holding its
 > queries with the owner filter baked in. Routes/remote-functions call these — never `db.orm`
-> inline. Skill: [`prisma-next-queries`](../../.agents/skills/prisma-next-queries/SKILL.md)
-> (read `postgres.md` for the exact lane). Rule: [`database.md`](../agent-rules/database.md).
+> inline. Skill: [`prisma-8`](../../.agents/skills/prisma-8/SKILL.md).
+> Rule: [`database.md`](../agent-rules/database.md).
 
 **Do (🤖):**
 
@@ -580,9 +579,7 @@ Aligned with the roadmap's Near-Term / Deferred. None block the MVP foundation.
 [`../agent-rules/remote-functions.md`](../agent-rules/remote-functions.md) ·
 [`../agent-rules/responsive-ui.md`](../agent-rules/responsive-ui.md) ·
 [`../decisions/0004-better-auth-authentication.md`](../decisions/0004-better-auth-authentication.md) ·
-skills: [`prisma-next-contract`](../../.agents/skills/prisma-next-contract/SKILL.md),
-[`prisma-next-queries`](../../.agents/skills/prisma-next-queries/SKILL.md),
-[`prisma-next-migrations`](../../.agents/skills/prisma-next-migrations/SKILL.md),
+skills: [`prisma-8`](../../.agents/skills/prisma-8/SKILL.md),
 [`shadcn-svelte`](../../.agents/skills/shadcn-svelte/SKILL.md) ·
 inspiration (lower priority than schlemmbot's rules): `../planetary-health-diet/`.
 ```

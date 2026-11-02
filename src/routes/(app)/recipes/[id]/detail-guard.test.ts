@@ -34,7 +34,7 @@ describe.skipIf(!hasDb)('recipe detail guard', () => {
 	async function ensureUser() {
 		const existing = await db.orm.public.User.where((x: any) => x.id.eq(u)).first();
 		if (existing) return;
-		const now = new Date();
+		const now = new Date().toISOString();
 		await db.orm.public.User.create({
 			id: u,
 			name: u,

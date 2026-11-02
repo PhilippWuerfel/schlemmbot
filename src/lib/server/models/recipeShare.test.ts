@@ -16,7 +16,7 @@ const draft: RecipeDraft = {
 
 async function ensureUser(id: string) {
 	if (await db.orm.public.User.where((user: any) => user.id.eq(id)).first()) return;
-	const now = new Date();
+	const now = new Date().toISOString();
 	await db.orm.public.User.create({ id, name: id, email: `${id}@test.local`, emailVerified: false, createdAt: now, updatedAt: now });
 	usedIds.push(id);
 }

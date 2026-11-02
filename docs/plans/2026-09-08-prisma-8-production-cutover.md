@@ -1,5 +1,7 @@
 # Prisma 8 And Project Dependency Refresh
 
+> Superseded 2026-11-02 by the owner's pre-production clean-start decision. Do not follow the backup/adoption gates below for the current task. See [Prisma 8 clean start](2026-11-02-prisma-8-clean-start.md). This document preserves the earlier proposal and its historical verification record; it is not current operating guidance.
+
 ## Status And Scope
 
 Updated 2026-09-09. Prisma 8 is the agreed target. The operator approved refreshing the whole MVP, including current Prisma 8 release candidates, the newest working TypeScript/Svelte combination, other dependencies and PostgreSQL/container images.

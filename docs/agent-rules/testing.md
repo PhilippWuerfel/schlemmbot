@@ -11,7 +11,7 @@
 | Layer | Command | When to run |
 |-------|---------|-------------|
 | Unit / module | `bun test <pattern>` | Logic in `src/lib/**`, pure functions, remote-function handlers |
-| DB integration | `bun run test:db` | Prisma Next contract, migrations, `db.ts`, schema-sensitive changes; requires valid `DATABASE_URL` |
+| DB integration | `bun run test:db` | Prisma ORM 8 contract, migrations, `db.ts`, schema-sensitive changes; requires valid `DATABASE_URL` |
 | Type-check | `bun run check` | Any TS/Svelte change |
 | E2E | *(not yet configured)* | Defer until Playwright is added — see [`../agent-workflows/deferred-rules.md`](../agent-workflows/deferred-rules.md) |
 
@@ -22,7 +22,7 @@
   by skipping every DB-gated suite. Ordinary focused `bun test` runs may still skip DB suites when
   no database is configured.
 - Examples:
-  - `bun test prisma-next` — DB integration tests
+  - `bun run test:db` — DB integration tests (requires an isolated database)
   - `bun test auth` — auth-related unit tests (when present)
 - Do not run the full suite on every small change unless asked or before a release.
 

@@ -1,11 +1,44 @@
-// Custom Better Auth adapter over Prisma Next (ADR 0004): Better Auth's built-in
-// adapters don't speak Prisma Next, so we translate its requests into `db.orm`.
+// Custom Better Auth adapter over Prisma 8 (ADR 0004): Better Auth's built-in
+// adapter targets the legacy Prisma Client API, so we translate requests into `db.orm`.
 // Contract field names are transcribed 1:1 from Better Auth's schema — no remapping.
 
 import { createAdapterFactory } from 'better-auth/adapters';
 import type { CleanedWhere, CustomAdapter } from 'better-auth/adapters';
-import { and, or, not } from '@prisma-next/sql-orm-client';
+import { and, or, not } from '@prisma/orm-postgres/orm-client';
 import { db } from '../../../prisma/db';
+
+const DATE_FIELDS: Record<string, ReadonlySet<string>> = {
+	user: new Set(['createdAt', 'updatedAt']),
+	session: new Set(['expiresAt', 'createdAt', 'updatedAt']),
+	account: new Set(['accessTokenExpiresAt', 'refreshTokenExpiresAt', 'createdAt', 'updatedAt']),
+	verification: new Set(['expiresAt', 'createdAt', 'updatedAt'])
+};
+
+function toStorageValue(model: string, field: string, value: unknown): unknown {
+	if (!DATE_FIELDS[model.toLowerCase()]?.has(field)) return value;
+	if (Array.isArray(value)) return value.map((item) => toStorageValue(model, field, item));
+	return value instanceof Date ? value.toISOString() : value;
+}
+
+function toStorageData<T>(model: string, data: T): T {
+	return Object.fromEntries(
+		Object.entries(data as Record<string, any>).map(([field, value]) => [
+			field,
+			toStorageValue(model, field, value)
+		])
+	) as T;
+}
+
+function toAdapterData<T>(model: string, row: T): T {
+	const dateFields = DATE_FIELDS[model.toLowerCase()];
+	if (!dateFields) return row;
+	return Object.fromEntries(
+		Object.entries(row as Record<string, any>).map(([field, value]) => [
+			field,
+			dateFields.has(field) && typeof value === 'string' ? new Date(value) : value
+		])
+	) as T;
+}
 
 // `any`: dynamic dispatch across heterogeneous collections; Better Auth's surface
 // is `Record<string, any>` anyway. Model names arrive lowercase singular.
@@ -24,9 +57,9 @@ function collection(model: string): any {
 	}
 }
 
-function predicate(r: any, w: CleanedWhere): any {
+function predicate(model: string, r: any, w: CleanedWhere): any {
 	const f = r[w.field];
-	const v = w.value;
+	const v = toStorageValue(model, w.field, w.value);
 	const insensitive = w.mode === 'insensitive';
 	switch (w.operator) {
 		case 'eq':
@@ -59,11 +92,15 @@ function predicate(r: any, w: CleanedWhere): any {
 }
 
 // AND-group and OR-group composed, then AND'd together.
-function applyWhere(coll: any, where?: CleanedWhere[]): any {
+function applyWhere(model: string, coll: any, where?: CleanedWhere[]): any {
 	if (!where || where.length === 0) return coll;
 	return coll.where((r: any) => {
-		const ands = where.filter((w) => (w.connector ?? 'AND') === 'AND').map((w) => predicate(r, w));
-		const ors = where.filter((w) => w.connector === 'OR').map((w) => predicate(r, w));
+		const ands = where
+			.filter((w) => (w.connector ?? 'AND') === 'AND')
+			.map((w) => predicate(model, r, w));
+		const ors = where
+			.filter((w) => w.connector === 'OR')
+			.map((w) => predicate(model, r, w));
 		const parts: any[] = [];
 		if (ands.length) parts.push(ands.length === 1 ? ands[0] : and(...ands));
 		if (ors.length) parts.push(ors.length === 1 ? ors[0] : or(...ors));
@@ -71,65 +108,72 @@ function applyWhere(coll: any, where?: CleanedWhere[]): any {
 	});
 }
 
-export const prismaNextAdapter = createAdapterFactory({
+export const prismaAdapter = createAdapterFactory({
 	config: {
-		adapterId: 'prisma-next',
-		adapterName: 'Prisma Next Adapter',
+		adapterId: 'prisma-8',
+		adapterName: 'Prisma 8 Adapter',
 		usePlural: false,
 		supportsNumericIds: false,
 		supportsDates: true,
 		supportsBooleans: true,
 		supportsJSON: false
-		// transaction omitted → multi-op work (e.g. consumeOne fallback) runs sequentially
+		// transaction omitted; native consumeOne keeps single-use credentials atomic
 	},
 	adapter: (): CustomAdapter => ({
 		async create({ model, data, select }) {
 			const coll = collection(model);
 			const q = select && select.length ? coll.select(...select) : coll;
-			return q.create(data);
+			return toAdapterData(model, await q.create(toStorageData(model, data)));
 		},
 
 		async findOne({ model, where, select }) {
-			let q = applyWhere(collection(model), where);
+			let q = applyWhere(model, collection(model), where);
 			if (select && select.length) q = q.select(...select);
-			return (await q.first()) ?? null;
+			const row = await q.first();
+			return row ? toAdapterData(model, row) : null;
 		},
 
 		async findMany({ model, where, limit, select, sortBy, offset }) {
-			let q = applyWhere(collection(model), where);
+			let q = applyWhere(model, collection(model), where);
 			if (select && select.length) q = q.select(...select);
 			if (sortBy) q = q.orderBy((r: any) => r[sortBy.field][sortBy.direction]());
-			if (typeof offset === 'number') q = q.skip(offset);
-			if (typeof limit === 'number') q = q.take(limit);
-			return q.all();
+			if (typeof offset === 'number') q = q.offset(offset);
+			if (typeof limit === 'number') q = q.limit(limit);
+			return (await q.all()).map((row: Record<string, any>) => toAdapterData(model, row));
 		},
 
 		async update({ model, where, update }) {
-			const row = await applyWhere(collection(model), where).update(update);
-			return row ?? null;
+			const row = await applyWhere(model, collection(model), where).update(
+				toStorageData(model, update)
+			);
+			return row ? toAdapterData(model, row) : null;
 		},
 
 		async updateMany({ model, where, update }) {
-			// updateCount updates every matching row and returns how many — unlike
+			// updateAndCount updates every matching row and returns how many — unlike
 			// update(), which touches only the first match.
-			return applyWhere(collection(model), where).updateCount(update);
+			return applyWhere(model, collection(model), where).updateAndCount(
+				toStorageData(model, update)
+			);
 		},
 
 		async delete({ model, where }) {
-			await applyWhere(collection(model), where).delete();
+			await applyWhere(model, collection(model), where).delete();
 		},
 
 		async deleteMany({ model, where }) {
-			// deleteAll removes every matching row (delete() removes only the first)
-			// and resolves to the deleted rows, whose length is the count.
-			const deleted = await applyWhere(collection(model), where).deleteAll();
-			return deleted.length;
+			return applyWhere(model, collection(model), where).deleteAndCount();
+		},
+
+		async consumeOne({ model, where }) {
+			const row = await applyWhere(model, collection(model), where).delete();
+			return row ? toAdapterData(model, row) : null;
 		},
 
 		async count({ model, where }) {
 			// Top-level count() is reserved for include() refinements; aggregate is
 			// the collection-level counterpart.
-			const { n } = await applyWhere(collection(model), where).aggregate((agg: any) => ({
+			const { n } = await applyWhere(model, collection(model), where).aggregate((agg: any) => ({
 				n: agg.count()
 			}));
 			return n;

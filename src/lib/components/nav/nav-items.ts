@@ -1,10 +1,10 @@
-import { BookOpen, Package, ChefHat, User, type Icon } from '@lucide/svelte';
+import { BookOpen, Package, ChefHat, User, type LucideIcon } from '@lucide/svelte';
 import type { MessageKey } from '$lib/i18n/messages';
 
 export type NavItem = {
 	labelKey: MessageKey;
 	href: string;
-	icon: typeof Icon;
+	icon: LucideIcon;
 };
 
 export const navItems: NavItem[] = [

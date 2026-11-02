@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-// DB-integration test for the Prisma Next auth adapter — proves it persists/reads
+// DB-integration test for the Prisma 8 auth adapter — proves it persists/reads
 // against a live DB, not just that it type-checks. Run: `bun test auth`.
 
 import { describe, test, expect, beforeAll, afterAll } from 'bun:test';
@@ -14,9 +14,9 @@ const hasDb = Boolean(process.env['DATABASE_URL']);
 // `$app/server` (Vite-only) and can't resolve under bun test.
 async function makeAuth() {
 	const { betterAuth } = await import('better-auth');
-	const { prismaNextAdapter } = await import('./adapter');
+	const { prismaAdapter } = await import('./adapter');
 	return betterAuth({
-		database: prismaNextAdapter,
+		database: prismaAdapter,
 		emailAndPassword: { enabled: true },
 		secret: process.env['BETTER_AUTH_SECRET'],
 		baseURL: process.env['BETTER_AUTH_URL']
@@ -34,7 +34,13 @@ async function deleteTestUser() {
 	if (u) await db.orm.public.User.where((r: any) => r.id.eq(u.id)).delete(); // cascade clears session/account
 }
 
-describe.skipIf(!hasDb)('Better Auth × Prisma Next adapter', () => {
+async function deleteTestVerifications() {
+	await db.orm.public.Verification.where((r: any) =>
+		r.identifier.eq('adapter-verification.test')
+	).deleteAndCount();
+}
+
+describe.skipIf(!hasDb)('Better Auth × Prisma 8 adapter', () => {
 	let signUpCookie = '';
 
 	beforeAll(async () => {
@@ -51,6 +57,7 @@ describe.skipIf(!hasDb)('Better Auth × Prisma Next adapter', () => {
 	// `bun test` process reuse it. Bun tears down the process on completion.
 	afterAll(async () => {
 		await deleteTestUser();
+		await deleteTestVerifications();
 	});
 
 	test('sign-up persists a user row and a credential account', async () => {
@@ -92,5 +99,63 @@ describe.skipIf(!hasDb)('Better Auth × Prisma Next adapter', () => {
 			asResponse: true
 		});
 		expect(res.status).toBe(200);
+	});
+
+	test('verification dates, pagination, bulk operations, and atomic consumption round-trip', async () => {
+		const { prismaAdapter } = await import('./adapter');
+		const adapter = prismaAdapter({
+			database: prismaAdapter,
+			secret: process.env['BETTER_AUTH_SECRET'],
+			baseURL: process.env['BETTER_AUTH_URL']
+		});
+		const identifier = 'adapter-verification.test';
+		await deleteTestVerifications();
+
+		for (let index = 0; index < 3; index++) {
+			await adapter.create({
+				model: 'verification',
+				data: {
+					identifier,
+					value: `token-${index}`,
+					expiresAt: new Date(`2030-01-01T00:0${index}:00.000Z`),
+					createdAt: new Date(`2029-01-01T00:0${index}:00.000Z`),
+					updatedAt: new Date(`2029-01-01T00:0${index}:00.000Z`)
+				}
+			});
+		}
+
+		const page = await adapter.findMany<{ value: string; expiresAt: Date }>({
+			model: 'verification',
+			where: [{ field: 'identifier', value: identifier }],
+			sortBy: { field: 'createdAt', direction: 'asc' },
+			offset: 1,
+			limit: 1
+		});
+		expect(page).toHaveLength(1);
+		expect(page[0].value).toBe('token-1');
+		expect(page[0].expiresAt).toBeInstanceOf(Date);
+		expect(await adapter.count({ model: 'verification', where: [{ field: 'identifier', value: identifier }] })).toBe(3);
+
+		expect(
+			await adapter.updateMany({
+				model: 'verification',
+				where: [{ field: 'identifier', value: identifier }],
+				update: { value: 'updated', expiresAt: new Date('2031-01-01T00:00:00.000Z') }
+			})
+		).toBe(3);
+		const consumed = await adapter.consumeOne<{ expiresAt: Date }>({
+			model: 'verification',
+			where: [
+				{ field: 'identifier', value: identifier },
+				{ field: 'value', value: 'updated' }
+			]
+		});
+		expect(consumed?.expiresAt).toBeInstanceOf(Date);
+		expect(
+			await adapter.deleteMany({
+				model: 'verification',
+				where: [{ field: 'identifier', value: identifier }]
+			})
+		).toBe(2);
 	});
 });

@@ -59,7 +59,7 @@ describe.skipIf(!hasDb)('setLanguage — persists and reconciles the cookie', ()
 	async function ensureUser(id: string) {
 		const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 		if (existing) return;
-		const now = new Date();
+		const now = new Date().toISOString();
 		await db.orm.public.User.create({
 			id,
 			name: id,

@@ -73,9 +73,9 @@ export async function searchForTerm(
 
 /**
  * Idempotently provision the pg_trgm extension and the GIN trigram indexes the
- * search relies on. PSL can't express an operator-class index, and this repo has
- * no formal migration packages, so the search infra is provisioned alongside the
- * reference data it serves: the ingredient seed calls this, and so do the tests.
+ * search relies on. The Prisma 8 baseline provisions these with custom operations
+ * because PSL cannot express an operator-class index. Keep this idempotent
+ * fallback for ingredient seeds and tests that initialize without that migration.
  */
 export async function ensureTrigramSearch(): Promise<void> {
 	const db = rawDb();

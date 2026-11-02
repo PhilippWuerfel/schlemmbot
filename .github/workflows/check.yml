@@ -1,0 +1,56 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: schlemmbot
+          POSTGRES_PASSWORD: schlemmbot_test
+          POSTGRES_DB: schlemmbot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U schlemmbot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      APP_ENV: dev
+      DATABASE_URL: postgresql://schlemmbot:schlemmbot_test@localhost:5432/schlemmbot_test
+      BETTER_AUTH_SECRET: local-ci-test-secret-not-for-production
+      BETTER_AUTH_URL: http://localhost:5173
+      PRISMA_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - run: bun run contract:emit
+      - name: Verify generated contract is committed
+        run: git diff --exit-code -- src/prisma/contract.json src/prisma/contract.d.ts
+      - run: bun run check
+      - run: bun run build
+        env:
+          SMTP_HOST: localhost # Build-only placeholder, like the Dockerfile; no mail is sent.
+      - run: bun run db:migrate
+      - run: bun run db:verify
+      - run: bun run db:seed:ingredients
+      - name: Route, remote-function and setup regressions
+        run: bun test src/routes src/lib/remote-functions src/prisma scripts/database-url.test.ts
+      - run: bun run test:db
+      - run: bun run docs:check

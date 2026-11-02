@@ -69,14 +69,14 @@ export async function appendExchange(
 			conversationId,
 			role: 'user',
 			content: userContent,
-			createdAt
+			createdAt: createdAt.toISOString()
 		});
 		await tx.orm.public.Message.create({
 			id: crypto.randomUUID(),
 			conversationId,
 			role: 'assistant',
 			content: assistantContent,
-			createdAt: new Date(createdAt.getTime() + 1)
+			createdAt: new Date(createdAt.getTime() + 1).toISOString()
 		});
 	});
 }

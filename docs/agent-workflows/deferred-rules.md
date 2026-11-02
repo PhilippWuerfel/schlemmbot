@@ -4,7 +4,6 @@ Rules planned for later phases but **not yet added** because the underlying capa
 
 | Topic | Add when | Adaptation notes |
 |-------|----------|------------------|
-| **Prisma migrations** | First app migration workflow beyond contract emit | Align with `.agents/skills/prisma-next-migrations/` and ADR `0003-prisma-next-orm.md` |
 | **E2E architecture** | Playwright (or equivalent) configured | Fixtures for auth session; unauthenticated paths |
 | **E2E selectors** | E2E suite exists | Stable selectors; avoid brittle CSS |
 | **Deploy production** | Deploy pipeline documented in repo | Per [`../product/tech-stack.md`](../product/tech-stack.md) |

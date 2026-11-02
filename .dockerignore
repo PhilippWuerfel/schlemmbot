@@ -1,6 +1,9 @@
 .git
 .gitignore
 .worktrees
+.pi
+.playwright
+.playwright-cli
 .env
 .env.*
 !.env.example

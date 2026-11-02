@@ -36,7 +36,7 @@ Then open **only** rules that match changed files. Full index: [`../agent-rules/
 | `src/lib/remote-functions/**`, client data access | `remote-functions.md`, `sveltekit-boundaries.md` |
 | `src/routes/**`, `src/lib/components/**` | `frontend-architecture.md`, `svelte.md`, `ui-composition.md`, `shadcn-svelte.md`, `responsive-ui.md` |
 | `**/*.svelte`, `**/*.svelte.ts` | `svelte.md`, `ui-composition.md`, `responsive-ui.md`, `typescript-safety.md` |
-| `src/lib/server/**`, contract, Prisma | `database.md`, ADR `0003-prisma-next-orm.md` |
+| `src/lib/server/**`, `src/prisma/**`, `prisma.config.ts`, `migrations/**` | `database.md`, ADR `0013-prisma-orm-8.md`, `.agents/skills/prisma-8` |
 | Tests | `testing.md` |
 | `docs/**`, `AGENTS.md`, `.cursor/**`, `opencode.json` | `documentation-governance.md`, `multi-agent-compatibility.md` |
 | ADRs, architecture contracts | `documentation-governance.md`, relevant `docs/decisions/*` |
@@ -54,7 +54,7 @@ Flag issues in these categories:
   - **Auth:** authenticated + unauthenticated tests for protected features; runtime profile parity.
   - **Data flow:** remote functions for client CRUD; `+server.ts` only for webhooks/callbacks/binary; `PageProps` not manual casts.
   - **Frontend:** composable primitives; no `$effect` for derived state; shadcn in `components/ui/`; mobile-first Tailwind utilities, no hover-only primary actions, touch targets ≥ 44px per `responsive-ui.md`.
-  - **DB:** owner field explicit; contract emit when schema changes.
+  - **DB:** owner field explicit; contract emit and generated artifacts committed when schema changes; reviewed migration package for shared/production changes; no routine `db sign`.
 - **Test gaps** — behavior change without test update (don't demand tests for trivial renames).
 
 **Boy-Scout (touched files only, max 1 Minor per review):** one high-impact legacy issue in a file you modified — e.g. `$effect` for derived state, client reaching for DB, obvious unsafe cast. Severity `Minor` only.

@@ -7,14 +7,13 @@ RUN bun install --frozen-lockfile
 
 COPY . .
 
-# Build-time placeholders only. SvelteKit's SSR build evaluates the module-level
-# betterAuth() instance, which throws on an unset/default secret. These are NOT
-# baked into the build output (the secret is read from process.env at runtime)
-ENV BETTER_AUTH_SECRET=build-time-placeholder-not-used-at-runtime
-ENV BETTER_AUTH_URL=http://localhost:3000
-
 RUN bun run contract:emit
-RUN bun run build
+# Build-time placeholders only. SSR evaluates module-level auth and email setup;
+# runtime configuration is still read from the container environment at startup.
+RUN BETTER_AUTH_SECRET=build-time-placeholder-not-used-at-runtime \
+  BETTER_AUTH_URL=http://localhost:3000 \
+  SMTP_HOST=localhost \
+  bun run build
 
 # App image: just the built server + deps. The DB contract is bundled into build/
 # (static contract.json import), so no migration/contract files are needed here.
@@ -27,7 +26,7 @@ ENV HOST=0.0.0.0
 # Scan images are capped at 2 MiB; allow multipart framing while rejecting larger bodies.
 ENV BODY_SIZE_LIMIT=3M
 # No anonymous CLI telemetry, and no ~/.config write under the non-root user.
-ENV PRISMA_NEXT_DISABLE_TELEMETRY=1
+ENV PRISMA_DISABLE_TELEMETRY=1
 
 COPY --from=builder /app/build ./build
 COPY --from=builder /app/node_modules ./node_modules
@@ -43,12 +42,12 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 
 CMD ["bun", "./build/index.js"]
 
-# Migrate image: runtime + the prisma-next CLI inputs (config, contract source,
+# Migrate image: runtime + the Prisma 8 CLI inputs (config, contract source,
 # migration history). Used by the compose `migrate` one-shot.
 FROM runtime AS migrate
-COPY --from=builder /app/prisma-next.config.ts ./prisma-next.config.ts
-COPY --from=builder /app/migrations ./migrations
-COPY --from=builder /app/src/prisma ./src/prisma
+COPY --chown=bun:bun --from=builder /app/prisma.config.ts ./prisma.config.ts
+COPY --chown=bun:bun --from=builder /app/migrations ./migrations
+COPY --chown=bun:bun --from=builder /app/src/prisma ./src/prisma
 
 # Seed image: runtime + the seed script and its source deps. Used by the compose
 # `seed` one-shot. Seeding is raw SQL, so it needs neither build/ extras nor the

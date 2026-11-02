@@ -45,7 +45,7 @@ const editDraft = {
 
 const usedIds: string[] = [];
 async function userWithRecipe(id: string): Promise<string> {
-	const now = new Date();
+	const now = new Date().toISOString();
 	const existing = await db.orm.public.User.where((u: any) => u.id.eq(id)).first();
 	if (!existing) {
 		await db.orm.public.User.create({
@@ -103,7 +103,7 @@ describe.skipIf(!hasDb)('recipe commands — owner scope + mutation', () => {
 		const owner = 'test-update-404-owner';
 		const intruder = 'test-update-404-intruder';
 		const recipeId = await userWithRecipe(owner);
-		const now = new Date();
+		const now = new Date().toISOString();
 		await db.orm.public.User.create({
 			id: intruder,
 			name: intruder,
@@ -142,7 +142,7 @@ describe.skipIf(!hasDb)('recipe commands — owner scope + mutation', () => {
 		const owner = 'test-delete-404-owner';
 		const recipeId = await userWithRecipe(owner);
 		const intruder = 'test-delete-404-intruder';
-		const now = new Date();
+		const now = new Date().toISOString();
 		await db.orm.public.User.create({
 			id: intruder,
 			name: intruder,
@@ -176,7 +176,7 @@ describe.skipIf(!hasDb)('recipe commands — owner scope + mutation', () => {
 		const owner = 'test-favorite-owner';
 		const intruder = 'test-favorite-intruder';
 		const recipeId = await userWithRecipe(owner);
-		const now = new Date();
+		const now = new Date().toISOString();
 		await db.orm.public.User.create({
 			id: intruder,
 			name: intruder,

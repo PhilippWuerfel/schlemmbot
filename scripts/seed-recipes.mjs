@@ -9,7 +9,7 @@
 import 'dotenv/config';
 import { betterAuth } from 'better-auth';
 import { db } from '../src/prisma/db.ts';
-import { prismaNextAdapter } from '../src/lib/server/auth/adapter.ts';
+import { prismaAdapter } from '../src/lib/server/auth/adapter.ts';
 
 // Dev/agent demo account — log in with these after seeding. Dev-only.
 const DEMO_ACCOUNT = {
@@ -21,7 +21,7 @@ const DEMO_ACCOUNT = {
 // Build auth from the adapter directly: src/lib/server/auth/index.ts imports
 // `$app/server` (Vite-only), which can't resolve under plain bun.
 const auth = betterAuth({
-	database: prismaNextAdapter,
+	database: prismaAdapter,
 	emailAndPassword: { enabled: true },
 	secret: process.env.BETTER_AUTH_SECRET,
 	baseURL: process.env.BETTER_AUTH_URL

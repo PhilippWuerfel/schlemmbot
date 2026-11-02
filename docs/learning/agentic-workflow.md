@@ -69,7 +69,8 @@ PLANNING      docs/plans/ · docs/specs/ · docs/research/ · docs/product/
 TEACHING      docs/learning/   (this file lives here)
                       │
 SKILLS        .agents/skills/   "executable how-to" (vendor-neutral)
-              ├─ prisma-next-*  (pinned to upstream v0.14.0 via skills-lock.json)
+               ├─ prisma-8       (synced from the exact-installed Prisma toolchain)
+               ├─ prisma-composer-core-concepts (Composer-only guidance)
               ├─ playwright-cli (drive a real browser to self-verify UI)
               └─ shadcn-svelte  (add/compose UI primitives)
                       │
@@ -113,8 +114,8 @@ routes it like this, without anyone hand-holding:
 3. **Always-on rules** still apply: `golden-rules.md` (bun only, server-side
    enforcement, per-user ownership), `agent-behavior.md` (smallest surgical
    change).
-4. **Skill**, if it touches the DB layer: the Prisma Next skills under
-   `.agents/skills/prisma-next-*` give the exact query/contract mechanics.
+4. **Skill**, if it touches the DB layer: `.agents/skills/prisma-8` gives the
+   version-matched query, contract, and migration mechanics.
 5. **Runtime**: work happens in a worktree on `agent` profile
    (`bun run db:agent` → isolated `prisma dev` DB) per
    [`worktrees.md`](../agent-workflows/worktrees.md).
@@ -139,10 +140,10 @@ Skills are the one part that is *executable how-to* rather than prose.
   `.claude/skills` or `.cursor/skills`. The checker actively *fails* if it finds
   an agent-private skills dir (see §1.6). Why: a skill under one agent's private
   folder is invisible to the others.
-- The Prisma Next skills are **vendored from upstream** (`prisma/prisma-next`) and
-  **pinned** in [`skills-lock.json`](../../skills-lock.json) to `v0.14.0` with a
-  `computedHash` per skill — a lockfile, exactly like `bun.lock`. This makes the
-  guidance reproducible and lets you detect upstream drift.
+- The Prisma skills are synced from the exact-installed Prisma CLI into
+  `.agents/skills/prisma-8`, `.agents/skills/prisma-composer-core-concepts` and `.agents/skills/prisma-platform-core-concepts`. This keeps the
+  guidance aligned with the version pinned in `bun.lock`; Composer guidance is
+  loaded only for Composer-specific work.
 - Because they're vendored, the examples sometimes show `npm`/`pnpm`-family
   commands. The repo's rule is **always translate to `bun`/`bunx`** — stated in
   [`.agents/skills/README.md`](../../.agents/skills/README.md) and enforced for
@@ -177,7 +178,7 @@ editing **both** `multi-agent-compatibility.md` **and** this script —
 | I want to… | Walk this path |
 |------------|----------------|
 | Add a protected action | `AGENTS.md` Common Tasks → `auth-security.md` + `testing.md` → `remote-functions.md` |
-| Add a schema/entity | `database.md` + `.agents/skills/prisma-next-*`; queries in `src/lib/server/models/` |
+| Add a schema/entity | `database.md` + `.agents/skills/prisma-8`; queries in `src/lib/server/models/` |
 | Add a Svelte page/component | `frontend-architecture.md` + `svelte.md` + `ui-composition.md` + `shadcn-svelte.md` + `responsive-ui.md` |
 | Self-verify a UI change | `.agents/skills/playwright-cli/SKILL.md` (login as demo user, snapshot, assert) |
 | Work in parallel without collisions | `worktrees.md` + `bun run db:agent` (isolated DB per worktree) |
