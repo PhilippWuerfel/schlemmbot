@@ -8,7 +8,7 @@ Accepted. Supersedes [ADR 0003](./0003-prisma-next-orm.md).
 
 ADR 0003 chose Prisma Next (0.x beta, packages `prisma-next` / `@prisma-next/*`). Prisma Next became **Prisma ORM 8**: the same contract-first model, published as `prisma@8` plus `@prisma/orm-postgres`, with a unified `prisma` CLI and agent skills shipped inside the installed packages. Continuing with Prisma Next minor upgrades would follow a discontinued line.
 
-The project is pre-production. The operator decided that existing Prisma Next data does not need to be carried over, so adopting old databases (marker signing, dump/restore rehearsal) is out of scope.
+The project is pre-production, but the existing production data is kept. Prisma 8 cannot adopt a Prisma Next marker, so the old database is not migrated in place; its rows are transferred into a fresh database instead (see Decision).
 
 ## Decision
 
@@ -17,7 +17,8 @@ Use Prisma ORM 8 (Postgres façade `@prisma/orm-postgres`) as the sole ORM and d
 - The contract is PSL in `src/prisma/contract.prisma` (first line `// use prisma-8`), configured by `prisma.config.ts` (`definePrismaConfig({ orm: ormConfig(...) })`), emitted to committed `contract.json` / `contract.d.ts` (`bun run contract:emit`; the Vite plugin re-emits during `vite dev`).
 - Runtime access goes through `src/prisma/db.ts` (`postgres({ contract })`), re-exported as `$lib/server/db`.
 - Models keep the pre-Prisma-8 physical table names via `@@map`, and the two unique constraints the app matches on keep their names via `map:`.
-- The Prisma Next migration history is replaced by one fresh Prisma 8 baseline (`migrations/app/*_baseline`) with a committed `db` ref. Old databases are not adopted; the first Prisma 8 deployment needs an empty database.
+- The Prisma Next migration history is replaced by one fresh Prisma 8 baseline (`migrations/app/*_baseline`) with a committed `db` ref. Old databases are not adopted in place.
+- Production moves to a new PostgreSQL 18 database (`pgdata18`) at the same time, because the data has to be dumped and restored anyway. The operator copies the `public` rows once by hand (data-only `pg_dump` into the freshly migrated database): [`prisma-8-cutover.md`](../operations/prisma-8-cutover.md). No transfer code is kept in the repository.
 - Migrations are planned with `prisma migration plan` and applied with `prisma db migrate` (dev: `--advance-ref db`; CI/production: plain). `prisma db update` / `db init` are not used (see Consequences).
 - Prisma agent skills are synced from the installed packages by `prisma skills sync` (`postinstall`) into the vendor-neutral `.agents/skills/` only and are gitignored, so they always match the installed version and upgrades produce no skill diff. The pinned `skills-lock.json` and copied `prisma-next-*` skills are retired.
 - Agent mode keeps per-worktree PGlite via `@prisma/dev`'s programmatic server (`bun run db:agent`), because the Prisma 8 CLI's `prisma dev` now runs Prisma Composer apps.
@@ -36,7 +37,8 @@ Use Prisma ORM 8 (Postgres façade `@prisma/orm-postgres`) as the sole ORM and d
 - The `pg_trgm` extension and `gin_trgm_ops` indexes (ADR 0008) cannot be declared in the rc.22 contract (`gin` takes no operator class; extensions need a pack). They are provisioned idempotently by the ingredient seed. `db migrate` and `db verify` tolerate them; `db update` would drop them, hence the migration-only workflow.
 - `SqlQueryError` lives in an internal package, so unique-violation handling matches its documented shape (`kind`, `sqlState`, `table`, `constraint`) structurally.
 - `prisma@8.0.0-rc.29` pins `@prisma/orm-toolchain@8.0.0-rc.21` while the runtime is `rc.22`; a package override aligns them until upstream does.
-- Production and CI run `bunx prisma db migrate` in the `migrate` image (ADR 0009). Deploying over an existing Prisma Next database requires the operator to provide an empty database first.
+- Production and CI run `bunx prisma db migrate` in the `migrate` image (ADR 0009). The first Prisma 8 deploy must follow the cutover runbook; a plain tag deploy would start the app on the empty PostgreSQL 18 database.
+- The baseline differs physically from the Prisma Next schema: timestamps are `timestamp(3)` (previously `timestamptz` with microseconds) and `recipe.steps` / `userPreferences.excludedIngredients` are `json` (previously `jsonb`). The data copy rounds timestamps to milliseconds; the app never wrote finer values.
 
 ## Current Defaults
 

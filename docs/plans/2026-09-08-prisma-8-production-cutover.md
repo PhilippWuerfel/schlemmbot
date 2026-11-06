@@ -1,6 +1,6 @@
 # Prisma 8 And Project Dependency Refresh
 
-> **Superseded (2026-11-02).** The operator decided that existing Prisma Next data need not be carried over. Prisma ORM 8 landed as a fresh start with a new baseline on branch `chore/prisma-orm-8` ([ADR 0013](../decisions/0013-prisma-orm-8.md), [`prisma.md`](../../prisma.md)). The backup, PG17→PG18 and existing-database adoption steps below are no longer prerequisites for the ORM migration. This plan is kept for traceability; PostgreSQL/backup follow-ups need their own plan if still wanted.
+> **Superseded (2026-11-02).** The operator decided that existing Prisma Next data need not be carried over. Prisma ORM 8 landed as a fresh start with a new baseline on branch `chore/prisma-orm-8` ([ADR 0013](../decisions/0013-prisma-orm-8.md), [`prisma.md`](../../prisma.md)). Existing data is carried over by a one-time manual data-only copy into a new PostgreSQL 18 database instead of in-place marker adoption: see [`prisma-8-cutover.md`](../operations/prisma-8-cutover.md). This plan is kept for traceability.
 
 ## Status And Scope
 

@@ -10,7 +10,7 @@ Builds on the runtime profiles from [`0001-runtime-profiles.md`](./0001-runtime-
 the ORM choice from [`0003-prisma-next-orm.md`](./0003-prisma-next-orm.md),
 and the ingredient search infra from [`0008-ingredient-reference-data.md`](./0008-ingredient-reference-data.md).
 
-> **Update (ADR 0013, Prisma ORM 8):** the `migrate` image now carries `prisma.config.ts`, `src/prisma` and `migrations/` (incl. snapshots) and runs `bunx prisma db migrate`. The Prisma Next baseline/marker details below are historical; the first Prisma 8 deployment needs an empty database.
+> **Update (ADR 0013, Prisma ORM 8):** the `migrate` image now carries `prisma.config.ts`, `src/prisma` and `migrations/` (incl. snapshots) and runs `bunx prisma db migrate`. The Prisma Next baseline/marker details below are historical. The `db` service now runs PostgreSQL 18 on the `pgdata18` volume; the first Prisma 8 release is rolled out by hand once, see [`prisma-8-cutover.md`](../operations/prisma-8-cutover.md). The deploy scripts are unchanged.
 
 ## Context
 
