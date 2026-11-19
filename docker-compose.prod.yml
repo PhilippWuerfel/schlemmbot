@@ -96,7 +96,7 @@ services:
   # PostgreSQL 18 keeps its data under /var/lib/postgresql/<major>/docker, so the
   # volume is mounted one level higher than on 17.
   db:
-    image: postgres:18-alpine
+    image: postgres:18.7-alpine
     env_file:
       - .envs/.postgres.prod
     volumes:

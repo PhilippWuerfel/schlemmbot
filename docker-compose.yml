@@ -2,7 +2,7 @@ name: schlemmbot
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:18.7-alpine
     env_file:
       - .envs/.postgres.dev
     ports:

@@ -20,8 +20,8 @@ bun run db:agent                          # per-worktree agent database (docs/ag
 bun run db:reset                          # fresh local DB: migrate + seed (refuses production)
 ```
 
-Production and CI run plain `bunx prisma db migrate`. The first Prisma 8 production release follows the one-time [cutover runbook](docs/operations/prisma-8-cutover.md). **Never use `prisma db update` / `db init`**: they would drop the `pg_trgm` search indexes (ADR 0013).
+Production and CI run plain `bunx prisma db migrate`. The first Prisma 8 production tag deploy starts on an empty PostgreSQL 18 volume; see the [cutover runbook](docs/operations/prisma-8-cutover.md). **Never use `prisma db update` / `db init`**: they would drop the `pg_trgm` search indexes (ADR 0013).
 
 ## Upgrading
 
-Bump `prisma`, `@prisma/orm-postgres` and the `@prisma/orm-toolchain` override together, `bun install`, then follow the skill's `references/upgrade-app.md` and run `bun run contract:emit && bun run check && bun run test:db`.
+Pin compatible `prisma`, `@prisma/cli-engine` and `@prisma/orm-postgres` versions. Check that the CLI and runtime resolve the same `@prisma/orm-toolchain` version without an override. Run `bun install`, follow the skill's `references/upgrade-app.md`, then run `bun run contract:emit && bun run check && bun run test:db`.
