@@ -8,10 +8,12 @@ RUN bun install --frozen-lockfile
 COPY . .
 
 # Build-time placeholders only. SvelteKit's SSR build evaluates the module-level
-# betterAuth() instance, which throws on an unset/default secret. These are NOT
-# baked into the build output (the secret is read from process.env at runtime)
+# betterAuth() instance (throws on an unset/default secret) and the mailer (throws
+# without SMTP_HOST under NODE_ENV=production). These are NOT baked into the build
+# output (both are read from process.env at runtime).
 ENV BETTER_AUTH_SECRET=build-time-placeholder-not-used-at-runtime
 ENV BETTER_AUTH_URL=http://localhost:3000
+ENV SMTP_HOST=build-time-placeholder.invalid
 
 RUN bun run contract:emit
 RUN bun run build
@@ -27,7 +29,7 @@ ENV HOST=0.0.0.0
 # Scan images are capped at 2 MiB; allow multipart framing while rejecting larger bodies.
 ENV BODY_SIZE_LIMIT=3M
 # No anonymous CLI telemetry, and no ~/.config write under the non-root user.
-ENV PRISMA_NEXT_DISABLE_TELEMETRY=1
+ENV PRISMA_DISABLE_TELEMETRY=1
 
 COPY --from=builder /app/build ./build
 COPY --from=builder /app/node_modules ./node_modules
@@ -43,10 +45,10 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 
 CMD ["bun", "./build/index.js"]
 
-# Migrate image: runtime + the prisma-next CLI inputs (config, contract source,
-# migration history). Used by the compose `migrate` one-shot.
+# Migrate image: runtime + the Prisma CLI inputs (config, contract source and
+# artefacts, migration history incl. snapshots). Used by the compose `migrate` one-shot.
 FROM runtime AS migrate
-COPY --from=builder /app/prisma-next.config.ts ./prisma-next.config.ts
+COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder /app/migrations ./migrations
 COPY --from=builder /app/src/prisma ./src/prisma
 

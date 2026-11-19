@@ -91,7 +91,7 @@ describe('cook generate endpoint — auth enforcement', () => {
 describe.skipIf(!hasDb)('cook generate endpoint — provider failure', () => {
 	const userId = 'test-cook-stream-503';
 	afterAll(async () => {
-		await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).deleteCount();
+		await db.orm.public.Recipe.where((r: any) => r.userId.eq(userId)).deleteAndCount();
 	});
 
 	test('a provider error becomes 503 and nothing is persisted', async () => {
@@ -149,7 +149,7 @@ describe.skipIf(!hasDb)('cook generate endpoint — successful stream', () => {
 
 	test('streams partials, persists the recipes, and emits done', async () => {
 		// The persisted recipes need a real owner (Recipe.userId FK -> User).
-		await db.orm.public.User.where((u: any) => u.id.eq(userId)).deleteCount();
+		await db.orm.public.User.where((u: any) => u.id.eq(userId)).deleteAndCount();
 		const now = new Date();
 		await db.orm.public.User.create({
 			id: userId,

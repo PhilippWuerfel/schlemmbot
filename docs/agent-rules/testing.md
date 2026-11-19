@@ -4,14 +4,14 @@
 
 - features are testable in agent mode without production infrastructure
 - session and owner behavior is verified for success and failure cases
-- database adapters can be exercised against `prisma dev` or test Postgres
+- database adapters can be exercised against Prisma Dev (`bun run db:agent`) or test Postgres
 
 ## Test layers
 
 | Layer | Command | When to run |
 |-------|---------|-------------|
 | Unit / module | `bun test <pattern>` | Logic in `src/lib/**`, pure functions, remote-function handlers |
-| DB integration | `bun run test:db` | Prisma Next contract, migrations, `db.ts`, schema-sensitive changes; requires valid `DATABASE_URL` |
+| DB integration | `bun run test:db` | Prisma contract, migrations, `db.ts`, schema-sensitive changes; requires valid `DATABASE_URL` |
 | Type-check | `bun run check` | Any TS/Svelte change |
 | E2E | *(not yet configured)* | Defer until Playwright is added — see [`../agent-workflows/deferred-rules.md`](../agent-workflows/deferred-rules.md) |
 
@@ -22,7 +22,7 @@
   by skipping every DB-gated suite. Ordinary focused `bun test` runs may still skip DB suites when
   no database is configured.
 - Examples:
-  - `bun test prisma-next` — DB integration tests
+  - `bun run test:db` — DB integration tests
   - `bun test auth` — auth-related unit tests (when present)
 - Do not run the full suite on every small change unless asked or before a release.
 
@@ -30,7 +30,7 @@
 
 - prefer tests that prove server-side session enforcement
 - include at least one unauthenticated scenario for protected features
-- ensure agent mode remains first-class (`prisma dev` URL, documented env)
+- ensure agent mode remains first-class (Prisma Dev URL, documented env)
 - when a feature depends on the database, test domain behavior without assuming a specific hosting vendor
 
 ## Pre-land order

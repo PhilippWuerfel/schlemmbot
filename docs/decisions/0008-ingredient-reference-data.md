@@ -9,6 +9,8 @@ the localization layer from [`0007-localization.md`](./0007-localization.md), th
 profiles from [`0001-runtime-profiles.md`](./0001-runtime-profiles.md), and the ORM choice from
 [`0003-prisma-next-orm.md`](./0003-prisma-next-orm.md).
 
+> **Update (ADR 0013, Prisma ORM 8):** the fresh Prisma 8 baseline no longer contains the `pg_trgm` extension or the `gin_trgm_ops` indexes — the rc.24 contract cannot declare them. `ensureTrigramSearch()` (run by `bun run db:seed:ingredients` in every profile) is now the sole provisioning path; do not use `prisma db update`, which would drop the indexes. Prisma 8 has a raw lane (`db.raw.sql`); `raw-db.ts` stays because the seed image runs without the ORM contract.
+
 ## Context
 
 Adding a pantry item meant filling three separate fields (Name, Quantity, Unit) with no search.

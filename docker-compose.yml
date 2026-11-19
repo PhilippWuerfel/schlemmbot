@@ -2,18 +2,20 @@ name: schlemmbot
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:18.7-alpine
     env_file:
       - .envs/.postgres.dev
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # PostgreSQL 18 layout (/var/lib/postgresql/<major>/docker). A PostgreSQL 17
+      # `pgdata` volume from before the upgrade is left untouched and unused.
+      - pgdata18:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
 volumes:
-  pgdata:
+  pgdata18:

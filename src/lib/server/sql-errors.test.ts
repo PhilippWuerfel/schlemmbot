@@ -1,11 +1,18 @@
 /// <reference types="bun" />
 
 import { describe, expect, test } from 'bun:test';
-import { SqlQueryError } from '@prisma-next/sql-errors';
 import { isExpectedUniqueViolation } from './sql-errors';
 
+// Mirrors the documented shape of Prisma ORM 8's normalized driver error.
+function sqlQueryError(
+	message: string,
+	fields: { sqlState: string; table: string; constraint: string }
+): Error {
+	return Object.assign(new Error(message), { kind: 'sql_query', ...fields });
+}
+
 describe('isExpectedUniqueViolation', () => {
-	const expected = new SqlQueryError('duplicate conversation', {
+	const expected = sqlQueryError('duplicate conversation', {
 		sqlState: '23505',
 		table: 'conversation',
 		constraint: 'conversation_userId_recipeId_key'
@@ -25,7 +32,7 @@ describe('isExpectedUniqueViolation', () => {
 		expect(isExpectedUniqueViolation(expected, 'conversation', 'other_constraint')).toBe(false);
 		expect(
 			isExpectedUniqueViolation(
-				new SqlQueryError('foreign key', {
+				sqlQueryError('foreign key', {
 					sqlState: '23503',
 					table: 'conversation',
 					constraint: 'conversation_userId_recipeId_key'

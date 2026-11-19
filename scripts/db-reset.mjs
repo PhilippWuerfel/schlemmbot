@@ -42,7 +42,7 @@ function run(cmd, args) {
 }
 
 console.log('Running migrations...');
-run('bunx', ['prisma-next', 'migrate']);
+run('bunx', ['prisma', 'db', 'migrate']);
 
 console.log('Seeding ingredients...');
 run('bun', ['run', 'db:seed:ingredients']);

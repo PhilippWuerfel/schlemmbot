@@ -1,3 +1,4 @@
+// use prisma-8
 // Planetary health diet recipe catalog (demo scaffold)
 
 model Recipe {
@@ -7,8 +8,7 @@ model Recipe {
   servings      Int      @default(2)
   prepMinutes   Int?
   category      String?
-  // prisma-next drops a false literal on emit, so creation paths set this explicitly.
-  isFavorite    Boolean
+  isFavorite    Boolean @default(false)
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   steps         Json?
@@ -16,16 +16,20 @@ model Recipe {
   conversations Conversation[]
   shares        RecipeShare[]
   createdAt     DateTime @default(now())
-  updatedAt     temporal.updatedAt()
+  updatedAt     temporal.UpdatedAt
+
+  @@map("recipe")
 }
 
 // An unlisted, revocable anonymous read grant. The UUID primary key is the bearer token;
 // ownership remains transitive through Recipe.
 model RecipeShare {
   id        String   @id
-  recipeId  String   @unique
+  recipeId  String   @unique(map: "recipeShare_recipeId_key")
   recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+
+  @@map("recipeShare")
 }
 
 // Per-recipe chat (ADR 0006). One conversation per (user, recipe); messages are an
@@ -39,10 +43,12 @@ model Conversation {
   recipe    Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   messages  Message[]
   createdAt DateTime  @default(now())
-  updatedAt temporal.updatedAt()
+  updatedAt temporal.UpdatedAt
 
-  @@unique([userId, recipeId])
+  @@unique([userId, recipeId], map: "conversation_userId_recipeId_key")
   @@index([recipeId])
+
+  @@map("conversation")
 }
 
 model Message {
@@ -54,6 +60,8 @@ model Message {
   createdAt      DateTime     @default(now())
 
   @@index([conversationId])
+
+  @@map("message")
 }
 
 model RecipeIngredient {
@@ -66,6 +74,8 @@ model RecipeIngredient {
   position Int     @default(0)
 
   @@index([recipeId])
+
+  @@map("recipeIngredient")
 }
 
 model UserPreferences {
@@ -78,7 +88,9 @@ model UserPreferences {
   timeBudget          String?
   language            String?
   createdAt           DateTime @default(now())
-  updatedAt           temporal.updatedAt()
+  updatedAt           temporal.UpdatedAt
+
+  @@map("userPreferences")
 }
 
 model InventoryItem {
@@ -89,46 +101,49 @@ model InventoryItem {
   quantity  Float?
   unit      String?
   createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  updatedAt temporal.UpdatedAt
 
   @@index([userId])
+
+  @@map("inventoryItem")
 }
 
 // Global ingredient reference data (ADR 0008): the Bundeslebensmittelschlüssel
 // 4.0 base pool, seeded from tools/ingredients-ingest. Owned by NO user — the one table
 // that is not user-scoped. Names only; no nutrition/embeddings (MVP). Fuzzy
 // autocomplete runs on a pg_trgm GIN index over nameDe/nameEn provisioned by the
-// baseline migration. Pure reference data: no relation into user-owned tables.
+// ingredient seed (ensureTrigramSearch). Pure reference data: no relation into user-owned tables.
 model Ingredient {
   id        String   @id
   blsCode   String   @unique
   nameDe    String
   nameEn    String
-  // no @default(false): prisma-next drops a false literal on emit (same as
-  // User.emailVerified). The seed always sets isRaw explicitly.
-  isRaw     Boolean
+  isRaw     Boolean  @default(false)
   blsGroup  String?
   createdAt DateTime @default(now())
+
+  @@map("ingredient")
 }
 
 // --- Better Auth (ADR 0004) ---
 // Transcribed from Better Auth's `getAuthTables({ emailAndPassword })` — do NOT
 // rename fields (the adapter maps 1:1). Better Auth owns createdAt/updatedAt, so
-// they're plain DateTime, not temporal.updatedAt(). passkey table deferred.
+// they're plain DateTime, not temporal.UpdatedAt. passkey table deferred.
 
 model User {
   id            String   @id
   name          String
   email         String   @unique
-  // no @default(false): prisma-next@0.12 drops a false literal on emit; Better Auth always sets it
-  emailVerified Boolean
+  emailVerified Boolean  @default(false)
   image         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @default(now())
-  // Explicit back-references: prisma-next@0.12 does not auto-derive them.
+  // Explicit back-references keep the relation names stable for queries.
   recipes        Recipe[]
   inventoryItems InventoryItem[]
   conversations  Conversation[]
+
+  @@map("user")
 }
 
 model Session {
@@ -143,6 +158,8 @@ model Session {
   updatedAt DateTime @default(now())
 
   @@index([userId])
+
+  @@map("session")
 }
 
 model Account {
@@ -162,6 +179,8 @@ model Account {
   updatedAt             DateTime  @default(now())
 
   @@index([userId])
+
+  @@map("account")
 }
 
 model Verification {
@@ -173,4 +192,6 @@ model Verification {
   updatedAt  DateTime @default(now())
 
   @@index([identifier])
+
+  @@map("verification")
 }

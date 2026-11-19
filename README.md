@@ -55,4 +55,4 @@ bun run db:reset
 | `bun run db:seed` | Seed the demo account and recipes |
 | `bun run db:seed:ingredients` | Seed the ingredient reference data |
 
-For agent/worktree development with `prisma dev`, see [AGENTS.md](./AGENTS.md).
+For agent/worktree development with Prisma Dev (`bun run db:agent`), see [AGENTS.md](./AGENTS.md).

@@ -113,10 +113,11 @@ routes it like this, without anyone hand-holding:
 3. **Always-on rules** still apply: `golden-rules.md` (bun only, server-side
    enforcement, per-user ownership), `agent-behavior.md` (smallest surgical
    change).
-4. **Skill**, if it touches the DB layer: the Prisma Next skills under
-   `.agents/skills/prisma-next-*` give the exact query/contract mechanics.
+4. **Skill**, if it touches the DB layer: the Prisma ORM 8 skill
+   `.agents/skills/prisma-8` (synced by `bun install`) gives the exact
+   query/contract mechanics.
 5. **Runtime**: work happens in a worktree on `agent` profile
-   (`bun run db:agent` → isolated `prisma dev` DB) per
+   (`bun run db:agent` → isolated Prisma Dev DB) per
    [`worktrees.md`](../agent-workflows/worktrees.md).
 6. **Self-verify**: drive the live UI with the `playwright-cli` skill (log in as
    the seeded demo user, snapshot, assert).
@@ -177,7 +178,7 @@ editing **both** `multi-agent-compatibility.md` **and** this script —
 | I want to… | Walk this path |
 |------------|----------------|
 | Add a protected action | `AGENTS.md` Common Tasks → `auth-security.md` + `testing.md` → `remote-functions.md` |
-| Add a schema/entity | `database.md` + `.agents/skills/prisma-next-*`; queries in `src/lib/server/models/` |
+| Add a schema/entity | `database.md` + `prisma.md` + `.agents/skills/prisma-8`; queries in `src/lib/server/models/` |
 | Add a Svelte page/component | `frontend-architecture.md` + `svelte.md` + `ui-composition.md` + `shadcn-svelte.md` + `responsive-ui.md` |
 | Self-verify a UI change | `.agents/skills/playwright-cli/SKILL.md` (login as demo user, snapshot, assert) |
 | Work in parallel without collisions | `worktrees.md` + `bun run db:agent` (isolated DB per worktree) |

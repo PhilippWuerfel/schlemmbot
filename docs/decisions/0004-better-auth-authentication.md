@@ -4,6 +4,8 @@
 
 Accepted
 
+> **Update (ADR 0013):** the custom adapter now targets Prisma ORM 8 (`prismaAdapter` in `src/lib/server/auth/adapter.ts`); the adapter contract and tables are unchanged.
+
 ## Context
 
 The application uses a flat user model: individual users register for their own accounts and each user owns their own data. There are no organizations, teams, or role-based access control — every authenticated user is an individual owner of their own data. We need sign-in with email+password (and, later, passkeys) without adopting WorkOS or a multi-tenant authorization engine.

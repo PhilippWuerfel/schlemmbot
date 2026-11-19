@@ -6,16 +6,16 @@ Runtime setup for the SvelteKit app in this repository.
 
 - [SvelteKit](https://kit.svelte.dev/) with Svelte 5 runes
 - [shadcn-svelte](https://www.shadcn-svelte.com/) (nova style, neutral base) — see [`shadcn-svelte.md`](./shadcn-svelte.md)
-- [Prisma Next](https://www.prisma.io/docs/orm/prisma-next) — contract in `src/prisma/`
+- [Prisma ORM 8](https://www.prisma.io/docs/prisma-orm/add-to-existing-project/postgresql) — contract in `src/prisma/`; project workflow in [`prisma.md`](../../prisma.md)
 - Agent skill: [`.agents/skills/shadcn-svelte`](../../.agents/skills/shadcn-svelte/SKILL.md)
 
 ## First run (agent mode)
 
 ```bash
 bun install
-bun run db:agent          # copy TCP DATABASE_URL from output or `bunx prisma dev ls` into .env
-bun run contract:emit
-bun run db:init           # after contract changes
+bun run db:agent          # separate terminal; keeps running — copy the printed DATABASE_URL into .env
+bun run db:migrate        # apply the committed migrations
+bun run db:seed:ingredients
 bun run db:seed
 bun run dev
 ```
@@ -30,8 +30,10 @@ Open `/` for the recipe catalog demo (seeded planetary-health examples).
 | `bun run check` | `svelte-check` |
 | `bun run build` | Production build |
 | `bun run contract:emit` | Regenerate `contract.json` / `contract.d.ts` |
-| `bun run db:agent` | Start per-worktree `prisma dev` |
-| `bun run db:init` | Apply contract to empty DB + sign marker |
+| `bun run db:agent` | Start the per-worktree Prisma Dev database (foreground) |
+| `bun run migration:plan --name <slug>` | Plan a migration from the contract change |
+| `bun run db:migrate` | Apply pending migrations and advance the `db` ref |
+| `bun run db:verify` | Check marker + schema against the contract |
 | `bun run db:seed` | Idempotent demo recipe seed |
 
 See [`AGENTS.md`](../../AGENTS.md) for full operator guidance.

@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-// DB-integration test for the Prisma Next auth adapter — proves it persists/reads
+// DB-integration test for the Prisma ORM 8 auth adapter — proves it persists/reads
 // against a live DB, not just that it type-checks. Run: `bun test auth`.
 
 import { describe, test, expect, beforeAll, afterAll } from 'bun:test';
@@ -14,9 +14,9 @@ const hasDb = Boolean(process.env['DATABASE_URL']);
 // `$app/server` (Vite-only) and can't resolve under bun test.
 async function makeAuth() {
 	const { betterAuth } = await import('better-auth');
-	const { prismaNextAdapter } = await import('./adapter');
+	const { prismaAdapter } = await import('./adapter');
 	return betterAuth({
-		database: prismaNextAdapter,
+		database: prismaAdapter,
 		emailAndPassword: { enabled: true },
 		secret: process.env['BETTER_AUTH_SECRET'],
 		baseURL: process.env['BETTER_AUTH_URL']
@@ -34,7 +34,7 @@ async function deleteTestUser() {
 	if (u) await db.orm.public.User.where((r: any) => r.id.eq(u.id)).delete(); // cascade clears session/account
 }
 
-describe.skipIf(!hasDb)('Better Auth × Prisma Next adapter', () => {
+describe.skipIf(!hasDb)('Better Auth × Prisma ORM 8 adapter', () => {
 	let signUpCookie = '';
 
 	beforeAll(async () => {
